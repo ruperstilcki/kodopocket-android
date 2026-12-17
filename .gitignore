@@ -1,0 +1,30 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.kotlin
+
+# Signing and Play credentials: never commit
+keystore.properties
+*.jks
+*.keystore
+*.p12
+play-service-account*.json
+
+# Claude Code: the shared settings.json is committed, personal overrides are not.
+.claude/settings.local.json
+
+# Real documents, cards and backups used for manual tests: never commit (the repo will be public)
+/private/
+KodoPocket-*.json

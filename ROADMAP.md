@@ -1,0 +1,127 @@
+# KodoPocket: roadmap
+
+> Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
+> Faze idu redom, a svaka se završava aplikacijom koja radi.
+> **Trenutno:** Faza 1 (kartice lojalnosti). Iz Faze 0 ostaje provera na telefonu.
+
+| Faza | Cilj | Status |
+|---|---|---|
+| 0 | Osnova projekta | ⏳ |
+| 1 | Kartice lojalnosti: ručni unos, lista, omiljene, izmena, brisanje | ⏳ |
+| 2 | Prikaz koda na kasi i prečice omiljenih | ⏳ |
+| 3 | Skeniranje kamerom | ⏳ |
+| 4 | Iz slike i screenshota | ⏳ |
+| 5 | Dokumenti, bankovne kartice i zaključavanje | ⏳ |
+| 6 | Podsetnici za istek i kalendar | ⏳ |
+| 7 | Backup (Auto Backup, izvoz, uvoz) | ⏳ |
+| 8 | Doterivanje i objava | ⏳ |
+
+---
+
+## Faza 0: Osnova projekta
+
+- [x] SPEC.md i ROADMAP.md (v0.1, 17. 12. 2026)
+- [x] Odgovori na pitanja 1–7 (SPEC §19), SPEC v0.2
+- [x] Odgovor na pitanje 8: MRZ i broj kartice sa slike ulaze (SPEC §7.5)
+- [x] Predlog izgleda ekrana: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN) (10 ekrana, svetla tema, 17. 12. 2026)
+- [x] Izgled odobren (17. 12. 2026); dodat ekran podešavanja sa izborom teme
+- [x] Gradle kostur kao DokuPal i RCH, verzija iz `gradle.properties` (`appVersion`)
+- [x] `KodoPocketApp`, `AppContainer`, tema (sistemska, svetla, tamna; bira se u podešavanjima i menja odmah), ikonica (kartica sa bar kodom)
+- [x] Stringovi: engleski i srpski latinica; ćirilica se generiše pri build-u (kao RCH), test da oba fajla imaju iste ključeve
+- [x] Manifest bez `INTERNET` i `ACCESS_NETWORK_STATE`, uklonjeni i iz biblioteka; zadatak `check…NoInternet` ruši build ako se vrate
+- [x] Navigacija: lista sa praznim stanjem, meni „Dodaj“ (opcije stižu u fazama 1–5), podešavanja (tema, jezik, verzija)
+- [x] Release build sa R8 prolazi i radi na emulatoru (17. 12. 2026)
+- [x] Git repozitorijum (`main`), prvi commit (17. 12. 2026)
+- [ ] Provera na telefonu (emulator: sva tri jezika i obe teme rade)
+
+**Gotovo kad:** prazna aplikacija se pokreće na telefonu u sva tri jezika.
+
+## Faza 1: Kartice lojalnosti: ručni unos, lista, omiljene, izmena, brisanje
+
+- [ ] Room: `cards`, `card_images`, `card_reminders`, `calendar_events`, DAO, `CardRepository`, izvezena šema
+- [ ] Formati kodova i provera (kontrolne cifre, dozvoljeni znakovi), JVM testovi
+- [ ] Predlozi prodavnica sa bojama
+- [ ] Forma: naziv, boja, format, vrednost, broj za prikaz, beleška, omiljena
+- [ ] Lista: traka omiljenih, mreža kartica, filteri, pretraga, redosled
+- [ ] Izmena; brisanje sa „Poništi“
+
+**Gotovo kad:** ručno dodaš Maxi, Lidl i dm karticu, označiš jednu kao omiljenu, menjaš ih i brišeš, a sve ostaje i posle ponovnog pokretanja.
+
+## Faza 2: Prikaz koda na kasi i prečice omiljenih
+
+- [ ] ZXing crtanje za svih 13 formata: tihe zone, oštri pikseli; JVM test za svaki format (nacrtaj → pročitaj ZXing-om)
+- [ ] Ekran kartice: puna svetlina, ekran se ne gasi, okretanje za 1D kod, broj ispod koda, „Kopiraj“
+- [ ] Brojač korišćenja i redosled „najčešće korišćene“
+- [ ] Prečice omiljenih na ikonici aplikacije i „Dodaj na početni ekran“
+
+**Gotovo kad:** tvoje kartice (bar jedna EAN-13 i jedna QR) prolaze na kasi, otvorene preko prečice sa početnog ekrana.
+
+## Faza 3: Skeniranje kamerom
+
+- [ ] Dozvola za kameru: objašnjenje, odbijanje, link ka podešavanjima
+- [ ] CameraX pregled i ML Kit analiza (ugrađeni model), lampa, zum
+- [ ] Više kodova u kadru → izbor tapom; vibracija; prelaz u formu
+
+**Gotovo kad:** tvoje prave kartice se skeniraju za par sekundi, i pri slabom svetlu uz lampu.
+
+## Faza 4: Iz slike i screenshota
+
+- [ ] Photo Picker i čitanje koda sa slike
+- [ ] „Podeli → KodoPocket“ (`ACTION_SEND`, `image/*`)
+- [ ] Više kodova → izbor na slici; nijedan → druga slika, ručni unos ili „sačuvaj kao sliku“
+
+**Gotovo kad:** screenshot koda iz aplikacije prodavnice postane kartica koja radi na kasi.
+
+## Faza 5: Dokumenti, bankovne kartice i zaključavanje
+
+- [ ] Vrste dokumenata i njihova polja (SPEC §5)
+- [ ] Document Scanner (kamera i galerija): prednja i zadnja strana, ponovno slikanje jedne strane
+- [ ] Rezerva za telefone bez Google Play usluga: fotografija i ručno sečenje
+- [ ] `ImageStore`: JPEG 2000 px / 85, brisanje privremenih fajlova, brisanje slika sa karticom
+- [ ] Prikaz dokumenta: okretanje kartice, zum, polja, „Kopiraj“, oznaka isteka
+- [ ] Bankovna kartica: Luhn, prepoznavanje mreže, maskiran broj i CVV, osetljiv clipboard koji se briše posle 60 s, uslov da telefon ima zaključan ekran
+- [ ] Zaključavanje po kartici (BiometricPrompt), bankovne uvek; FLAG_SECURE na zaključanim
+- [ ] Opcione slike prednje i zadnje strane i za kartice lojalnosti
+- [ ] Čitanje sa slike (SPEC §7.5): MRZ (lična karta TD1, pasoš TD3) sa kontrolnim ciframa i ispravkom grešaka čitanja, broj i datum bankovne kartice (Luhn); JVM testovi sa izmišljenim primerima
+
+**Gotovo kad:** lična karta (obe strane), pasoš i bankovna kartica su u aplikaciji, a polja im se popune sa slike; bankovna se otvara tek posle otiska i ne može da se uslika screenshotom.
+
+## Faza 6: Podsetnici za istek i kalendar
+
+- [ ] Računanje trenutaka podsetnika (sati, dani, nedelje, meseci; kraj meseca; letnje računanje vremena), JVM testovi
+- [ ] Podrazumevana lista u podešavanjima, lista po kartici, isključivanje
+- [ ] AlarmManager, obaveštenja bez brojeva, dozvola za obaveštenja tek pri prvoj kartici sa istekom
+- [ ] Ponovno zakazivanje: restart telefona, promena vremena i zone, ažuriranje aplikacije
+- [ ] Kalendar: dozvola, izbor kalendara, događaj isteka sa podsetnicima, posebni događaji za podsetnike ranije od 4 nedelje, izmena i brisanje događaja; rezerva bez dozvole
+- [ ] Uputstvo za štednju baterije (Xiaomi, Samsung, Huawei)
+
+**Gotovo kad:** probni dokument sa istekom za 2 dana daje obaveštenja u zadato vreme, i posle restarta telefona, a događaj se vidi u tvom Google kalendaru.
+
+## Faza 7: Backup
+
+- [ ] Pravila Auto Backup-a (Android 12+ i 8–11); zauzeće i upozorenje u podešavanjima
+- [ ] Format fajla v1 (kotlinx.serialization), JVM testovi
+- [ ] Izvoz: samo kartice ili sve, opciona lozinka (PBKDF2 + AES-GCM) sa obaveštenjem, streaming
+- [ ] Uvoz: provera fajla, pregled, „Spoji“ / „Zameni sve“, sve ili ništa; „Otvori pomoću“
+- [ ] Posle uvoza i vraćanja backup-a: ponovo zakazani podsetnici, povezani događaji u kalendaru
+- [ ] Test u krug: izvoz → brisanje aplikacije → instalacija → uvoz
+- [ ] Test Auto Backup-a: `adb shell bmgr backupnow app.kodopocket`, brisanje, instalacija, vraćanje
+
+**Gotovo kad:** izvoz na tvoj Google Drive, brisanje i ponovna instalacija, pa uvoz vraća sve, i dokumente i podsetnike; Auto Backup test vraća isto.
+
+## Faza 8: Doterivanje i objava
+
+- [ ] Pristupačnost (TalkBack opisi, kontrast), tablet i horizontalni prikaz
+- [ ] Play listing, politika privatnosti, Data safety (SPEC §17)
+- [ ] GitHub repozitorijum `kodopocket-android` (javni, kao ostali), CI
+- [ ] Upload ključ, release na Play (interni test)
+
+**Gotovo kad:** aplikacija je na Play internom testu.
+
+## Kasnije (TODO)
+
+- Widget sa omiljenim karticama i pločica u brzim podešavanjima
+- Deljenje kartice lojalnosti na drugi telefon preko QR koda
+- Zatamnjivanje dela slike (npr. CVV na zadnjoj strani kartice)
+- Uvoz iz drugih aplikacija za kartice (npr. Catima izvoz)
+- Wear OS

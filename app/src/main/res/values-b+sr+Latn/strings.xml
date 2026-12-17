@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Početni ekran (SPEC §9) -->
+    <string name="settings">Podešavanja</string>
+    <string name="search_hint">Pretraži kartice i dokumente</string>
+    <string name="filter_all">Sve</string>
+    <string name="filter_cards">Kartice</string>
+    <string name="filter_documents">Dokumenti</string>
+    <string name="filter_favorites">Omiljene</string>
+    <string name="empty_title">Još nema kartica</string>
+    <string name="empty_text">Skeniraj karticu lojalnosti, dodaj je iz screenshota ili ovde čuvaj ličnu kartu, pasoš i bankovne kartice. Sve ostaje na ovom telefonu.</string>
+    <string name="add_first">Dodaj prvu karticu</string>
+    <string name="add">Dodaj</string>
+
+    <!-- Dodavanje (SPEC §7) -->
+    <string name="add_scan">Skeniraj kamerom</string>
+    <string name="add_scan_hint">Bar ili QR kod sa kartice lojalnosti</string>
+    <string name="add_image">Iz slike ili screenshota</string>
+    <string name="add_image_hint">Aplikacija sama nađe kod na slici</string>
+    <string name="add_manual">Unesi ručno</string>
+    <string name="add_manual_hint">Broj sa kartice i format koda</string>
+    <string name="add_document">Dodaj dokument</string>
+    <string name="add_document_hint">Lična karta, pasoš, vozačka, bankovna kartica…</string>
+    <string name="add_share_tip">Savet: posle screenshota izaberi Podeli → KodoPocket i kod se dodaje odmah.</string>
+    <string name="coming_soon">Stiže u sledećoj verziji</string>
+
+    <!-- Podešavanja (SPEC §16) -->
+    <string name="back">Nazad</string>
+    <string name="section_look">Izgled</string>
+    <string name="theme_system">Sistemska</string>
+    <string name="theme_light">Svetla</string>
+    <string name="theme_dark">Tamna</string>
+    <string name="language">Jezik</string>
+    <string name="language_system">Kao na telefonu</string>
+    <string name="section_about">O aplikaciji</string>
+    <string name="about_version">Verzija %1$s</string>
+    <string name="about_promise">Bez reklama, bez naloga, bez interneta</string>
+    <string name="cancel">Otkaži</string>
+</resources>
