@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 3 urađena i proverena na emulatoru; sledi Faza 4 (iz slike i screenshota). Ostaje provera faza 0–3 na telefonu, Faze 2 na kasi, a Faze 3 sa tvojim pravim karticama.
+> **Trenutno:** Faza 4 urađena i proverena na emulatoru; sledi Faza 5 (dokumenti, bankovne kartice i zaključavanje). Ostaje provera faza 0–4 na telefonu: Faze 2 i 4 na kasi, a Faze 3 sa tvojim pravim karticama.
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -10,7 +10,7 @@
 | 1 | Kartice lojalnosti: ručni unos, lista, omiljene, izmena, brisanje | ✅ (emulator) |
 | 2 | Prikaz koda na kasi i prečice omiljenih | ✅ (emulator) |
 | 3 | Skeniranje kamerom | ✅ (emulator) |
-| 4 | Iz slike i screenshota | ⏳ |
+| 4 | Iz slike i screenshota | ✅ (emulator) |
 | 5 | Dokumenti, bankovne kartice i zaključavanje | ⏳ |
 | 6 | Podsetnici za istek i kalendar | ⏳ |
 | 7 | Backup (Auto Backup, izvoz, uvoz) | ⏳ |
@@ -72,9 +72,12 @@
 
 ## Faza 4: Iz slike i screenshota
 
-- [ ] Photo Picker i čitanje koda sa slike; dugme „Iz galerije“ i u skeneru
-- [ ] „Podeli → KodoPocket“ (`ACTION_SEND`, `image/*`)
-- [ ] Više kodova → izbor na slici; nijedan → druga slika, ručni unos ili „sačuvaj kao sliku“
+- [x] Photo Picker i čitanje koda sa slike; dugme „Iz galerije“ i u skeneru
+- [x] „Podeli → KodoPocket“ (`ACTION_SEND`, `image/*`)
+- [x] Više kodova → izbor na slici; nijedan → druga slika, ručni unos ili „sačuvaj kao sliku“
+- [x] Sečenje slike za „sačuvaj kao sliku“; slika na kasi, u listi („Slika“) i u formi („Ukloni sliku“)
+- [x] Teže slike: okrenuta fotografija (EXIF), providan PNG, svetao kod na tamnom, kod bez margine; release build proveren; 49 JVM testova
+- [ ] Provera na telefonu: screenshot iz prave aplikacije prodavnice, pa na kasi
 
 **Gotovo kad:** screenshot koda iz aplikacije prodavnice postane kartica koja radi na kasi.
 
@@ -82,8 +85,8 @@
 
 - [ ] Vrste dokumenata i njihova polja (SPEC §5)
 - [ ] Document Scanner (kamera i galerija): prednja i zadnja strana, ponovno slikanje jedne strane
-- [ ] Rezerva za telefone bez Google Play usluga: fotografija i ručno sečenje
-- [ ] `ImageStore`: JPEG 2000 px / 85, brisanje privremenih fajlova, brisanje slika sa karticom
+- [ ] Rezerva za telefone bez Google Play usluga: fotografija i ručno sečenje (pravougaono sečenje postoji od Faze 4)
+- [ ] `ImageStore`: osnova je iz Faze 4 (JPEG 2000 px / 85, privremeni fajlovi, brisanje sa karticom, čišćenje pri pokretanju); ostaje više slika po kartici (prednja, zadnja, strane pasoša)
 - [ ] Prikaz dokumenta: okretanje kartice, zum, polja, „Kopiraj“, oznaka isteka
 - [ ] Bankovna kartica: Luhn, prepoznavanje mreže, maskiran broj i CVV, osetljiv clipboard koji se briše posle 60 s, uslov da telefon ima zaključan ekran
 - [ ] Zaključavanje po kartici (BiometricPrompt), bankovne uvek; FLAG_SECURE na zaključanim
@@ -118,6 +121,7 @@
 ## Faza 8: Doterivanje i objava
 
 - [ ] Pristupačnost (TalkBack opisi, kontrast), tablet i horizontalni prikaz
+- [ ] Pomoć: kratki saveti, npr. da screenshot koda koji se menja ne radi na kasi (SPEC §7.2)
 - [ ] Play listing, politika privatnosti, Data safety (SPEC §17)
 - [ ] GitHub repozitorijum `kodopocket-android` (javni, kao ostali), CI
 - [ ] Upload ključ, release na Play (interni test)

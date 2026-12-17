@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.6 · 17. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–3 urađene
+> Verzija 0.7 · 17. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–4 urađene
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -54,6 +54,7 @@ Android (Compose, Room, CameraX + ML Kit, ZXing)
 - Navigation Compose 2.10 sa `@Serializable` rutama.
 - Room 2.8 (KSP), SharedPreferences za mala podešavanja (kao RCH: jezik se čita odmah pri pokretanju, pre prvog ekrana), kotlinx.serialization 1.13 za JSON.
 - CameraX za pregled kamere i analizu slike.
+- AndroidX ExifInterface: uspravljanje fotografija na Androidu 8 i 8.1 (noviji to rade sami, u `ImageDecoder`-u).
 - ML Kit Barcode Scanning sa **ugrađenim modelom** (`com.google.mlkit:barcode-scanning`): radi odmah, bez interneta i bez Google Play usluga. Čita kodove i sa kamere i sa slike.
 - ML Kit Document Scanner 16.0.0 (kao DokuPal): kamera sa automatskim sečenjem ivica i ispravljanjem perspektive, plus uvoz iz galerije. Ne traži dozvolu za kameru jer radi kroz Google Play usluge.
 - ML Kit Text Recognition 19.0.2 (kao DokuPal): čitanje MRZ zone i broja bankovne kartice sa slike (§7.5).
@@ -174,14 +175,16 @@ Dugme „+“ otvara izbor:
 - Forma zauzima mesto skenera: „Nazad“ iz nje vodi na listu i pita „Odbaciti izmene?“, da se skenirani kod ne izgubi slučajno. Format je fiksiran na pročitani, a kursor čeka u polju za naziv.
 - Kamera šalje ML Kit-u sliku 1280×720 (podrazumevano je 640×480), zbog sitnih i dugih kodova.
 - Telefon okrenut horizontalno: kamera levo, uputstvo i dugmad u koloni desno.
-- „Iz galerije“ (sa dizajna) stiže sa Fazom 4.
+- „Iz galerije“ otvara izbor slike (§7.2). Radi i kad je kamera odbijena.
 
 ### 7.2 Slika ili screenshot
 
-- Sistemski Photo Picker (ne traži dozvolu za galeriju).
-- „Podeli → KodoPocket“ iz galerije ili bilo koje aplikacije, npr. odmah posle screenshota.
-- Jedan kod → forma. Više kodova → biraš na slici. Nijedan → „Kod nije pronađen“ i izbor: druga slika, ručni unos ili sačuvaj sliku kao karticu (bez koda, prikazuje se slika).
-- Slika se ne čuva, osim ako to izabereš.
+- „Iz slike ili screenshota“ (meni „+“) i „Iz galerije“ u skeneru otvaraju sistemski Photo Picker: ne traži dozvolu za galeriju, a aplikacija vidi samo izabranu sliku.
+- „Podeli → KodoPocket“ iz galerije ili bilo koje aplikacije, npr. odmah posle screenshota. Prihvata se samo `content:` adresa, koja dolazi sa dozvolom za tu jednu sliku. Deljena slika se otvara preko onoga što je bilo otvoreno, pa se započeta forma ne gubi.
+- Slika se okreće uspravno po EXIF podatku, a providna pozadina postaje bela (kod sačuvan kao PNG bi inače nestao). Čita se do 12 MP, sa dužom stranom do 8192 px, da dugačak screenshot zadrži širinu.
+- Jedan kod → kratko „EAN-13 · otvaram formu…“, pa forma. Više kodova → uokvireni su na slici, a ispod su dugmad; biraš tapom. Ako ML Kit ne nađe ništa, pokuša još dva puta: sa belom ivicom oko slike (kod isečen uz samu ivicu) i sa obrnutim bojama (svetao kod na tamnom ekranu).
+- Nijedan → „Kod nije pronađen“ i izbor: druga slika, ručni unos ili „Sačuvaj kao sliku“. Tada se slika iseče (uglovi se vuku, ceo okvir se pomera; uglovi uz ivicu ekrana ne pokreću sistemski „nazad“) i postaje kartica bez koda. Na kasi se taj deo slike prikazuje na beloj ploči, uz punu svetlinu, a u listi piše „Slika“. Kod može da se doda i kasnije, a forma ima „Ukloni sliku“.
+- Slika se ne čuva, osim ako to izabereš. Sačuvana slika je JPEG (duža strana do 2000 px, kvalitet 85), bez EXIF podataka, u `files/images/`, koji ulazi u Auto Backup. Dok forma nije sačuvana, isečak čeka u `files/tmp/`, van backup-a, i briše se čim odbaciš formu. Pri pokretanju aplikacija briše ostatke: isečke starije od jednog dana i slike kartica kojih više nema (starije od sat vremena).
 - Neke aplikacije prodavnica prikazuju kod koji se menja (vremenski ograničeni kuponi). Screenshot takvog koda ne radi na kasi; to piše u pomoći.
 
 ### 7.3 Ručni unos
@@ -421,6 +424,8 @@ calendar_events
   role       TEXT     EXPIRY | EARLY_REMINDER
 ```
 
+Kartica lojalnosti sačuvana kao slika (§7.2) ima jednu sliku, `FRONT`. Lista i ekran kartice čitaju broj slika iz `card_images` uz karticu, bez nove kolone.
+
 Šema baze se izvozi od prve verzije, a migracije se testiraju.
 
 ## 16. Podešavanja
@@ -476,3 +481,4 @@ Otvorenih pitanja nema.
 - 17. 12. 2026: kartice lojalnosti (Faza 1). ZXing je ušao već sada, za pregled koda uživo u formi; svih 13 formata se crta i čita nazad u JVM testovima. Data Matrix koristi ZXing-ov „minimalni“ koder, jer jedino on prima ćirilicu. Dok ekran sa kodom ne stigne (Faza 2), dodir na karticu otvara formu. Prekidač „Zaključaj otiskom“ i slike strana dolaze sa Fazom 5.
 - 17. 12. 2026: kod na kasi (Faza 2). Okretanje je u samom prikazu, ne rotacija ekrana. Kod koristi celu širinu belog panela, pa je QR oko 65 % širine ekrana umesto 47 %. Treće dugme je „Na početni ekran“ dok slike kartice ne stignu (Faza 5). Prečica otvara aplikaciju iz početka, sa listom ispod, kao sve prečice. Tamni tasteri na skoro crnim karticama (crna, tamnoplava) ne bi se videli, pa su tu svetli. U formi se polje za broj i red ispod njega (kontrolna cifra, greška) pomeraju iznad tastature.
 - 17. 12. 2026: skeniranje kamerom (Faza 3). Kod se ne uzima iz prvog kadra: mora da se ponovi i da bude sam u kadru 300 ms, jer kartica sa QR-om i bar kodom često prvo da QR, a drugi kod se pojavi tek posle. ML Kit-ov ugrađeni model je u samoj aplikaciji (oko 5 MB po procesoru; Play šalje telefonu samo njegov). R8 u release verziji briše konstruktore ML Kit delova koje ML Kit pravi po imenu, pa skener pada samo u release verziji; pravilo za to je u `proguard-rules.pro`. Release verzija se zato uvek proverava skeniranjem.
+- 17. 12. 2026: kod sa slike i screenshota (Faza 4). „Sačuvaj kao sliku“ dobija sečenje odmah, a ne tek sa dokumentima, jer bi ceo screenshot na kasi bio sitan. Osnova `ImageStore`-a (JPEG 2000 px / 85, privremeni fajlovi, brisanje sa karticom) zato stiže u Fazi 4; više slika po kartici ostaje za Fazu 5. Deljena slika ne zatvara započetu formu. Release verzija je proverena čitanjem sa slike (ML Kit sa bitmape, `ImageDecoder`).

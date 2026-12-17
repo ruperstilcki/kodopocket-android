@@ -1,6 +1,7 @@
 package app.kodopocket
 
 import android.app.Application
+import kotlinx.coroutines.launch
 
 class KodoPocketApp : Application() {
 
@@ -11,5 +12,6 @@ class KodoPocketApp : Application() {
         super.onCreate()
         container = AppContainer(this)
         AppLocale.applyFirstRunDefault(this, container.settings)
+        container.applicationScope.launch { runCatching { container.cards.sweepPictures() } }
     }
 }

@@ -65,6 +65,8 @@ data class Card(
     val lastUsedAt: Long? = null,
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
+    /** Whether the card has a picture (`card_images`); a card kept as a picture shows it at the till. */
+    val hasPicture: Boolean = false,
 ) {
     /** The code, or null when the card has none (or a broken one). */
     val code: Code? get() = if (codeFormat != null && !codeValue.isNullOrEmpty()) Code(codeFormat, codeValue) else null

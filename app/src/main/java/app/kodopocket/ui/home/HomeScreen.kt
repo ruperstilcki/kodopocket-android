@@ -1,5 +1,6 @@
 package app.kodopocket.ui.home
 
+import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,14 +24,14 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
@@ -96,10 +97,11 @@ import app.kodopocket.domain.CardOrder
 import app.kodopocket.ui.common.CardTile
 import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.cardSubtitle
+import app.kodopocket.ui.common.rememberPicturePicker
+import java.text.Collator
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.text.Collator
 
 /** How long "Undo" stays after a delete (SPEC §8). */
 private const val UNDO_MILLIS = 5_000L
@@ -117,6 +119,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onAddManual: () -> Unit,
     onScan: () -> Unit,
+    onPicture: (Uri) -> Unit,
     onOpenCard: (String) -> Unit,
     onEditCard: (String) -> Unit,
     onReorder: () -> Unit,
@@ -133,6 +136,7 @@ fun HomeScreen(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val comingSoon = stringResource(R.string.coming_soon)
+    val pickPicture = rememberPicturePicker(onPicture)
     val pinFailed = stringResource(R.string.pin_failed)
 
     UndoDeletes(repository, snackbar)
@@ -214,6 +218,7 @@ fun HomeScreen(
                 when (method) {
                     AddMethod.MANUAL -> onAddManual()
                     AddMethod.SCAN -> onScan()
+                    AddMethod.IMAGE -> pickPicture()
                     else -> scope.launch { snackbar.showSnackbar(comingSoon) }
                 }
             },
@@ -570,7 +575,7 @@ private fun CardActionsSheet(
             onPin?.let {
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.pin)) },
-                    leadingContent = { Icon(Icons.Rounded.AddToHomeScreen, contentDescription = null) },
+                    leadingContent = { Icon(Icons.AutoMirrored.Rounded.AddToHomeScreen, contentDescription = null) },
                     colors = itemColors,
                     modifier = Modifier.clickable(onClick = it),
                 )

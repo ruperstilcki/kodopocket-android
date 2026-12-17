@@ -2,6 +2,7 @@ package app.kodopocket.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -10,13 +11,17 @@ import app.kodopocket.ui.card.CardScreen
 import app.kodopocket.ui.edit.EditCardScreen
 import app.kodopocket.ui.home.HomeScreen
 import app.kodopocket.ui.reorder.ReorderScreen
+import app.kodopocket.ui.scan.PictureScreen
 import app.kodopocket.ui.scan.ScanScreen
 import app.kodopocket.ui.settings.SettingsScreen
 import kotlinx.coroutines.flow.Flow
 
-/** The screens. [cardRequests] are cards to open from shortcuts, with the list under them. */
+/**
+ * The screens. [cardRequests] are cards to open from shortcuts, with the list under them, and
+ * [pictureRequests] pictures shared with the app ("Share → KodoPocket").
+ */
 @Composable
-fun AppNavHost(cardRequests: Flow<String>) {
+fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>) {
     val nav = rememberNavController()
 
     LaunchedEffect(nav) {
@@ -27,6 +32,10 @@ fun AppNavHost(cardRequests: Flow<String>) {
             }
         }
     }
+    // On top of whatever is open: a form left half done is still there after the shared card.
+    LaunchedEffect(nav) {
+        pictureRequests.collect { uri -> nav.navigate(PictureRoute(uri)) }
+    }
 
     NavHost(navController = nav, startDestination = HomeRoute) {
         composable<HomeRoute> {
@@ -34,6 +43,7 @@ fun AppNavHost(cardRequests: Flow<String>) {
                 onOpenSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
                 onAddManual = { nav.navigate(EditCardRoute()) { launchSingleTop = true } },
                 onScan = { nav.navigate(ScanRoute) { launchSingleTop = true } },
+                onPicture = { nav.navigate(PictureRoute(it.toString())) { launchSingleTop = true } },
                 onOpenCard = { nav.navigate(CardRoute(it)) { launchSingleTop = true } },
                 onEditCard = { nav.navigate(EditCardRoute(it)) { launchSingleTop = true } },
                 onReorder = { nav.navigate(ReorderRoute) { launchSingleTop = true } },
@@ -56,6 +66,21 @@ fun AppNavHost(cardRequests: Flow<String>) {
                 onManual = {
                     nav.navigate(EditCardRoute()) { popUpTo<ScanRoute> { inclusive = true } }
                 },
+                // The camera is not needed any more.
+                onPicture = { uri ->
+                    nav.navigate(PictureRoute(uri.toString())) { popUpTo<ScanRoute> { inclusive = true } }
+                },
+            )
+        }
+        composable<PictureRoute> { entry ->
+            // Like the scanner, the form takes the picture's place.
+            val replace: NavOptionsBuilder.() -> Unit = { popUpTo<PictureRoute> { inclusive = true } }
+            PictureScreen(
+                uri = entry.toRoute<PictureRoute>().uri,
+                onClose = { nav.popBackStack() },
+                onCode = { code -> nav.navigate(EditCardRoute(code), replace) },
+                onManual = { nav.navigate(EditCardRoute(), replace) },
+                onKeep = { picture -> nav.navigate(EditCardRoute(picture = picture), replace) },
             )
         }
         composable<EditCardRoute> { entry ->
@@ -63,6 +88,7 @@ fun AppNavHost(cardRequests: Flow<String>) {
             EditCardScreen(
                 cardId = route.id,
                 scanned = route.scanned,
+                picture = route.picture,
                 onDone = { nav.popBackStack() },
                 // Its code screen is gone too; the list shows "Undo".
                 onDeleted = { nav.popBackStack<HomeRoute>(inclusive = false) },

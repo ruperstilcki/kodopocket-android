@@ -2,6 +2,7 @@ package app.kodopocket.data.db
 
 import androidx.room.Dao
 import androidx.room.Database
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -87,6 +88,9 @@ data class CalendarEventEntity(
     val role: String,
 )
 
+/** The number of pictures of each card, as the column `pictures`. */
+private const val PICTURES = "(SELECT COUNT(*) FROM card_images WHERE card_images.cardId = cards.id) AS pictures"
+
 /** A deleted card with everything that hung on it, kept for "Undo" (SPEC §8). */
 data class DeletedCard(
     val card: CardEntity,
@@ -95,16 +99,22 @@ data class DeletedCard(
     val calendarEvents: List<CalendarEventEntity>,
 )
 
+/** A card and how many pictures it has, for the list and the till screen. */
+data class CardRow(@Embedded val card: CardEntity, val pictures: Int)
+
 @Dao
 interface CardDao {
-    @Query("SELECT * FROM cards")
-    fun observeAll(): Flow<List<CardEntity>>
+    @Query("SELECT cards.*, $PICTURES FROM cards")
+    fun observeAll(): Flow<List<CardRow>>
 
     @Query("SELECT * FROM cards WHERE id = :id")
     suspend fun get(id: String): CardEntity?
 
-    @Query("SELECT * FROM cards WHERE id = :id")
-    fun observe(id: String): Flow<CardEntity?>
+    @Query("SELECT cards.*, $PICTURES FROM cards WHERE id = :id")
+    suspend fun getRow(id: String): CardRow?
+
+    @Query("SELECT cards.*, $PICTURES FROM cards WHERE id = :id")
+    fun observe(id: String): Flow<CardRow?>
 
     /** One more use at the till (SPEC §6.3). Not an edit, so [CardEntity.updatedAt] stays. */
     @Query("UPDATE cards SET useCount = useCount + 1, lastUsedAt = :now WHERE id = :id")
@@ -139,6 +149,22 @@ interface CardDao {
 
     @Insert
     suspend fun insertImages(images: List<CardImageEntity>)
+
+    @Query("DELETE FROM card_images WHERE cardId = :cardId")
+    suspend fun deleteImages(cardId: String)
+
+    @Query("SELECT fileName FROM card_images")
+    suspend fun imageFiles(): List<String>
+
+    /** Saves the card and, unless [images] is null, puts these pictures in place of its old ones. */
+    @Transaction
+    suspend fun save(card: CardEntity, images: List<CardImageEntity>?) {
+        upsert(card)
+        if (images != null) {
+            deleteImages(card.id)
+            insertImages(images)
+        }
+    }
 
     @Insert
     suspend fun insertReminders(reminders: List<CardReminderEntity>)

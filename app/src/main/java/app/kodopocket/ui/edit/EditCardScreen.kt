@@ -1,8 +1,10 @@
 package app.kodopocket.ui.edit
 
+import android.graphics.BitmapFactory
 import android.graphics.Color as AndroidColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -33,6 +36,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.HideImage
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.ErrorOutline
@@ -64,6 +68,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -76,7 +81,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -95,6 +103,7 @@ import androidx.compose.ui.unit.sp
 import app.kodopocket.R
 import app.kodopocket.barcode.BarcodeEncoder
 import app.kodopocket.barcode.BarcodeMatrix
+import app.kodopocket.data.PictureChange
 import app.kodopocket.domain.Card
 import app.kodopocket.domain.CardLook
 import app.kodopocket.domain.CheckDigit
@@ -111,9 +120,12 @@ import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.barcodeSize
 import app.kodopocket.ui.common.cardColors
 import app.kodopocket.ui.common.rememberBarcode
+import java.io.File
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private enum class EditDialog { DISCARD, DELETE, COLOR }
 
@@ -127,11 +139,20 @@ private val UpperCaseFormats = setOf(CodeFormat.CODE_39, CodeFormat.CODE_93, Cod
  * The card form (SPEC §8), for a new card ([cardId] null) and for changes. The format follows the
  * typed number until one is picked; the color follows a known store name until one is picked.
  * A [scanned] code comes in as it was read, its format fixed, and the name field waits for typing.
+ * A [picture] waiting in the ImageStore is a card kept as a picture (SPEC §7.2): its code is then
+ * optional.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditCardScreen(cardId: String?, onDone: () -> Unit, onDeleted: () -> Unit, scanned: Code? = null) {
-    val repository = appContainer().cards
+fun EditCardScreen(
+    cardId: String?,
+    onDone: () -> Unit,
+    onDeleted: () -> Unit,
+    scanned: Code? = null,
+    picture: String? = null,
+) {
+    val container = appContainer()
+    val repository = container.cards
     val scope = rememberCoroutineScope()
 
     var original by remember { mutableStateOf<Card?>(null) }
@@ -148,9 +169,20 @@ fun EditCardScreen(cardId: String?, onDone: () -> Unit, onDeleted: () -> Unit, s
     var saving by remember { mutableStateOf(false) }
     val nameFocus = remember { FocusRequester() }
     var nameAsked by rememberSaveable { mutableStateOf(false) }
+    var pictureRemoved by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(scanned) {
-        if (scanned != null && !nameAsked) {
+    // The new picture, or the card's own; null while loading and when there is none.
+    // (`this.value`: the form's own `value` is the code.)
+    val pictureFile by produceState<File?>(null, cardId, picture) {
+        this.value = withContext(Dispatchers.IO) { picture?.let(container.images::waiting) } ?: cardId?.let { repository.pictureFile(it) }
+    }
+    val shownPicture = pictureFile.takeUnless { pictureRemoved }
+    val pictureImage by produceState<ImageBitmap?>(null, shownPicture) {
+        this.value = shownPicture?.let { file -> withContext(Dispatchers.IO) { BitmapFactory.decodeFile(file.path)?.asImageBitmap() } }
+    }
+
+    LaunchedEffect(scanned, picture) {
+        if ((scanned != null || picture != null) && !nameAsked) {
             nameAsked = true
             nameFocus.requestFocus()
         }
@@ -183,32 +215,41 @@ fun EditCardScreen(cardId: String?, onDone: () -> Unit, onDeleted: () -> Unit, s
     val code = (check as? CodeCheck.Valid)?.let { Code(format, it.value) }
     val matrix = rememberBarcode(code)
     val drawable = code == null || matrix != null
+    // A card kept as a picture needs no code; one typed in must still be right.
+    val codeOptional = shownPicture != null && value.isBlank()
 
     val dirty = loaded && when (val o = original) {
         null -> cardId == null && (title.isNotBlank() || value.isNotBlank() || displayNumber.isNotBlank() ||
-            note.isNotBlank() || favorite || pickedColor != null || pickedFormat != null)
+            note.isNotBlank() || favorite || pickedColor != null || pickedFormat != null || picture != null)
         else -> title != o.title || color != o.color || format != o.codeFormat || value != o.codeValue.orEmpty() ||
-            displayNumber != o.displayNumber.orEmpty() || note != o.note.orEmpty() || favorite != o.favorite
+            displayNumber != o.displayNumber.orEmpty() || note != o.note.orEmpty() || favorite != o.favorite ||
+            pictureRemoved
     }
     val leave = { if (dirty) dialog = EditDialog.DISCARD else onDone() }
     BackHandler(enabled = dirty) { dialog = EditDialog.DISCARD }
 
     fun save() {
         showErrors = true
-        if (saving || title.isBlank() || code == null || matrix == null) return
+        val codeReady = code != null && matrix != null
+        if (saving || title.isBlank() || !(codeReady || codeOptional)) return
         if (cardId != null && original == null) return
         saving = true
+        val change = when {
+            pictureRemoved -> if (picture == null) PictureChange.Remove else PictureChange.Keep
+            picture != null && shownPicture != null -> PictureChange.Set(picture)
+            else -> PictureChange.Keep
+        }
         val card = (original ?: Card(title = "", color = 0)).copy(
             title = title.trim(),
             color = color,
-            codeFormat = format,
-            codeValue = code.value,
+            codeFormat = if (codeReady) format else null,
+            codeValue = if (codeReady) code.value else null,
             displayNumber = displayNumber.trim().ifEmpty { null },
             note = note.trim().ifEmpty { null },
             favorite = favorite,
         )
         scope.launch {
-            repository.save(card)
+            repository.save(card, change)
             onDone()
         }
     }
@@ -242,7 +283,21 @@ fun EditCardScreen(cardId: String?, onDone: () -> Unit, onDeleted: () -> Unit, s
                 .padding(top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            CardPreview(title, color, code, matrix, displayNumber, side)
+            Column {
+                CardPreview(title, color, code, matrix, displayNumber, pictureImage, side)
+                if (shownPicture != null) {
+                    TextButton(
+                        onClick = { pictureRemoved = true },
+                        modifier = Modifier
+                            .align(Alignment.End)
+                            .padding(end = 8.dp),
+                    ) {
+                        Icon(Icons.Outlined.HideImage, contentDescription = null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.picture_remove))
+                    }
+                }
+            }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val nameError = showErrors && title.isBlank()
@@ -279,7 +334,7 @@ fun EditCardScreen(cardId: String?, onDone: () -> Unit, onDeleted: () -> Unit, s
                 onFormat = { pickedFormat = it },
                 check = check,
                 drawable = drawable,
-                showErrors = showErrors,
+                showErrors = showErrors && !codeOptional,
                 modifier = side,
             )
 
@@ -325,7 +380,14 @@ fun EditCardScreen(cardId: String?, onDone: () -> Unit, onDeleted: () -> Unit, s
             onDismissRequest = { dialog = null },
             title = { Text(stringResource(R.string.discard_title)) },
             confirmButton = {
-                TextButton(onClick = { dialog = null; onDone() }) { Text(stringResource(R.string.discard)) }
+                TextButton(
+                    onClick = {
+                        dialog = null
+                        // The cut-out picture is not kept anywhere once its form is gone.
+                        picture?.let { name -> container.applicationScope.launch(Dispatchers.IO) { container.images.dropWaiting(name) } }
+                        onDone()
+                    },
+                ) { Text(stringResource(R.string.discard)) }
             },
             dismissButton = {
                 TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.keep_editing)) }
@@ -371,6 +433,7 @@ private fun CardPreview(
     code: Code?,
     matrix: BarcodeMatrix?,
     displayNumber: String,
+    picture: ImageBitmap?,
     modifier: Modifier,
 ) {
     val colors = cardColors(color)
@@ -421,6 +484,15 @@ private fun CardPreview(
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                )
+            } else if (picture != null) {
+                Image(
+                    picture,
+                    contentDescription = stringResource(R.string.card_picture_description),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 160.dp),
                 )
             } else {
                 Box(

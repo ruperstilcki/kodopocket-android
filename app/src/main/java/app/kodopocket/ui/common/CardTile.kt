@@ -74,10 +74,14 @@ fun kindLabel(kind: CardKind): String = stringResource(
     },
 )
 
-/** The second line of a tile: the code format of a card, the kind of a document. */
+/** The second line of a tile: the code format of a card ("Picture" when kept as one), the kind of a document. */
 @Composable
-fun cardSubtitle(card: Card): String =
-    if (card.kind.isDocument) kindLabel(card.kind) else card.codeFormat?.label ?: kindLabel(card.kind)
+fun cardSubtitle(card: Card): String = when {
+    card.kind.isDocument -> kindLabel(card.kind)
+    card.codeFormat != null && !card.codeValue.isNullOrEmpty() -> card.codeFormat.label
+    card.hasPicture -> stringResource(R.string.card_picture)
+    else -> kindLabel(card.kind)
+}
 
 /**
  * A card in the list (SPEC §9): its color, initials, name and format; a lock when it is locked. No

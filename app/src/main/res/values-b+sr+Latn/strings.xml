@@ -185,4 +185,26 @@
     <string name="camera_settings">Otvori podešavanja</string>
     <string name="camera_missing_title">Kamera nije dostupna</string>
     <string name="camera_missing">Kamera se nije uključila: telefon je nema ili je zauzeta. Kod možeš uneti ručno.</string>
+
+    <!-- Code from a picture (SPEC §7.2) -->
+    <string name="from_gallery">Iz galerije</string>
+    <string name="picture_title">Kod sa slike</string>
+    <string name="picture_description">Izabrana slika</string>
+    <string name="picture_looking">Tražim kod na slici…</string>
+    <string name="picture_found">Kod je pronađen</string>
+    <string name="picture_pick">Na slici je više kodova. Dodirni onaj koji želiš.</string>
+    <string name="picture_none_title">Kod nije pronađen</string>
+    <string name="picture_none">Proveri da li se ceo kod vidi i da nije mutan. Sliku možeš i da sačuvaš kao karticu, pa nju pokažeš na kasi.</string>
+    <string name="picture_keep">Sačuvaj kao sliku</string>
+    <string name="picture_keep_failed">Slika nije sačuvana. Proveri da li na telefonu ima mesta.</string>
+    <string name="picture_other">Druga slika</string>
+    <string name="picture_error_title">Slika ne može da se otvori</string>
+    <string name="picture_error">Izaberi drugu sliku ili unesi kod ručno.</string>
+    <string name="crop_title">Iseci sliku</string>
+    <string name="crop_hint_title">Ostavi samo kod ili karticu</string>
+    <string name="crop_hint">Povuci uglove. Ovaj deo slike se prikazuje na kasi.</string>
+    <string name="crop_next">Dalje</string>
+    <string name="picture_remove">Ukloni sliku</string>
+    <string name="card_picture">Slika</string>
+    <string name="card_picture_description">Slika kartice</string>
 </resources>

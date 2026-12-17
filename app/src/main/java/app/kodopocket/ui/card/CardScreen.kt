@@ -1,10 +1,12 @@
 package app.kodopocket.ui.card
 
 import android.content.ClipData
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -23,8 +26,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LightMode
@@ -44,6 +47,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,7 +55,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
@@ -88,8 +95,10 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Ink of the code and the number: almost black, as on the tiles' dark text. */
 private val Ink = Color(0xFF111418)
@@ -99,6 +108,9 @@ private val InkSoft = Color(0xFF5B6270)
 
 /** Numbers longer than this get a smaller font, so a long one fits in three lines. */
 private const val LONG_NUMBER = 24
+
+/** A picture kept as the card is at most this high on a phone held upright, so it needs no scrolling. */
+private val PICTURE_MAX_HEIGHT = 480.dp
 
 /** A window wider than tall and lower than this is a phone held sideways, not a tablet. */
 private val WIDE_MAX_HEIGHT = 480.dp
@@ -148,6 +160,11 @@ fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
 
     val code = card.code
     val matrix = rememberBarcode(code)
+    // A card kept as a picture (SPEC §7.2) shows it where the code would be.
+    val picture by produceState<ImageBitmap?>(null, card.id, card.updatedAt, card.hasPicture, code) {
+        val file = if (card.hasPicture && code == null) repository.pictureFile(card.id) else null
+        value = file?.let { withContext(Dispatchers.IO) { BitmapFactory.decodeFile(it.path)?.asImageBitmap() } }
+    }
     val number = card.displayNumber ?: code?.let(BarcodeEncoder::humanText)
     // What the cashier types: the number as written on the card, without the spaces added for reading.
     val copyText = card.displayNumber ?: code?.value
@@ -173,6 +190,7 @@ fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
                 Upright(
                     card = card,
                     matrix = matrix,
+                    picture = picture,
                     number = number,
                     fullBrightness = fullBrightness,
                     wide = wide,
@@ -232,6 +250,7 @@ private fun TillWindow(fullBrightness: Boolean, darkIcons: Boolean) {
 private fun Upright(
     card: Card,
     matrix: BarcodeMatrix?,
+    picture: ImageBitmap?,
     number: String?,
     fullBrightness: Boolean,
     wide: Boolean,
@@ -282,9 +301,9 @@ private fun Upright(
 
         if (wide) {
             WidePanel(
-                card,
                 matrix,
                 number,
+                picture,
                 Modifier
                     .weight(1f)
                     .padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
@@ -316,13 +335,13 @@ private fun Upright(
                 )
             }
 
-            CodePanel(card, matrix, number)
+            CodePanel(card, matrix, number, picture)
 
             if (onTurn != null || onCopy != null || onPin != null) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     onTurn?.let { Tile(Icons.Rounded.ScreenRotation, R.string.rotate, tile, it) }
                     onCopy?.let { Tile(Icons.Rounded.ContentCopy, R.string.copy_number, tile, it) }
-                    onPin?.let { Tile(Icons.Rounded.AddToHomeScreen, R.string.pin_short, tile, it) }
+                    onPin?.let { Tile(Icons.AutoMirrored.Rounded.AddToHomeScreen, R.string.pin_short, tile, it) }
                 }
             }
 
@@ -353,7 +372,7 @@ private fun Upright(
 
 /** The white panel: format, code with its quiet zone, and the number for the cashier to type. */
 @Composable
-private fun CodePanel(card: Card, matrix: BarcodeMatrix?, number: String?) {
+private fun CodePanel(card: Card, matrix: BarcodeMatrix?, number: String?, picture: ImageBitmap?) {
     val code = card.code
     Surface(
         shape = RoundedCornerShape(20.dp),
@@ -371,12 +390,24 @@ private fun CodePanel(card: Card, matrix: BarcodeMatrix?, number: String?) {
         ) {
             val text = Modifier.padding(horizontal = 16.dp)
             if (code == null || matrix == null) {
-                Text(
-                    stringResource(R.string.code_none),
-                    fontSize = 16.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = text.padding(vertical = 24.dp),
-                )
+                if (picture != null) {
+                    Image(
+                        picture,
+                        contentDescription = stringResource(R.string.card_picture_description),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .fillMaxWidth()
+                            .heightIn(max = PICTURE_MAX_HEIGHT),
+                    )
+                } else if (!card.hasPicture) {
+                    Text(
+                        stringResource(R.string.code_none),
+                        fontSize = 16.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = text.padding(vertical = 24.dp),
+                    )
+                }
                 number?.let { CodeNumber(it, big = 28.sp, modifier = text) }
                 return@Column
             }
@@ -389,7 +420,7 @@ private fun CodePanel(card: Card, matrix: BarcodeMatrix?, number: String?) {
 
 /** The panel on a phone held sideways: the code fills the height that is left, the number under it. */
 @Composable
-private fun WidePanel(card: Card, matrix: BarcodeMatrix?, number: String?, modifier: Modifier) {
+private fun WidePanel(matrix: BarcodeMatrix?, number: String?, picture: ImageBitmap?, modifier: Modifier) {
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = Color.White,
@@ -401,7 +432,17 @@ private fun WidePanel(card: Card, matrix: BarcodeMatrix?, number: String?, modif
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         ) {
-            if (matrix == null) {
+            if (matrix == null && picture != null) {
+                Image(
+                    picture,
+                    contentDescription = stringResource(R.string.card_picture_description),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp),
+                )
+            } else if (matrix == null) {
                 Text(stringResource(R.string.code_none), fontSize = 16.sp, textAlign = TextAlign.Center)
             } else {
                 BarcodeImage(

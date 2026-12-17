@@ -1,8 +1,10 @@
 package app.kodopocket
 
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -11,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kodopocket.data.ThemeMode
 import app.kodopocket.ui.navigation.AppNavHost
@@ -25,6 +28,9 @@ class MainActivity : ComponentActivity() {
     /** Cards to open, from a shortcut (SPEC §10); kept until the navigation takes them. */
     private val cardRequests = Channel<String>(Channel.CONFLATED)
 
+    /** Pictures shared with the app ("Share → KodoPocket", SPEC §7.2), as `content:` addresses. */
+    private val pictureRequests = Channel<String>(Channel.CONFLATED)
+
     // Android 12 and older get the in-app language here; 13+ uses the per-app locale (AppLocale).
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
@@ -35,7 +41,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val settings = (application as KodoPocketApp).container.settings
         // Only a fresh start: after rotation or a language change the card is already open.
-        if (savedInstanceState == null) openCardFrom(intent)
+        if (savedInstanceState == null) openFrom(intent)
         setContent {
             val mode by settings.theme.collectAsStateWithLifecycle()
             val dark = when (mode) {
@@ -54,17 +60,32 @@ class MainActivity : ComponentActivity() {
             }
             KodoPocketTheme(dark) {
                 SyncShortcuts()
-                AppNavHost(cardRequests = cardRequests.receiveAsFlow())
+                AppNavHost(
+                    cardRequests = cardRequests.receiveAsFlow(),
+                    pictureRequests = pictureRequests.receiveAsFlow(),
+                )
             }
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        openCardFrom(intent)
+        openFrom(intent)
     }
 
-    private fun openCardFrom(intent: Intent) {
+    private fun openFrom(intent: Intent) {
         intent.getStringExtra(Shortcuts.EXTRA_CARD)?.let { cardRequests.trySend(it) }
+        sharedPicture(intent)?.let { pictureRequests.trySend(it.toString()) }
+    }
+
+    /**
+     * The picture another app shares. Only a `content:` address, which comes with permission to
+     * read that one picture; a `file:` address could point into this app's own files.
+     */
+    private fun sharedPicture(intent: Intent): Uri? {
+        if (intent.action != Intent.ACTION_SEND || intent.type?.startsWith("image/") != true) return null
+        val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+            ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+        return uri?.takeIf { it.scheme == ContentResolver.SCHEME_CONTENT }
     }
 }

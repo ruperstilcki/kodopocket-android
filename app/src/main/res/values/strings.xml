@@ -187,4 +187,26 @@
     <string name="camera_settings">Open settings</string>
     <string name="camera_missing_title">The camera is not available</string>
     <string name="camera_missing">The camera did not start: the phone has none, or it is in use. You can enter the code by hand.</string>
+
+    <!-- Code from a picture (SPEC §7.2) -->
+    <string name="from_gallery">From gallery</string>
+    <string name="picture_title">Code from a picture</string>
+    <string name="picture_description">The chosen picture</string>
+    <string name="picture_looking">Looking for a code…</string>
+    <string name="picture_found">Code found</string>
+    <string name="picture_pick">There are several codes in the picture. Tap the one you want.</string>
+    <string name="picture_none_title">No code found</string>
+    <string name="picture_none">Check that the whole code shows and is sharp. You can also keep the picture as the card and show it at the till.</string>
+    <string name="picture_keep">Keep as a picture</string>
+    <string name="picture_keep_failed">The picture was not saved. Check that the phone has free space.</string>
+    <string name="picture_other">Another picture</string>
+    <string name="picture_error_title">The picture cannot be opened</string>
+    <string name="picture_error">Pick another picture or type the code in.</string>
+    <string name="crop_title">Crop the picture</string>
+    <string name="crop_hint_title">Keep only the code or the card</string>
+    <string name="crop_hint">Drag the corners. This part of the picture is shown at the till.</string>
+    <string name="crop_next">Next</string>
+    <string name="picture_remove">Remove picture</string>
+    <string name="card_picture">Picture</string>
+    <string name="card_picture_description">Picture of the card</string>
 </resources>
