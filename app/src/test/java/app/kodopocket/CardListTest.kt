@@ -13,6 +13,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.text.Collator
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.Locale
 
 /** Home list (SPEC §9), card looks and store suggestions (SPEC §8). */
@@ -79,6 +81,38 @@ class CardListTest {
     fun manualOrderUsesTheIndex() {
         val cards = listOf(card("A", sortIndex = 2), card("B", sortIndex = 0), card("C", sortIndex = 1))
         assertEquals(listOf("B", "C", "A"), CardList.sort(cards, CardOrder.MANUAL, serbian).map { it.title })
+    }
+
+    @Test
+    fun shortcutsAreTheFirstFourFavoritesInListOrder() {
+        val cards = listOf(
+            card("Maxi", favorite = true, useCount = 3),
+            card("Lidl", favorite = true, useCount = 9),
+            card("dm", useCount = 20),
+            card("Idea", favorite = true, useCount = 1),
+            card("Roda", favorite = true, useCount = 5),
+            card("BENU", favorite = true, useCount = 0),
+        )
+        val names = Collator.getInstance(Locale.forLanguageTag("sr-Latn"))
+        assertEquals(
+            listOf("Lidl", "Roda", "Maxi", "Idea"),
+            CardList.shortcuts(cards, CardOrder.MOST_USED, names).map { it.title },
+        )
+        assertEquals(listOf("BENU", "Idea"), CardList.shortcuts(cards, CardOrder.NAME, names, max = 2).map { it.title })
+        assertTrue(CardList.shortcuts(cards.map { it.copy(favorite = false) }, CardOrder.NAME, names).isEmpty())
+    }
+
+    @Test
+    fun daysSinceCountsCalendarDays() {
+        val zone = ZoneId.of("Europe/Belgrade")
+        fun at(text: String) = LocalDateTime.parse(text).atZone(zone).toInstant().toEpochMilli()
+        val now = at("2026-12-17T08:00")
+        assertEquals(0, CardList.daysSince(at("2026-12-17T00:05"), now, zone))
+        // Late last night is yesterday, though only hours ago.
+        assertEquals(1, CardList.daysSince(at("2026-12-16T23:50"), now, zone))
+        assertEquals(6, CardList.daysSince(at("2026-12-11T12:00"), now, zone))
+        // Across the switch to winter time (25 October) days are still whole days.
+        assertEquals(30, CardList.daysSince(at("2026-10-15T09:00"), at("2026-11-14T09:00"), zone))
     }
 
     @Test

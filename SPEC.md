@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.4 · 17. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faza 1 urađena
+> Verzija 0.5 · 17. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1 i 2 urađene
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -146,12 +146,14 @@ Svi formati koje i ML Kit i ZXing podržavaju: **EAN-13, EAN-8, UPC-A, UPC-E, Co
 
 ### 6.3 Prikaz na kasi
 
-- Beo panel, crn kod i tihe zone oko koda (kase ne čitaju kod bez margine), i u tamnoj temi.
-- 1D kod ide preko cele širine; dugme okreće prikaz u horizontalni položaj za duge kodove. QR, Aztec i Data Matrix su kvadrat širok oko 70 % ekrana.
+- Ekran je u boji kartice, a kod je na belom panelu: crn kod i tihe zone oko njega (kase ne čitaju kod bez margine), i u tamnoj temi.
+- Kod zauzima celu širinu panela; tiha zona je deo crteža. 1D kod ide preko cele širine; QR, Aztec i Data Matrix su kvadrat širok oko 65 % ekrana.
 - Kod se crta piksel po piksel, bez zamućenja pri uvećanju.
-- Puna svetlina dok je kod na ekranu (`screenBrightness = 1` za prozor, bez dozvole za sistemska podešavanja). Vraća se kad izađeš. Ekran se ne gasi.
+- Puna svetlina dok je kod na ekranu (`screenBrightness = 1` za prozor, bez dozvole za sistemska podešavanja). Vraća se kad izađeš. Ekran se ne gasi. Puna svetlina se može isključiti u podešavanjima (§16).
 - Ispod koda broj krupnim slovima, grupisan po 4 cifre, da kasir može da ga ukuca.
-- Svako otvaranje povećava brojač korišćenja (za redosled u listi).
+- Dugmad: **Okreni** (1D kodovi i PDF417), **Kopiraj broj** (broj bez razmaka), **Na početni ekran**. „Slike kartice“ dolaze sa slikama (Faza 5).
+- „Okreni“ crta kod popreko preko celog ekrana, bez okretanja samog ekrana: radi i kad je rotacija zaključana, i ništa se ne učitava ponovo. „Nazad“ ga vraća uspravno. Telefon okrenut horizontalno pokazuje samo kod, preko cele visine.
+- Svako otvaranje povećava brojač korišćenja (za redosled u listi); povratak iz forme se ne broji. Na dnu piše „Korišćeno 23 puta · poslednji put juče“. Brojač nije izmena kartice (ne menja `updatedAt`, §14.3).
 
 ## 7. Dodavanje
 
@@ -227,8 +229,9 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 ## 10. Omiljene i brz pristup
 
 - Bilo koja kartica ili dokument može biti omiljena (zvezdica u prikazu, u formi i na dugom držanju).
-- **Prečice na ikonici aplikacije:** dugo držanje ikonice KodoPocket na početnom ekranu telefona pokazuje do 4 omiljene. Tap otvara direktno kod ili dokument.
-- **„Dodaj na početni ekran“:** zasebna ikonica za jednu karticu (npr. „Maxi“) na početnom ekranu telefona.
+- **Prečice na ikonici aplikacije:** dugo držanje ikonice KodoPocket na početnom ekranu telefona pokazuje do 4 omiljene, istim redom kao u listi. Tap otvara direktno kod ili dokument, a „Nazad“ vodi na listu. Ikonica prečice je boja kartice sa inicijalima.
+- **„Dodaj na početni ekran“:** zasebna ikonica za jednu karticu (npr. „Maxi“) na početnom ekranu telefona; iz prikaza koda i sa dugog držanja u listi. Prati promenu naziva i boje. Obrisana kartica gasi svoju ikonicu („Kartica je obrisana“), a „Poništi“ je vraća.
+- Otvaranje kartice se javlja launcher-u, da bi mogao da je predloži u pravo vreme.
 - Zaključana omiljena (npr. bankovna kartica) prvo traži otisak, pa se otvara.
 - Widget sa omiljenim karticama: kasnije (ROADMAP).
 
@@ -466,3 +469,4 @@ Otvorenih pitanja nema.
 - 17. 12. 2026: izgled odobren (10 ekrana). Dodat ekran podešavanja sa izborom teme (sistemska, svetla, tamna). Čitanje MRZ-a i broja kartice sa slike ulazi u aplikaciju (pitanje 8).
 - 17. 12. 2026: kostur projekta (Faza 0). Podešavanja su u SharedPreferences umesto DataStore-a, jer se jezik mora pročitati pre prvog ekrana (kao u RCH); idu u Auto Backup sa ostalim. Build sam proverava da spojeni manifest nema `INTERNET`.
 - 17. 12. 2026: kartice lojalnosti (Faza 1). ZXing je ušao već sada, za pregled koda uživo u formi; svih 13 formata se crta i čita nazad u JVM testovima. Data Matrix koristi ZXing-ov „minimalni“ koder, jer jedino on prima ćirilicu. Dok ekran sa kodom ne stigne (Faza 2), dodir na karticu otvara formu. Prekidač „Zaključaj otiskom“ i slike strana dolaze sa Fazom 5.
+- 17. 12. 2026: kod na kasi (Faza 2). Okretanje je u samom prikazu, ne rotacija ekrana. Kod koristi celu širinu belog panela, pa je QR oko 65 % širine ekrana umesto 47 %. Treće dugme je „Na početni ekran“ dok slike kartice ne stignu (Faza 5). Prečica otvara aplikaciju iz početka, sa listom ispod, kao sve prečice. Tamni tasteri na skoro crnim karticama (crna, tamnoplava) ne bi se videli, pa su tu svetli. U formi se polje za broj i red ispod njega (kontrolna cifra, greška) pomeraju iznad tastature.

@@ -135,4 +135,36 @@
     <string name="reorder_drag">Prevuci da pomeriš</string>
     <string name="move_up">Pomeri gore</string>
     <string name="move_down">Pomeri dole</string>
+
+    <!-- Kod na kasi (SPEC §6.3) -->
+    <string name="code_brightness">Svetlina na maksimumu · ekran se ne gasi</string>
+    <string name="code_awake">Ekran se ne gasi</string>
+    <string name="code_none">Ova kartica nema kod</string>
+    <string name="rotate">Okreni</string>
+    <string name="rotate_back">Vrati uspravno</string>
+    <string name="copy_number">Kopiraj broj</string>
+    <string name="copied">Broj je kopiran</string>
+    <string name="pin">Dodaj na početni ekran</string>
+    <string name="pin_short">Na početni ekran</string>
+    <string name="pin_failed">Početni ekran ne prima prečice</string>
+    <string name="shortcut_deleted">Kartica je obrisana</string>
+    <plurals name="used_times">
+        <item quantity="one">Korišćeno %d put</item>
+        <item quantity="few">Korišćeno %d puta</item>
+        <item quantity="other">Korišćeno %d puta</item>
+    </plurals>
+    <!-- „Korišćeno 23 puta · poslednji put juče“ -->
+    <string name="used_last">%1$s · poslednji put %2$s</string>
+    <string name="today">danas</string>
+    <string name="yesterday">juče</string>
+    <plurals name="days_ago">
+        <item quantity="one">pre %d dan</item>
+        <item quantity="few">pre %d dana</item>
+        <item quantity="other">pre %d dana</item>
+    </plurals>
+
+    <!-- Podešavanja: kod na kasi (SPEC §16) -->
+    <string name="section_code">Kod na kasi</string>
+    <string name="full_brightness">Puna svetlina</string>
+    <string name="full_brightness_hint">Dok je kod na ekranu, posle se vraća kako je bilo</string>
 </resources>

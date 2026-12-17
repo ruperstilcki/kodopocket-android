@@ -30,6 +30,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
@@ -108,8 +109,7 @@ private val FavoriteGold = Color(0xFFE8A400)
 
 /**
  * Home (SPEC §9): favorites in a strip on top, the other cards in a grid, search and filters.
- * Tapping a card opens its form until the code screen arrives (Phase 2); holding it offers
- * favorite, edit and delete.
+ * Tapping a card opens its code; holding it offers favorite, edit, home screen and delete.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -132,6 +132,7 @@ fun HomeScreen(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val comingSoon = stringResource(R.string.coming_soon)
+    val pinFailed = stringResource(R.string.pin_failed)
 
     UndoDeletes(repository, snackbar)
 
@@ -227,6 +228,10 @@ fun HomeScreen(
                 actionsId = null
                 onEditCard(card.id)
             },
+            onPin = if (container.shortcuts.canPin) ({
+                actionsId = null
+                if (!container.shortcuts.pin(card)) scope.launch { snackbar.showSnackbar(pinFailed) }
+            }) else null,
             onDelete = {
                 actionsId = null
                 deleteId = card.id
@@ -524,6 +529,7 @@ private fun CardActionsSheet(
     onDismiss: () -> Unit,
     onToggleFavorite: () -> Unit,
     onEdit: () -> Unit,
+    onPin: (() -> Unit)?,
     onDelete: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -557,6 +563,14 @@ private fun CardActionsSheet(
                 colors = itemColors,
                 modifier = Modifier.clickable(onClick = onEdit),
             )
+            onPin?.let {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.pin)) },
+                    leadingContent = { Icon(Icons.Rounded.AddToHomeScreen, contentDescription = null) },
+                    colors = itemColors,
+                    modifier = Modifier.clickable(onClick = it),
+                )
+            }
             ListItem(
                 headlineContent = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                 leadingContent = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },

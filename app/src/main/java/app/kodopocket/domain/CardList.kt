@@ -1,5 +1,9 @@
 package app.kodopocket.domain
 
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+
 /** The chips above the list (SPEC §9). */
 enum class CardFilter { ALL, CARDS, DOCUMENTS, FAVORITES }
 
@@ -47,6 +51,23 @@ object CardList {
         }
         return cards.sortedWith(comparator)
     }
+
+    /**
+     * Favorites for the shortcuts on the app icon (SPEC §10): the first [max] in the list's own
+     * order, so the icon shows what the strip shows.
+     */
+    fun shortcuts(cards: List<Card>, order: CardOrder, names: Comparator<in String>, max: Int = 4): List<Card> =
+        sort(cards, order, names).filter { it.favorite }.take(max)
+
+    /**
+     * Whole calendar days from [then] to [now] in [zone]: 0 today, 1 yesterday, even when only
+     * minutes have passed since late last night. For "last used" on the code screen.
+     */
+    fun daysSince(then: Long, now: Long, zone: ZoneId): Long =
+        ChronoUnit.DAYS.between(
+            Instant.ofEpochMilli(then).atZone(zone).toLocalDate(),
+            Instant.ofEpochMilli(now).atZone(zone).toLocalDate(),
+        )
 
     private fun searchable(card: Card): List<String> =
         if (card.locked) listOf(card.title) else listOfNotNull(card.title, card.note, card.issuer)

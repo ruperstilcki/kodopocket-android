@@ -46,12 +46,23 @@ class Settings(context: Context) {
         _cardOrder.value = order
     }
 
+    private val _fullBrightness = MutableStateFlow(prefs.getBoolean(KEY_FULL_BRIGHTNESS, true))
+
+    /** Full screen brightness while a code is shown (SPEC §6.3, §16); on by default. */
+    val fullBrightness: StateFlow<Boolean> = _fullBrightness.asStateFlow()
+
+    fun setFullBrightness(on: Boolean) {
+        prefs.edit { putBoolean(KEY_FULL_BRIGHTNESS, on) }
+        _fullBrightness.value = on
+    }
+
     companion object {
         private const val FILE = "settings"
         private const val KEY_LANGUAGE = "language"
         private const val KEY_LANGUAGE_CHOSEN = "languageChosen"
         private const val KEY_THEME = "theme"
         private const val KEY_CARD_ORDER = "cardOrder"
+        private const val KEY_FULL_BRIGHTNESS = "fullBrightness"
 
         /** Reads only the language, before the app is set up (from attachBaseContext). */
         fun language(context: Context): String =

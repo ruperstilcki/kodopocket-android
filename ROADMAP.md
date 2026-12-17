@@ -2,13 +2,13 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 1 urađena i proverena na emulatoru; sledi Faza 2 (prikaz koda na kasi). Ostaje provera faza 0 i 1 na telefonu.
+> **Trenutno:** Faza 2 urađena i proverena na emulatoru; sledi Faza 3 (skeniranje kamerom). Ostaje provera faza 0–2 na telefonu, a Faze 2 i na kasi.
 
 | Faza | Cilj | Status |
 |---|---|---|
 | 0 | Osnova projekta | ⏳ |
 | 1 | Kartice lojalnosti: ručni unos, lista, omiljene, izmena, brisanje | ✅ (emulator) |
-| 2 | Prikaz koda na kasi i prečice omiljenih | ⏳ |
+| 2 | Prikaz koda na kasi i prečice omiljenih | ✅ (emulator) |
 | 3 | Skeniranje kamerom | ⏳ |
 | 4 | Iz slike i screenshota | ⏳ |
 | 5 | Dokumenti, bankovne kartice i zaključavanje | ⏳ |
@@ -52,9 +52,11 @@
 ## Faza 2: Prikaz koda na kasi i prečice omiljenih
 
 - [x] ZXing crtanje za svih 13 formata: tihe zone, oštri pikseli; JVM test za svaki format (nacrtaj → pročitaj ZXing-om); urađeno u Fazi 1, za pregled u formi
-- [ ] Ekran kartice: puna svetlina, ekran se ne gasi, okretanje za 1D kod, broj ispod koda, „Kopiraj“
-- [ ] Brojač korišćenja i redosled „najčešće korišćene“
-- [ ] Prečice omiljenih na ikonici aplikacije i „Dodaj na početni ekran“
+- [x] Ekran kartice: puna svetlina, ekran se ne gasi, okretanje za 1D kod, broj ispod koda, „Kopiraj“; horizontalno samo kod
+- [x] Brojač korišćenja i redosled „najčešće korišćene“ („Korišćeno N puta · poslednji put …“)
+- [x] Prečice omiljenih na ikonici aplikacije i „Dodaj na početni ekran“; obrisana kartica gasi svoju prečicu
+- [x] Podešavanje „Puna svetlina“; release build sa R8 proveren na emulatoru; 33 JVM testa
+- [ ] Provera na telefonu i na kasi
 
 **Gotovo kad:** tvoje kartice (bar jedna EAN-13 i jedna QR) prolaze na kasi, otvorene preko prečice sa početnog ekrana.
 

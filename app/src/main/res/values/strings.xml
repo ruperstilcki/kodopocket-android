@@ -140,4 +140,34 @@
     <string name="reorder_drag">Drag to move</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
+
+    <!-- Code at the till (SPEC §6.3) -->
+    <string name="code_brightness">Full brightness · screen stays on</string>
+    <string name="code_awake">Screen stays on</string>
+    <string name="code_none">This card has no code</string>
+    <string name="rotate">Turn</string>
+    <string name="rotate_back">Back upright</string>
+    <string name="copy_number">Copy number</string>
+    <string name="copied">Number copied</string>
+    <string name="pin">Add to home screen</string>
+    <string name="pin_short">Home screen</string>
+    <string name="pin_failed">The home screen does not take shortcuts</string>
+    <string name="shortcut_deleted">This card was deleted</string>
+    <plurals name="used_times">
+        <item quantity="one">Used once</item>
+        <item quantity="other">Used %d times</item>
+    </plurals>
+    <!-- "Used 23 times · last time yesterday" -->
+    <string name="used_last">%1$s · last time %2$s</string>
+    <string name="today">today</string>
+    <string name="yesterday">yesterday</string>
+    <plurals name="days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+
+    <!-- Settings: code at the till (SPEC §16) -->
+    <string name="section_code">Code at the till</string>
+    <string name="full_brightness">Full brightness</string>
+    <string name="full_brightness_hint">While a code is on the screen, then back as it was</string>
 </resources>

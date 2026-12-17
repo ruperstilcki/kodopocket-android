@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -32,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -64,6 +66,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val settings = (context.applicationContext as KodoPocketApp).container.settings
     val theme by settings.theme.collectAsStateWithLifecycle()
+    val fullBrightness by settings.fullBrightness.collectAsStateWithLifecycle()
     val language = remember { AppLocale.current(context) }
     var languageOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -98,6 +101,21 @@ fun SettingsScreen(onBack: () -> Unit) {
                     trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable { languageOpen = true },
+                )
+            }
+
+            SectionTitle(R.string.section_code)
+            Group {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.full_brightness)) },
+                    supportingContent = { Text(stringResource(R.string.full_brightness_hint)) },
+                    trailingContent = { Switch(checked = fullBrightness, onCheckedChange = null) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.toggleable(
+                        value = fullBrightness,
+                        onValueChange = settings::setFullBrightness,
+                        role = Role.Switch,
+                    ),
                 )
             }
 

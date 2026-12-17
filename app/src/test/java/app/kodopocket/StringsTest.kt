@@ -27,6 +27,33 @@ class StringsTest {
         }
     }
 
+    /**
+     * Plurals: the same names in both, and every Serbian form (one, few, other) carries the
+     * number like the English "other". English "one" may leave it out ("Used once"); Serbian "one"
+     * may not, because it also covers 21, 31…
+     */
+    @Test
+    fun plurals() {
+        val en = plurals(File("src/main/res/values/strings.xml"))
+        val sr = plurals(File("src/main/res/values-b+sr+Latn/strings.xml"))
+        assertEquals("plurals differ", en.keys, sr.keys)
+        en.forEach { (name, forms) ->
+            val other = placeholders(forms.getValue("other"))
+            assertEquals("Serbian forms of '$name'", setOf("one", "few", "other"), sr.getValue(name).keys)
+            sr.getValue(name).forEach { (quantity, text) ->
+                assertEquals("placeholders differ in '$name' ($quantity)", other, placeholders(text))
+            }
+        }
+    }
+
+    private fun plurals(file: File): Map<String, Map<String, String>> {
+        val plural = Regex("""<plurals\s+name="([^"]+)"[^>]*>(.*?)</plurals>""", RegexOption.DOT_MATCHES_ALL)
+        val item = Regex("""<item\s+quantity="([^"]+)"\s*>(.*?)</item>""", RegexOption.DOT_MATCHES_ALL)
+        return plural.findAll(file.readText()).associate { p ->
+            p.groupValues[1] to item.findAll(p.groupValues[2]).associate { it.groupValues[1] to it.groupValues[2] }
+        }
+    }
+
     private fun placeholders(text: String): List<String> =
         Regex("""%(\d+\$)?[-#+ 0,(]*\d*(\.\d+)?[a-zA-Z]""").findAll(text).map { it.value }.sorted().toList()
 

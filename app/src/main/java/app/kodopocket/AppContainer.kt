@@ -5,6 +5,7 @@ import androidx.room.Room
 import app.kodopocket.data.CardRepository
 import app.kodopocket.data.Settings
 import app.kodopocket.data.db.KodoDatabase
+import app.kodopocket.util.Shortcuts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,4 +26,6 @@ class AppContainer(val application: Application) {
     }
 
     val cards by lazy { CardRepository(database) }
+
+    val shortcuts by lazy { Shortcuts(application) }
 }

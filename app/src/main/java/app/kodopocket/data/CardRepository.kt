@@ -33,6 +33,12 @@ class CardRepository(
 
     suspend fun get(id: String): Card? = dao.get(id)?.toCard()
 
+    /** The card as it changes; null once it is deleted. */
+    fun observe(id: String): Flow<Card?> = dao.observe(id).map { it?.toCard() }
+
+    /** The card was opened at the till: counts for the "most used" order (SPEC §9). */
+    suspend fun markUsed(id: String) = dao.markUsed(id, clock())
+
     /**
      * Saves a new or changed card. A new card goes to the end of the manual order; both get
      * [Card.updatedAt] set to now, which decides between two versions when importing (SPEC §14.3).
@@ -68,8 +74,9 @@ class CardRepository(
     suspend fun restore(deleted: DeletedCard) = dao.restore(deleted)
 
     /**
-     * The undo time is over. Nothing outside the database belongs to a card yet; its shortcut
-     * (Phase 2), image files (Phase 5) and alarms (Phase 6) will be removed here.
+     * The undo time is over. Nothing outside the database belongs to a card yet; image files
+     * (Phase 5) and alarms (Phase 6) will be removed here. Shortcuts follow the list on their own
+     * (`SyncShortcuts`), so "Undo" brings a pinned one back.
      */
     @Suppress("UNUSED_PARAMETER")
     fun finishDelete(deleted: DeletedCard) = Unit

@@ -103,6 +103,13 @@ interface CardDao {
     @Query("SELECT * FROM cards WHERE id = :id")
     suspend fun get(id: String): CardEntity?
 
+    @Query("SELECT * FROM cards WHERE id = :id")
+    fun observe(id: String): Flow<CardEntity?>
+
+    /** One more use at the till (SPEC §6.3). Not an edit, so [CardEntity.updatedAt] stays. */
+    @Query("UPDATE cards SET useCount = useCount + 1, lastUsedAt = :now WHERE id = :id")
+    suspend fun markUsed(id: String, now: Long)
+
     @Upsert
     suspend fun upsert(card: CardEntity)
 

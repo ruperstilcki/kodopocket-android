@@ -1,5 +1,6 @@
 package app.kodopocket.ui.edit
 
+import android.graphics.Color as AndroidColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -10,15 +11,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -66,8 +71,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -78,6 +87,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.kodopocket.R
@@ -99,9 +109,9 @@ import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.barcodeSize
 import app.kodopocket.ui.common.cardColors
 import app.kodopocket.ui.common.rememberBarcode
-import kotlinx.coroutines.launch
 import java.util.Locale
-import android.graphics.Color as AndroidColor
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private enum class EditDialog { DISCARD, DELETE, COLOR }
 
@@ -117,7 +127,7 @@ private val UpperCaseFormats = setOf(CodeFormat.CODE_39, CodeFormat.CODE_93, Cod
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditCardScreen(cardId: String?, onDone: () -> Unit) {
+fun EditCardScreen(cardId: String?, onDone: () -> Unit, onDeleted: () -> Unit) {
     val repository = appContainer().cards
     val scope = rememberCoroutineScope()
 
@@ -319,7 +329,7 @@ fun EditCardScreen(cardId: String?, onDone: () -> Unit) {
                             scope.launch {
                                 // The home screen offers "Undo".
                                 repository.delete(cardId)
-                                onDone()
+                                onDeleted()
                             }
                         }
                     },
@@ -543,7 +553,30 @@ private fun CodeFields(
     }
     val multiLine = !format.linear
     val showCheck = showErrors || value.isNotBlank()
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+
+    // The keyboard slides in while the form shrinks, and the field stopped right at its edge with
+    // the check line hidden under it. Once the keyboard settles, and whenever the line changes,
+    // the field and its line are scrolled fully into view.
+    val numberArea = remember { BringIntoViewRequester() }
+    var numberFocused by remember { mutableStateOf(false) }
+    var areaSize by remember { mutableStateOf(IntSize.Zero) }
+    val density = LocalDensity.current
+    val keyboard = WindowInsets.ime.getBottom(density)
+    LaunchedEffect(numberFocused, keyboard, showCheck, check) {
+        if (numberFocused && keyboard > 0) {
+            delay(KEYBOARD_SETTLE_MILLIS)
+            // A little room under the line, so it does not sit on the keyboard's edge.
+            val room = with(density) { 24.dp.toPx() }
+            numberArea.bringIntoView(Rect(0f, 0f, areaSize.width.toFloat(), areaSize.height + room))
+        }
+    }
+
+    Column(
+        modifier
+            .bringIntoViewRequester(numberArea)
+            .onSizeChanged { areaSize = it },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }) {
             OutlinedTextField(
                 value = shown,
@@ -597,11 +630,16 @@ private fun CodeFields(
                 autoCorrectEnabled = false,
                 imeAction = if (multiLine) ImeAction.Default else ImeAction.Next,
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged { numberFocused = it.isFocused },
         )
         if (showCheck) CheckLine(check, format, drawable)
     }
 }
+
+/** How long the keyboard must stay still before the number field is scrolled into view. */
+private const val KEYBOARD_SETTLE_MILLIS = 80L
 
 /** One line under the number: an error, or what happened to the check digit. */
 @Composable
