@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.3 · 17. 12. 2026 · status: sve odluke donete (§19), izgled odobren; počinje Faza 0
+> Verzija 0.4 · 17. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faza 1 urađena
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -139,10 +139,10 @@ Svi formati koje i ML Kit i ZXing podržavaju: **EAN-13, EAN-8, UPC-A, UPC-E, Co
 | Code 128 | ASCII znakovi (bez č, ć, š, ž, đ) |
 | ITF | paran broj cifara |
 | Codabar | cifre i `- $ : / . +`, sa početnim i krajnjim slovom A–D |
-| QR, Aztec, Data Matrix, PDF417 | bilo koji tekst (UTF-8), uz ograničenje dužine |
+| QR, Aztec, Data Matrix, PDF417 | bilo koji tekst (UTF-8, i ćirilica), najviše 1000 bajtova |
 
 - Kod se crta uživo dok kucaš; greška piše ispod polja.
-- Predlog formata: 13 cifara sa ispravnom kontrolnom cifrom → EAN-13, 8 → EAN-8, slova i cifre → Code 128.
+- Predlog formata: 13 cifara sa ispravnom kontrolnom cifrom → EAN-13, 8 → EAN-8, slova i cifre → Code 128, tekst van ASCII-ja (npr. ćirilica) → QR. Kod nove kartice format je „Automatski“ i prati broj dok ga ne izabereš.
 
 ### 6.3 Prikaz na kasi
 
@@ -203,7 +203,7 @@ Slike se čuvaju kao JPEG, duža strana najviše 2000 px, kvalitet 85: oko 300�
 ## 8. Forma (nova kartica i izmena)
 
 - Naziv, sa predlozima iz liste prodavnica (Maxi, Lidl, dm, Idea, Roda, Univerexport, Lilly, BENU, NIS, OMV, IKEA…). Izbor predloga postavi i boju.
-- Boja: paleta od 16 boja i birač. Tekst na kartici sam bira belu ili crnu boju, zbog kontrasta.
+- Boja: paleta od 16 boja i birač (nijansa, zasićenost, svetlina ili kod boje `#RRGGBB`). Tekst na kartici sam bira belu ili crnu boju, zbog kontrasta. Kartica bliska boji pozadine (bela u svetloj, crna u tamnoj temi) dobija tanak okvir.
 - Format i vrednost koda, sa pregledom uživo. Broj za prikaz, ako se razlikuje od sadržaja koda.
 - Polja vrste (ime, broj, datum isteka…), beleška.
 - Prekidači: **Omiljena** i **Zaključaj otiskom** (za bankovnu karticu zaključavanje je uključeno i ne može da se isključi).
@@ -217,10 +217,10 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 ## 9. Lista (početni ekran)
 
 - **Omiljene** su gore, u traci koja se prevlači levo-desno, sa većim karticama. Tap na omiljenu odmah otvara kod ili dokument.
-- Ispod je mreža svih kartica u razmeri prave kartice (85,6 × 54 mm): 2 kolone, 3 na tabletu ili horizontalno.
+- Ispod je mreža ostalih kartica (omiljene se ne ponavljaju) u razmeri prave kartice (85,6 × 54 mm): 2 kolone, 3 na tabletu ili horizontalno. Uz pretragu ili filter mreža prikazuje sve što odgovara, a traka se skriva.
 - Kartica: boja, naziv, inicijali, ikonica vrste. Zaključane imaju katanac. Dokumenti koji su istekli ili uskoro ističu imaju oznaku.
 - Gore pretraga i filteri: Sve · Kartice · Dokumenti · Omiljene.
-- Redosled: najčešće korišćene (podrazumevano), po nazivu ili ručno (prevlačenje).
+- Redosled: najčešće korišćene (podrazumevano), po nazivu (srpska abeceda) ili ručno. Ručno se slaže na ekranu „Raspored kartica“ prevlačenjem za ručicu; čitač ekrana dobija „Pomeri gore“ i „Pomeri dole“.
 - Tap otvara karticu. Dugo držanje: omiljena, izmeni, dodaj na početni ekran, obriši.
 - Prazno stanje sa dugmetom „Dodaj prvu karticu“.
 
@@ -465,3 +465,4 @@ Otvorenih pitanja nema.
 - 17. 12. 2026: odgovori na pitanja 1–7 (tabela u §19). „Šifrovanje“ iz odgovora 2 i 3 je primenjeno kao **zaključavanje otiskom ili PIN-om**, jer je odgovor 1 isključio dodatno šifrovanje. Novi zahtevi: omiljene sa brzim pristupom, podsetnici sa proizvoljnim intervalima (npr. 2 meseca, 1 nedelja, 1 sat), upis u kalendar.
 - 17. 12. 2026: izgled odobren (10 ekrana). Dodat ekran podešavanja sa izborom teme (sistemska, svetla, tamna). Čitanje MRZ-a i broja kartice sa slike ulazi u aplikaciju (pitanje 8).
 - 17. 12. 2026: kostur projekta (Faza 0). Podešavanja su u SharedPreferences umesto DataStore-a, jer se jezik mora pročitati pre prvog ekrana (kao u RCH); idu u Auto Backup sa ostalim. Build sam proverava da spojeni manifest nema `INTERNET`.
+- 17. 12. 2026: kartice lojalnosti (Faza 1). ZXing je ušao već sada, za pregled koda uživo u formi; svih 13 formata se crta i čita nazad u JVM testovima. Data Matrix koristi ZXing-ov „minimalni“ koder, jer jedino on prima ćirilicu. Dok ekran sa kodom ne stigne (Faza 2), dodir na karticu otvara formu. Prekidač „Zaključaj otiskom“ i slike strana dolaze sa Fazom 5.

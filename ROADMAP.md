@@ -2,12 +2,12 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 1 (kartice lojalnosti). Iz Faze 0 ostaje provera na telefonu.
+> **Trenutno:** Faza 1 urađena i proverena na emulatoru; sledi Faza 2 (prikaz koda na kasi). Ostaje provera faza 0 i 1 na telefonu.
 
 | Faza | Cilj | Status |
 |---|---|---|
 | 0 | Osnova projekta | ⏳ |
-| 1 | Kartice lojalnosti: ručni unos, lista, omiljene, izmena, brisanje | ⏳ |
+| 1 | Kartice lojalnosti: ručni unos, lista, omiljene, izmena, brisanje | ✅ (emulator) |
 | 2 | Prikaz koda na kasi i prečice omiljenih | ⏳ |
 | 3 | Skeniranje kamerom | ⏳ |
 | 4 | Iz slike i screenshota | ⏳ |
@@ -38,18 +38,20 @@
 
 ## Faza 1: Kartice lojalnosti: ručni unos, lista, omiljene, izmena, brisanje
 
-- [ ] Room: `cards`, `card_images`, `card_reminders`, `calendar_events`, DAO, `CardRepository`, izvezena šema
-- [ ] Formati kodova i provera (kontrolne cifre, dozvoljeni znakovi), JVM testovi
-- [ ] Predlozi prodavnica sa bojama
-- [ ] Forma: naziv, boja, format, vrednost, broj za prikaz, beleška, omiljena
-- [ ] Lista: traka omiljenih, mreža kartica, filteri, pretraga, redosled
-- [ ] Izmena; brisanje sa „Poništi“
+- [x] Room: `cards`, `card_images`, `card_reminders`, `calendar_events`, DAO, `CardRepository`, izvezena šema (`app/schemas`)
+- [x] Formati kodova i provera (kontrolne cifre, dozvoljeni znakovi), predlog formata, JVM testovi
+- [x] Predlozi prodavnica sa bojama (26 lanaca u Srbiji)
+- [x] Forma: naziv, boja (16 + birač), format, vrednost sa pregledom koda uživo, broj za prikaz, beleška, omiljena; pitanje pre odbacivanja izmena
+- [x] Lista: traka omiljenih, mreža kartica, filteri, pretraga, redosled (najčešće, po nazivu, ručno na ekranu „Raspored kartica“)
+- [x] Izmena; brisanje sa „Poništi“ (5 s), i iz liste (dugo držanje) i iz forme
+- [x] Release build sa R8 radi na emulatoru; 30 JVM testova
+- [ ] Provera na telefonu
 
 **Gotovo kad:** ručno dodaš Maxi, Lidl i dm karticu, označiš jednu kao omiljenu, menjaš ih i brišeš, a sve ostaje i posle ponovnog pokretanja.
 
 ## Faza 2: Prikaz koda na kasi i prečice omiljenih
 
-- [ ] ZXing crtanje za svih 13 formata: tihe zone, oštri pikseli; JVM test za svaki format (nacrtaj → pročitaj ZXing-om)
+- [x] ZXing crtanje za svih 13 formata: tihe zone, oštri pikseli; JVM test za svaki format (nacrtaj → pročitaj ZXing-om); urađeno u Fazi 1, za pregled u formi
 - [ ] Ekran kartice: puna svetlina, ekran se ne gasi, okretanje za 1D kod, broj ispod koda, „Kopiraj“
 - [ ] Brojač korišćenja i redosled „najčešće korišćene“
 - [ ] Prečice omiljenih na ikonici aplikacije i „Dodaj na početni ekran“

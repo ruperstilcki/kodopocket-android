@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Početni ekran (SPEC §9) -->
     <string name="settings">Podešavanja</string>
     <string name="search_hint">Pretraži kartice i dokumente</string>
@@ -36,4 +36,103 @@
     <string name="about_version">Verzija %1$s</string>
     <string name="about_promise">Bez reklama, bez naloga, bez interneta</string>
     <string name="cancel">Otkaži</string>
+
+    <!-- Lista (SPEC §9) -->
+    <string name="all_cards">Sve kartice</string>
+    <string name="other_cards">Ostale kartice</string>
+    <string name="search_results">Rezultati pretrage</string>
+    <string name="no_results">Nema rezultata za „%1$s“</string>
+    <string name="no_favorites">Još nema omiljenih. Karticu označiš kao omiljenu u formi ili dugim pritiskom u listi.</string>
+    <string name="no_documents">Još nema dokumenata</string>
+    <string name="sort_most_used">Najčešće korišćene</string>
+    <string name="sort_name">Po nazivu</string>
+    <string name="sort_manual">Ručno</string>
+    <string name="sort_manual_menu">Ručno…</string>
+    <string name="sort_by">Redosled: %1$s</string>
+    <string name="locked">Zaključano</string>
+    <string name="more_options">Još opcija</string>
+    <string name="edit">Izmeni</string>
+    <string name="favorite_add">Dodaj u omiljene</string>
+    <string name="favorite_remove">Ukloni iz omiljenih</string>
+    <string name="delete">Obriši</string>
+    <string name="delete_title">Obrisati „%1$s“?</string>
+    <string name="delete_text">Kartica se briše sa telefona. Odmah posle možeš da poništiš brisanje.</string>
+    <string name="deleted">Obrisano: %1$s</string>
+    <string name="undo">Poništi</string>
+
+    <!-- Vrste (SPEC §5) -->
+    <string name="kind_loyalty">Kartica lojalnosti</string>
+    <string name="kind_id_card">Lična karta</string>
+    <string name="kind_passport">Pasoš</string>
+    <string name="kind_driving_license">Vozačka dozvola</string>
+    <string name="kind_bank_card">Bankovna kartica</string>
+    <string name="kind_health_card">Zdravstvena kartica</string>
+    <string name="kind_other">Ostalo</string>
+
+    <!-- Forma kartice (SPEC §8) -->
+    <string name="card_new">Nova kartica</string>
+    <string name="card_edit">Izmena kartice</string>
+    <string name="save">Sačuvaj</string>
+    <string name="preview">Pregled</string>
+    <string name="field_name">Naziv</string>
+    <string name="error_name">Unesi naziv</string>
+    <string name="field_color">Boja</string>
+    <string name="color_other">Druga boja…</string>
+    <string name="color_pick_title">Izaberi boju</string>
+    <string name="color_hue">Nijansa</string>
+    <string name="color_saturation">Zasićenost</string>
+    <string name="color_brightness">Svetlina</string>
+    <string name="color_code">Kod boje</string>
+    <string name="ok">U redu</string>
+    <string name="color_red">Crvena</string>
+    <string name="color_brick">Cigla</string>
+    <string name="color_orange">Narandžasta</string>
+    <string name="color_yellow">Žuta</string>
+    <string name="color_lime">Svetlozelena</string>
+    <string name="color_green">Zelena</string>
+    <string name="color_teal">Tirkizna</string>
+    <string name="color_cyan">Plavozelena</string>
+    <string name="color_blue">Plava</string>
+    <string name="color_navy">Tamnoplava</string>
+    <string name="color_purple">Ljubičasta</string>
+    <string name="color_magenta">Ciklama</string>
+    <string name="color_brown">Braon</string>
+    <string name="color_gray">Siva</string>
+    <string name="color_black">Crna</string>
+    <string name="color_white">Bela</string>
+    <string name="field_format">Format</string>
+    <string name="format_auto">Automatski</string>
+    <string name="format_auto_value">%1$s (auto)</string>
+    <string name="field_number">Broj na kartici</string>
+    <string name="field_content">Sadržaj koda</string>
+    <string name="field_display_number">Broj za prikaz (opciono)</string>
+    <string name="field_display_number_hint">Samo ako se razlikuje od broja u kodu</string>
+    <string name="field_note">Beleška (opciono)</string>
+    <string name="favorite">Omiljena</string>
+    <string name="favorite_hint">Na vrhu liste</string>
+    <string name="delete_card">Obriši karticu</string>
+    <string name="discard_title">Odbaciti izmene?</string>
+    <string name="discard">Odbaci</string>
+    <string name="keep_editing">Nastavi</string>
+    <string name="code_placeholder">Ovde se pojavljuje kod</string>
+    <string name="code_empty">Unesi broj sa kartice</string>
+    <string name="code_digits_only">Samo cifre</string>
+    <!-- Brojevi su stalni (12 ili 13, 1000), pa množina nije potrebna. -->
+    <string name="code_length" tools:ignore="PluralsCandidate">%1$s ima %2$d ili %3$d cifara</string>
+    <string name="code_check_digit">Kontrolna cifra se ne slaže (očekivano %1$s). Proveri broj.</string>
+    <string name="code_check_ok">Kontrolna cifra je ispravna</string>
+    <string name="code_check_added">Dodata kontrolna cifra %1$s</string>
+    <string name="code_number_system">%1$s počinje cifrom 0 ili 1</string>
+    <string name="code_odd">%1$s ima paran broj cifara</string>
+    <string name="code_bad_char">%1$s ne može da sadrži „%2$s“</string>
+    <string name="code_codabar_ends">%1$s počinje i završava se slovom %2$s, %3$s, %4$s ili %5$s</string>
+    <string name="code_too_long" tools:ignore="PluralsCandidate">Predugačko: najviše %1$d znakova</string>
+    <string name="code_cannot_draw">Ovo ne može da se nacrta kao %1$s</string>
+
+    <!-- Ručni redosled (SPEC §9) -->
+    <string name="reorder_title">Raspored kartica</string>
+    <string name="reorder_hint">Prevuci karticu za ručicu da joj promeniš mesto.</string>
+    <string name="reorder_drag">Prevuci da pomeriš</string>
+    <string name="move_up">Pomeri gore</string>
+    <string name="move_down">Pomeri dole</string>
 </resources>

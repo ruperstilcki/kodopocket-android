@@ -1,14 +1,17 @@
 package app.kodopocket
 
 import android.app.Application
+import androidx.room.Room
+import app.kodopocket.data.CardRepository
 import app.kodopocket.data.Settings
+import app.kodopocket.data.db.KodoDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
 /**
  * Manual dependency container; one instance per process, owned by [KodoPocketApp] (SPEC §4.1).
- * The database, image store, reminders and backup join it in their phases.
+ * The image store, reminders and backup join it in their phases.
  */
 class AppContainer(val application: Application) {
 
@@ -16,4 +19,10 @@ class AppContainer(val application: Application) {
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val settings = Settings(application)
+
+    val database: KodoDatabase by lazy {
+        Room.databaseBuilder(application, KodoDatabase::class.java, KodoDatabase.FILE).build()
+    }
+
+    val cards by lazy { CardRepository(database) }
 }

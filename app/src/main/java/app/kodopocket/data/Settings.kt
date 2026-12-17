@@ -2,6 +2,7 @@ package app.kodopocket.data
 
 import android.content.Context
 import androidx.core.content.edit
+import app.kodopocket.domain.CardOrder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,11 +36,22 @@ class Settings(context: Context) {
         _theme.value = mode
     }
 
+    private val _cardOrder = MutableStateFlow(CardOrder.fromKey(prefs.getString(KEY_CARD_ORDER, null)))
+
+    /** Order of the home list (SPEC §9); most used by default. */
+    val cardOrder: StateFlow<CardOrder> = _cardOrder.asStateFlow()
+
+    fun setCardOrder(order: CardOrder) {
+        prefs.edit { putString(KEY_CARD_ORDER, order.key) }
+        _cardOrder.value = order
+    }
+
     companion object {
         private const val FILE = "settings"
         private const val KEY_LANGUAGE = "language"
         private const val KEY_LANGUAGE_CHOSEN = "languageChosen"
         private const val KEY_THEME = "theme"
+        private const val KEY_CARD_ORDER = "cardOrder"
 
         /** Reads only the language, before the app is set up (from attachBaseContext). */
         fun language(context: Context): String =

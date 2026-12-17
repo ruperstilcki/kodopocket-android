@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
 }
 
 // Version name: `appVersion` in gradle.properties, changed by hand when a release gets a new label.
@@ -219,5 +220,19 @@ dependencies {
     implementation(libs.compose.material.icons.extended)
     debugImplementation(libs.compose.ui.tooling)
 
+    // Cards (SPEC §15): local database
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
+
+    // Drawing every code format (SPEC §6), and manual ordering of the list (SPEC §9)
+    implementation(libs.zxing.core)
+    implementation(libs.reorderable)
+
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+}
+
+// Room keeps each database version's schema in app/schemas (in git), for migrations later.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
