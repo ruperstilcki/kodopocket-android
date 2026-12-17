@@ -57,7 +57,6 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -71,7 +70,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kodopocket.R
 import app.kodopocket.barcode.BarcodeEncoder
@@ -80,6 +78,8 @@ import app.kodopocket.domain.Card
 import app.kodopocket.domain.CardList
 import app.kodopocket.domain.CardLook
 import app.kodopocket.ui.common.BarcodeImage
+import app.kodopocket.ui.common.KeepScreenOn
+import app.kodopocket.ui.common.SystemBarIcons
 import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.barcodeSize
 import app.kodopocket.ui.common.cardColors
@@ -211,31 +211,19 @@ fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
 @Composable
 private fun TillWindow(fullBrightness: Boolean, darkIcons: Boolean) {
     val activity = LocalActivity.current ?: return
-    val view = LocalView.current
+    KeepScreenOn()
+    SystemBarIcons(dark = darkIcons)
     DisposableEffect(fullBrightness) {
         val window = activity.window
-        view.keepScreenOn = true
         if (fullBrightness) {
             window.attributes = window.attributes.apply {
                 screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
             }
         }
         onDispose {
-            view.keepScreenOn = false
             window.attributes = window.attributes.apply {
                 screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             }
-        }
-    }
-    DisposableEffect(darkIcons) {
-        val bars = WindowCompat.getInsetsController(activity.window, view)
-        val status = bars.isAppearanceLightStatusBars
-        val navigation = bars.isAppearanceLightNavigationBars
-        bars.isAppearanceLightStatusBars = darkIcons
-        bars.isAppearanceLightNavigationBars = darkIcons
-        onDispose {
-            bars.isAppearanceLightStatusBars = status
-            bars.isAppearanceLightNavigationBars = navigation
         }
     }
 }

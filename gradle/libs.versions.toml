@@ -13,6 +13,8 @@ ksp = "2.3.15"
 room = "2.8.5"
 zxing = "3.5.4"
 reorderable = "3.1.0"
+camerax = "1.7.0"
+mlkitBarcode = "17.3.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -35,6 +37,12 @@ room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
+camerax-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
+camerax-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
+camerax-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
+camerax-mlkit = { module = "androidx.camera:camera-mlkit-vision", version.ref = "camerax" }
+# Bundled model: reads codes without internet and without Google Play services (SPEC §4.1).
+mlkit-barcode = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkitBarcode" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 

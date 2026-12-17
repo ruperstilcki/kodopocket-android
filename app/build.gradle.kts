@@ -227,6 +227,11 @@ dependencies {
     // Drawing every code format (SPEC §6), and manual ordering of the list (SPEC §9)
     implementation(libs.zxing.core)
     implementation(libs.reorderable)
+    implementation(libs.camerax.camera2)
+    implementation(libs.camerax.lifecycle)
+    implementation(libs.camerax.view)
+    implementation(libs.camerax.mlkit)
+    implementation(libs.mlkit.barcode)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

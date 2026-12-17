@@ -167,4 +167,22 @@
     <string name="section_code">Kod na kasi</string>
     <string name="full_brightness">Puna svetlina</string>
     <string name="full_brightness_hint">Dok je kod na ekranu, posle se vraća kako je bilo</string>
+
+    <!-- Skeniranje kamerom (SPEC §7.1) -->
+    <string name="scan_title">Skeniraj karticu</string>
+    <string name="close">Zatvori</string>
+    <string name="torch">Lampa</string>
+    <string name="scan_hint_title">Usmeri kameru na bar ili QR kod</string>
+    <string name="scan_hint">Kod se prepoznaje sam. Ako ih je više u kadru, dodirni onaj koji želiš.</string>
+    <string name="scan_pick">U kadru je više kodova. Dodirni onaj koji želiš.</string>
+    <!-- „EAN-13 · otvaram formu…“ -->
+    <string name="scan_found">%1$s · otvaram formu…</string>
+    <string name="zoom">Zum %1$s×</string>
+    <string name="camera_why_title">Kamera za čitanje koda</string>
+    <string name="camera_why">KodoPocket koristi kameru samo dok skeniraš. Slika se ne čuva i ne napušta telefon.</string>
+    <string name="camera_allow">Dozvoli kameru</string>
+    <string name="camera_blocked">Kamera je isključena za KodoPocket. Uključi je u podešavanjima telefona: Dozvole → Kamera.</string>
+    <string name="camera_settings">Otvori podešavanja</string>
+    <string name="camera_missing_title">Kamera nije dostupna</string>
+    <string name="camera_missing">Kamera se nije uključila: telefon je nema ili je zauzeta. Kod možeš uneti ručno.</string>
 </resources>

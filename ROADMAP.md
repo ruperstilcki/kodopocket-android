@@ -2,14 +2,14 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 2 urađena i proverena na emulatoru; sledi Faza 3 (skeniranje kamerom). Ostaje provera faza 0–2 na telefonu, a Faze 2 i na kasi.
+> **Trenutno:** Faza 3 urađena i proverena na emulatoru; sledi Faza 4 (iz slike i screenshota). Ostaje provera faza 0–3 na telefonu, Faze 2 na kasi, a Faze 3 sa tvojim pravim karticama.
 
 | Faza | Cilj | Status |
 |---|---|---|
 | 0 | Osnova projekta | ⏳ |
 | 1 | Kartice lojalnosti: ručni unos, lista, omiljene, izmena, brisanje | ✅ (emulator) |
 | 2 | Prikaz koda na kasi i prečice omiljenih | ✅ (emulator) |
-| 3 | Skeniranje kamerom | ⏳ |
+| 3 | Skeniranje kamerom | ✅ (emulator) |
 | 4 | Iz slike i screenshota | ⏳ |
 | 5 | Dokumenti, bankovne kartice i zaključavanje | ⏳ |
 | 6 | Podsetnici za istek i kalendar | ⏳ |
@@ -62,15 +62,17 @@
 
 ## Faza 3: Skeniranje kamerom
 
-- [ ] Dozvola za kameru: objašnjenje, odbijanje, link ka podešavanjima
-- [ ] CameraX pregled i ML Kit analiza (ugrađeni model), lampa, zum
-- [ ] Više kodova u kadru → izbor tapom; vibracija; prelaz u formu
+- [x] Dozvola za kameru: objašnjenje, odbijanje, link ka podešavanjima
+- [x] CameraX pregled i ML Kit analiza (ugrađeni model), lampa, zum
+- [x] Više kodova u kadru → izbor tapom; vibracija; prelaz u formu
+- [x] Horizontalni položaj; release build sa R8 proveren skeniranjem; 40 JVM testova
+- [ ] Provera na telefonu: tvoje kartice, slabo svetlo uz lampu, zum prstima
 
 **Gotovo kad:** tvoje prave kartice se skeniraju za par sekundi, i pri slabom svetlu uz lampu.
 
 ## Faza 4: Iz slike i screenshota
 
-- [ ] Photo Picker i čitanje koda sa slike
+- [ ] Photo Picker i čitanje koda sa slike; dugme „Iz galerije“ i u skeneru
 - [ ] „Podeli → KodoPocket“ (`ACTION_SEND`, `image/*`)
 - [ ] Više kodova → izbor na slici; nijedan → druga slika, ručni unos ili „sačuvaj kao sliku“
 

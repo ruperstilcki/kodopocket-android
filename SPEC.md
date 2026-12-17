@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.5 · 17. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1 i 2 urađene
+> Verzija 0.6 · 17. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–3 urađene
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -166,10 +166,15 @@ Dugme „+“ otvara izbor:
 
 ### 7.1 Kamera
 
-- Dozvola za kameru se traži tek ovde, uz objašnjenje. Ako je odbiješ: dugme za sistemska podešavanja i ponuda ručnog unosa.
-- Pun ekran, okvir za ciljanje, lampa, zum prstima.
-- Kod se prepoznaje sam, bez dugmeta: vibracija, pa forma sa popunjenim formatom i vrednošću.
-- Ako je u kadru više kodova, označe se na ekranu i biraš tapom.
+- Dozvola za kameru se traži tek ovde, pri prvom skeniranju. Sistemski dijalog se otvara sam, a objašnjenje stoji iznad njega („KodoPocket koristi kameru samo dok skeniraš. Slika se ne čuva i ne napušta telefon.“).
+- Ako je odbiješ: dugme „Dozvoli kameru“ dok sistem još dozvoljava pitanje, posle toga „Otvori podešavanja“. Kad se vratiš iz podešavanja sa uključenom kamerom, skener se sam pokreće. „Unesi ručno“ je uvek tu.
+- Pun ekran, okvir za ciljanje, lampa i zum 1×/2× (samo ako ih kamera ima), zum prstima, dodir za fokus. Ekran se ne gasi dok skeniraš.
+- Kod se prepoznaje sam, bez dugmeta. Isti kod mora da se pročita u 2 kadra zaredom (Code 39, ITF i Codabar u 3, jer nemaju kontrolni znak) i da bude jedini u kadru bar 300 ms. Onda vibracija, zeleni okvir i „EAN-13 · otvaram formu…“, pa forma sa popunjenim formatom i vrednošću.
+- Ako je u kadru više kodova, svi se uokvire, a ispod se pojave dugmad („QR · KODO-TEST-0042“). Biraš tapom na kod ili na dugme. Kod ostaje ponuđen još 1 s posle poslednjeg viđenja, pa se ni drugi ne uzima sam od sebe. Broje se samo kodovi koji su na ekranu.
+- Forma zauzima mesto skenera: „Nazad“ iz nje vodi na listu i pita „Odbaciti izmene?“, da se skenirani kod ne izgubi slučajno. Format je fiksiran na pročitani, a kursor čeka u polju za naziv.
+- Kamera šalje ML Kit-u sliku 1280×720 (podrazumevano je 640×480), zbog sitnih i dugih kodova.
+- Telefon okrenut horizontalno: kamera levo, uputstvo i dugmad u koloni desno.
+- „Iz galerije“ (sa dizajna) stiže sa Fazom 4.
 
 ### 7.2 Slika ili screenshot
 
@@ -470,3 +475,4 @@ Otvorenih pitanja nema.
 - 17. 12. 2026: kostur projekta (Faza 0). Podešavanja su u SharedPreferences umesto DataStore-a, jer se jezik mora pročitati pre prvog ekrana (kao u RCH); idu u Auto Backup sa ostalim. Build sam proverava da spojeni manifest nema `INTERNET`.
 - 17. 12. 2026: kartice lojalnosti (Faza 1). ZXing je ušao već sada, za pregled koda uživo u formi; svih 13 formata se crta i čita nazad u JVM testovima. Data Matrix koristi ZXing-ov „minimalni“ koder, jer jedino on prima ćirilicu. Dok ekran sa kodom ne stigne (Faza 2), dodir na karticu otvara formu. Prekidač „Zaključaj otiskom“ i slike strana dolaze sa Fazom 5.
 - 17. 12. 2026: kod na kasi (Faza 2). Okretanje je u samom prikazu, ne rotacija ekrana. Kod koristi celu širinu belog panela, pa je QR oko 65 % širine ekrana umesto 47 %. Treće dugme je „Na početni ekran“ dok slike kartice ne stignu (Faza 5). Prečica otvara aplikaciju iz početka, sa listom ispod, kao sve prečice. Tamni tasteri na skoro crnim karticama (crna, tamnoplava) ne bi se videli, pa su tu svetli. U formi se polje za broj i red ispod njega (kontrolna cifra, greška) pomeraju iznad tastature.
+- 17. 12. 2026: skeniranje kamerom (Faza 3). Kod se ne uzima iz prvog kadra: mora da se ponovi i da bude sam u kadru 300 ms, jer kartica sa QR-om i bar kodom često prvo da QR, a drugi kod se pojavi tek posle. ML Kit-ov ugrađeni model je u samoj aplikaciji (oko 5 MB po procesoru; Play šalje telefonu samo njegov). R8 u release verziji briše konstruktore ML Kit delova koje ML Kit pravi po imenu, pa skener pada samo u release verziji; pravilo za to je u `proguard-rules.pro`. Release verzija se zato uvek proverava skeniranjem.

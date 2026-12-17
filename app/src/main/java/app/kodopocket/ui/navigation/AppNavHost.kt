@@ -10,6 +10,7 @@ import app.kodopocket.ui.card.CardScreen
 import app.kodopocket.ui.edit.EditCardScreen
 import app.kodopocket.ui.home.HomeScreen
 import app.kodopocket.ui.reorder.ReorderScreen
+import app.kodopocket.ui.scan.ScanScreen
 import app.kodopocket.ui.settings.SettingsScreen
 import kotlinx.coroutines.flow.Flow
 
@@ -32,6 +33,7 @@ fun AppNavHost(cardRequests: Flow<String>) {
             HomeScreen(
                 onOpenSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
                 onAddManual = { nav.navigate(EditCardRoute()) { launchSingleTop = true } },
+                onScan = { nav.navigate(ScanRoute) { launchSingleTop = true } },
                 onOpenCard = { nav.navigate(CardRoute(it)) { launchSingleTop = true } },
                 onEditCard = { nav.navigate(EditCardRoute(it)) { launchSingleTop = true } },
                 onReorder = { nav.navigate(ReorderRoute) { launchSingleTop = true } },
@@ -44,9 +46,23 @@ fun AppNavHost(cardRequests: Flow<String>) {
                 onEdit = { nav.navigate(EditCardRoute(it)) { launchSingleTop = true } },
             )
         }
+        composable<ScanRoute> {
+            // The form takes the scanner's place: back from it goes to the list.
+            ScanScreen(
+                onClose = { nav.popBackStack() },
+                onScanned = { code ->
+                    nav.navigate(EditCardRoute(code)) { popUpTo<ScanRoute> { inclusive = true } }
+                },
+                onManual = {
+                    nav.navigate(EditCardRoute()) { popUpTo<ScanRoute> { inclusive = true } }
+                },
+            )
+        }
         composable<EditCardRoute> { entry ->
+            val route = entry.toRoute<EditCardRoute>()
             EditCardScreen(
-                cardId = entry.toRoute<EditCardRoute>().id,
+                cardId = route.id,
+                scanned = route.scanned,
                 onDone = { nav.popBackStack() },
                 // Its code screen is gone too; the list shows "Undo".
                 onDeleted = { nav.popBackStack<HomeRoute>(inclusive = false) },

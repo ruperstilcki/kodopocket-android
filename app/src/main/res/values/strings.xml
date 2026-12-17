@@ -170,4 +170,21 @@
     <string name="section_code">Code at the till</string>
     <string name="full_brightness">Full brightness</string>
     <string name="full_brightness_hint">While a code is on the screen, then back as it was</string>
+
+    <!-- Scanning with the camera (SPEC §7.1) -->
+    <string name="scan_title">Scan a card</string>
+    <string name="close">Close</string>
+    <string name="torch">Torch</string>
+    <string name="scan_hint_title">Point the camera at a barcode or QR code</string>
+    <string name="scan_hint">The code is read on its own. If there are several in view, tap the one you want.</string>
+    <string name="scan_pick">There are several codes in view. Tap the one you want.</string>
+    <string name="scan_found">%1$s · opening the form…</string>
+    <string name="zoom">Zoom %1$s×</string>
+    <string name="camera_why_title">Camera for reading the code</string>
+    <string name="camera_why">KodoPocket uses the camera only while you scan. The picture is not kept and never leaves the phone.</string>
+    <string name="camera_allow">Allow camera</string>
+    <string name="camera_blocked">The camera is turned off for KodoPocket. Turn it on in the phone\'s settings: Permissions → Camera.</string>
+    <string name="camera_settings">Open settings</string>
+    <string name="camera_missing_title">The camera is not available</string>
+    <string name="camera_missing">The camera did not start: the phone has none, or it is in use. You can enter the code by hand.</string>
 </resources>

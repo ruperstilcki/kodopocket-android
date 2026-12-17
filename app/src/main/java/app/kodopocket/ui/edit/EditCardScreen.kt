@@ -71,6 +71,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -124,10 +126,11 @@ private val UpperCaseFormats = setOf(CodeFormat.CODE_39, CodeFormat.CODE_93, Cod
 /**
  * The card form (SPEC §8), for a new card ([cardId] null) and for changes. The format follows the
  * typed number until one is picked; the color follows a known store name until one is picked.
+ * A [scanned] code comes in as it was read, its format fixed, and the name field waits for typing.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditCardScreen(cardId: String?, onDone: () -> Unit, onDeleted: () -> Unit) {
+fun EditCardScreen(cardId: String?, onDone: () -> Unit, onDeleted: () -> Unit, scanned: Code? = null) {
     val repository = appContainer().cards
     val scope = rememberCoroutineScope()
 
@@ -135,14 +138,23 @@ fun EditCardScreen(cardId: String?, onDone: () -> Unit, onDeleted: () -> Unit) {
     var loaded by rememberSaveable { mutableStateOf(cardId == null) }
     var title by rememberSaveable { mutableStateOf("") }
     var pickedColor by rememberSaveable { mutableStateOf<Int?>(null) }
-    var pickedFormat by rememberSaveable { mutableStateOf<CodeFormat?>(null) }
-    var value by rememberSaveable { mutableStateOf("") }
+    var pickedFormat by rememberSaveable { mutableStateOf(scanned?.format) }
+    var value by rememberSaveable { mutableStateOf(scanned?.value.orEmpty()) }
     var displayNumber by rememberSaveable { mutableStateOf("") }
     var note by rememberSaveable { mutableStateOf("") }
     var favorite by rememberSaveable { mutableStateOf(false) }
     var showErrors by rememberSaveable { mutableStateOf(false) }
     var dialog by rememberSaveable { mutableStateOf<EditDialog?>(null) }
     var saving by remember { mutableStateOf(false) }
+    val nameFocus = remember { FocusRequester() }
+    var nameAsked by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(scanned) {
+        if (scanned != null && !nameAsked) {
+            nameAsked = true
+            nameFocus.requestFocus()
+        }
+    }
 
     LaunchedEffect(cardId) {
         if (cardId == null) return@LaunchedEffect
@@ -242,7 +254,9 @@ fun EditCardScreen(cardId: String?, onDone: () -> Unit, onDeleted: () -> Unit) {
                     isError = nameError,
                     supportingText = if (nameError) ({ Text(stringResource(R.string.error_name)) }) else null,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
-                    modifier = side.fillMaxWidth(),
+                    modifier = side
+                        .fillMaxWidth()
+                        .focusRequester(nameFocus),
                 )
                 StoreChips(
                     title = title,

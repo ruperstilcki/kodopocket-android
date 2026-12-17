@@ -116,6 +116,7 @@ private val FavoriteGold = Color(0xFFE8A400)
 fun HomeScreen(
     onOpenSettings: () -> Unit,
     onAddManual: () -> Unit,
+    onScan: () -> Unit,
     onOpenCard: (String) -> Unit,
     onEditCard: (String) -> Unit,
     onReorder: () -> Unit,
@@ -210,8 +211,11 @@ fun HomeScreen(
             onDismiss = { addOpen = false },
             onPick = { method ->
                 addOpen = false
-                if (method == AddMethod.MANUAL) onAddManual()
-                else scope.launch { snackbar.showSnackbar(comingSoon) }
+                when (method) {
+                    AddMethod.MANUAL -> onAddManual()
+                    AddMethod.SCAN -> onScan()
+                    else -> scope.launch { snackbar.showSnackbar(comingSoon) }
+                }
             },
         )
     }
