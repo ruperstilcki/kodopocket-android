@@ -6,7 +6,6 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -14,6 +13,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.core.content.IntentCompat
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kodopocket.data.ThemeMode
 import app.kodopocket.ui.navigation.AppNavHost
@@ -23,7 +23,8 @@ import app.kodopocket.util.SyncShortcuts
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 
-class MainActivity : ComponentActivity() {
+/** The only activity. A FragmentActivity, which the fingerprint prompt needs (SPEC §13). */
+class MainActivity : FragmentActivity() {
 
     /** Cards to open, from a shortcut (SPEC §10); kept until the navigation takes them. */
     private val cardRequests = Channel<String>(Channel.CONFLATED)
@@ -66,6 +67,16 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        (application as KodoPocketApp).container.lock.returned()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        (application as KodoPocketApp).container.lock.left()
     }
 
     override fun onNewIntent(intent: Intent) {

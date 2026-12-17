@@ -8,6 +8,7 @@ import app.kodopocket.data.db.KodoDatabase
 import app.kodopocket.domain.Card
 import app.kodopocket.domain.CardKind
 import app.kodopocket.domain.CodeFormat
+import app.kodopocket.domain.PictureSide
 import app.kodopocket.domain.RemindersMode
 import java.io.File
 import java.time.LocalDate
@@ -47,10 +48,19 @@ class CardRepository(
     /** The card as it changes; null once it is deleted. */
     fun observe(id: String): Flow<Card?> = dao.observe(id).map { it?.toCard() }
 
-    /** The card's picture file (Phase 4: one, the front), or null. */
-    suspend fun pictureFile(id: String): File? {
-        val image = dao.images(id).firstOrNull() ?: return null
-        return withContext(Dispatchers.IO) { runCatching { images.file(image.fileName) }.getOrNull()?.takeIf { it.isFile } }
+    /** The card's pictures in order: front and back, or a passport's pages. */
+    suspend fun pictures(id: String): List<CardPicture> = dao.images(id).map {
+        CardPicture(PictureSide.fromName(it.side), it.fileName, it.width, it.height)
+    }
+
+    /** The file of a stored picture, or null when it is missing. Blocking. */
+    fun pictureFile(fileName: String): File? = runCatching { images.file(fileName) }.getOrNull()?.takeIf { it.isFile }
+
+    /** The front picture's file (the one a card kept as a picture shows at the till), or null. */
+    suspend fun frontPicture(id: String): File? {
+        val list = dao.images(id)
+        val front = list.firstOrNull { it.side == PictureSide.FRONT.name } ?: list.firstOrNull() ?: return null
+        return withContext(Dispatchers.IO) { pictureFile(front.fileName) }
     }
 
     /** The card was opened at the till: counts for the "most used" order (SPEC §9). */
@@ -59,8 +69,10 @@ class CardRepository(
     /**
      * Saves a new or changed card. A new card goes to the end of the manual order; both get
      * [Card.updatedAt] set to now, which decides between two versions when importing (SPEC §14.3).
+     * [pictures], unless null, become the card's pictures: waiting ones move in, stored ones that
+     * are left out are deleted, all with the card in one transaction.
      */
-    suspend fun save(card: Card, picture: PictureChange = PictureChange.Keep): Card {
+    suspend fun save(card: Card, pictures: List<PictureSlot>? = null): Card {
         val now = clock()
         val existing = dao.get(card.id)
         val saved = if (existing == null) {
@@ -74,31 +86,32 @@ class CardRepository(
                 updatedAt = now,
             )
         }
-        val old = if (picture == PictureChange.Keep) emptyList() else dao.images(card.id)
-        val stored = (picture as? PictureChange.Set)?.let { withContext(Dispatchers.IO) { images.adopt(it.waitingName) } }
-        val rows = when (picture) {
-            PictureChange.Keep -> null
-            PictureChange.Remove -> emptyList()
-            is PictureChange.Set -> listOf(
-                CardImageEntity(
-                    id = UUID.randomUUID().toString(),
-                    cardId = card.id,
-                    side = "FRONT",
-                    position = 0,
-                    fileName = stored!!.fileName,
-                    width = stored.width,
-                    height = stored.height,
-                ),
-            )
+        if (pictures == null) {
+            dao.upsert(saved.toEntity())
+            return saved
         }
-        try {
-            dao.save(saved.toEntity(), rows)
+        val old = dao.images(card.id)
+        val oldByName = old.associateBy { it.fileName }
+        val adopted = mutableListOf<String>()
+        val rows = try {
+            withContext(Dispatchers.IO) {
+                pictures.mapIndexedNotNull { position, slot ->
+                    val image = if (slot.waiting) {
+                        images.adopt(slot.name).also { adopted += it.fileName }
+                    } else {
+                        // Only the card's own pictures can stay; anything else is not its to keep.
+                        oldByName[slot.name]?.let { StoredImage(it.fileName, it.width, it.height) } ?: return@mapIndexedNotNull null
+                    }
+                    CardImageEntity(UUID.randomUUID().toString(), card.id, slot.side.name, position, image.fileName, image.width, image.height)
+                }
+            }.also { dao.save(saved.toEntity(), it) }
         } catch (e: Exception) {
-            stored?.let { withContext(Dispatchers.IO) { images.delete(listOf(it.fileName)) } }
+            withContext(Dispatchers.IO) { images.delete(adopted) }
             throw e
         }
-        withContext(Dispatchers.IO) { images.delete(old.map { it.fileName }) }
-        return saved.copy(hasPicture = rows?.isNotEmpty() ?: saved.hasPicture)
+        val kept = rows.map { it.fileName }.toSet()
+        withContext(Dispatchers.IO) { images.delete(old.map { it.fileName }.filter { it !in kept }) }
+        return saved.copy(pictures = rows.size)
     }
 
     suspend fun setFavorite(id: String, favorite: Boolean) = dao.setFavorite(id, favorite, clock())
@@ -129,16 +142,16 @@ class CardRepository(
     }
 }
 
-/** What saving a card does to its picture. */
-sealed interface PictureChange {
-    data object Keep : PictureChange
+/** A stored picture of a card: a side, or a passport page. */
+data class CardPicture(val side: PictureSide, val fileName: String, val width: Int, val height: Int)
 
-    /** The picture waiting in ImageStore under [waitingName] becomes the card's picture. */
-    data class Set(val waitingName: String) : PictureChange
-    data object Remove : PictureChange
-}
+/**
+ * A picture as the form saves it: one of the card's stored pictures, or one [waiting] in the
+ * ImageStore that becomes the card's own. The list's order is the pictures' order.
+ */
+data class PictureSlot(val side: PictureSide, val name: String, val waiting: Boolean)
 
-internal fun CardRow.toCard() = card.toCard().copy(hasPicture = pictures > 0)
+internal fun CardRow.toCard() = card.toCard().copy(pictures = pictures)
 
 internal fun CardEntity.toCard() = Card(
     id = id,

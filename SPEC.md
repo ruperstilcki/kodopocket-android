@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.7 · 17. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–4 urađene
+> Verzija 0.8 · 17. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–5 urađene
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -57,7 +57,7 @@ Android (Compose, Room, CameraX + ML Kit, ZXing)
 - AndroidX ExifInterface: uspravljanje fotografija na Androidu 8 i 8.1 (noviji to rade sami, u `ImageDecoder`-u).
 - ML Kit Barcode Scanning sa **ugrađenim modelom** (`com.google.mlkit:barcode-scanning`): radi odmah, bez interneta i bez Google Play usluga. Čita kodove i sa kamere i sa slike.
 - ML Kit Document Scanner 16.0.0 (kao DokuPal): kamera sa automatskim sečenjem ivica i ispravljanjem perspektive, plus uvoz iz galerije. Ne traži dozvolu za kameru jer radi kroz Google Play usluge.
-- ML Kit Text Recognition 19.0.2 (kao DokuPal): čitanje MRZ zone i broja bankovne kartice sa slike (§7.5).
+- ML Kit Text Recognition 19.0.2 (kao DokuPal): čitanje MRZ zone i broja bankovne kartice sa slike (§7.5). Model nije u aplikaciji: Google Play usluge ga preuzmu prvi put kad zatreba, a aplikacija i dalje nema dozvolu za internet. Bez Play usluga polja se unose ručno.
 - ZXing `core` za crtanje svih formata kodova (bez `zxing-android-embedded`).
 - AndroidX Biometric za zaključavanje.
 - AlarmManager (bez dozvole za tačne alarme) za podsetnike, `CalendarContract` za kalendar.
@@ -193,15 +193,16 @@ Forma iz §8.
 
 ### 7.4 Dokument
 
-1. Izbor vrste (§5).
-2. ML Kit Document Scanner: kamera prepozna ivice, iseče i ispravi sliku. Može i uvoz iz galerije (screenshot, fotografija). Broj strana: 2 za kartice (prednja, zadnja), jedna ili više za pasoš.
-3. Forma sa slikama i poljima. Svaka strana može ponovo da se slika.
+1. Izbor vrste (§5). Bankovna kartica na telefonu bez zaključanog ekrana: poruka i dugme „Otvori podešavanja“.
+2. ML Kit Document Scanner se otvara odmah: kamera prepozna ivice, iseče i ispravi sliku. Može i uvoz iz galerije (screenshot, fotografija). Broj strana: 2 za kartice (prednja, zadnja), do 4 za pasoš. Bez Google Play usluga: izbor slike i ručno sečenje.
+3. Forma sa slikama i poljima. Svaka strana može ponovo da se slika ili ukloni.
 4. Aplikacija sa slike sama popuni polja (§7.5). Ti samo proveriš.
 
 ### 7.5 Čitanje podataka sa slike
 
 - **MRZ** („mašinski čitljiva zona“): dva ili tri reda sa znakovima `<<<` na poleđini lične karte (TD1, 3 reda po 30 znakova) i na strani pasoša sa podacima (TD3, 2 reda po 44 znaka). Vozačke i zdravstvene kartice je obično nemaju.
 - ML Kit Text Recognition pročita tekst sa slike, aplikacija nađe MRZ redove i ispravi tipične greške čitanja (`O`↔`0`, `I`↔`1`, `S`↔`5`, `B`↔`8`, prema tome da li polje sme da ima slova ili cifre).
+- ML Kit često pročita filer `<` kao `K` ili `«`, izgubi deo dugog niza `<<<` ili vrati jedan MRZ red u više komada. Komadi istog reda se spajaju, `K` među filerima postaje `<`, a izgubljeni ili višak filera se ispravljaju u najdužem nizu `<`, gde ne pomeraju nijedno proveravano polje. Okrenuta slika se čita ponovo, okrenuta za 180°, 90° i 270°.
 - Polja se popune **samo ako sve kontrolne cifre prolaze**: broj dokumenta, datum rođenja, datum isteka i ukupna kontrolna cifra. Tada se popune ime, prezime, broj dokumenta, datum isteka (i postave podsetnici), a pol i datum rođenja idu u belešku samo ako to izabereš.
 - Ako provera ne prođe: poruka „MRZ nije pročitan, pokušaj oštriju sliku“, i polja ostaju za ručni unos.
 - **Bankovna kartica:** sa prednje (ili zadnje) strane se traži broj od 13 do 19 cifara koji prolazi Luhn proveru, datum oblika `MM/GG` i, ako postoji, ime velikim slovima. CVV se nikad ne čita sa slike.
@@ -278,16 +279,20 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 
 ## 12. Prikaz dokumenta
 
-- Ako je zaključan, prvo otisak (§13). Zatim prednja strana; tap okreće karticu na zadnju stranu (animacija okretanja); pasoš sa više strana se prevlači.
-- Pun ekran sa zumom prstima.
+- Ako je zaključan, prvo otisak (§13). Zatim prednja strana; tap ili dugmad „Prednja strana“ i „Zadnja strana“ okreću karticu (animacija okretanja); pasoš sa više strana se prevlači.
+- Pun ekran sa zumom prstima (dva prsta, dupli tap), uz prelazak na drugu stranu. Crta se u istom prozoru, pa FLAG_SECURE važi i tu.
+- Dokument bez slika se crta kao kartica: boja, vrsta, ime i broj.
+- U listi, otključan dokument čiji je naziv isti kao vrsta („Lična karta“) umesto vrste pokazuje ime vlasnika.
 - Polja ispod slike, dugme „Kopiraj“ uz broj. Bankovna kartica: §5.1.
-- Datum isteka: „Važi do 12. 3. 2029.“; narandžasto kad ističe za manje od 60 dana, crveno kad je istekao. Ispod: podsetnici i „Dodaj u kalendar“.
+- Datum isteka: „Važi do 12. 3. 2029.“ i „još 2 god. i 9 mes.“; narandžasto kad ističe za manje od 60 dana, crveno kad je istekao. Ispod: podsetnici i „Dodaj u kalendar“ (Faza 6).
 - Ako dokument ima kod, prikazuje se kao u §6.3.
 
 ## 13. Bezbednost
 
-- **Zaključavanje po kartici:** BiometricPrompt (otisak, lice klase 3, ili PIN/šablon telefona). Bankovne kartice su uvek zaključane; ostale vrste po izboru. Otključano važi dok je aplikacija otvorena i još 1 minut posle izlaska.
-- **FLAG_SECURE na zaključanim karticama:** nema screenshota, snimanja ekrana ni sličice u skorašnjim aplikacijama. Otključane kartice (npr. lična karta bez zaključavanja ili Maxi) nemaju tu zabranu.
+- **Zaključavanje po kartici:** BiometricPrompt (otisak, lice klase 3, ili PIN/šablon telefona; na Androidu 8–10 i slabija biometrija, jer tamo jaka ne ide uz PIN). Bankovne kartice su uvek zaključane; ostale vrste po izboru. Jedno otključavanje otvara sve zaključane kartice; važi dok je aplikacija otvorena i još 1 minut posle izlaska.
+- Izmena zaključane kartice traži otisak jednom, pri ulasku u formu.
+- **Telefon bez zaključanog ekrana:** zaključane kartice se otvaraju bez pitanja, uz upozorenje „Telefon nema zaključan ekran“; prekidač „Zaključaj otiskom“ je isključen, a nova bankovna kartica ne može da se doda.
+- **FLAG_SECURE na zaključanim karticama** (prikaz, forma i forma nove bankovne kartice): nema screenshota, snimanja ekrana ni sličice u skorašnjim aplikacijama. Kartice bez zaključavanja (npr. lična karta bez zaključavanja ili Maxi) nemaju tu zabranu.
 - **Lista ne otkriva zaključane podatke:** na kartici u listi je samo naziv i boja, bez broja i slike.
 - **Clipboard:** osetljiv sadržaj, briše se posle 60 sekundi (§5.1).
 - Slike i podaci su u privatnom folderu aplikacije, nikad u galeriji ni u deljenom skladištu. Štite ih šifrovanje telefona i izolacija aplikacija; dodatnog šifrovanja nema (odluka 1, §19).
@@ -482,3 +487,4 @@ Otvorenih pitanja nema.
 - 17. 12. 2026: kod na kasi (Faza 2). Okretanje je u samom prikazu, ne rotacija ekrana. Kod koristi celu širinu belog panela, pa je QR oko 65 % širine ekrana umesto 47 %. Treće dugme je „Na početni ekran“ dok slike kartice ne stignu (Faza 5). Prečica otvara aplikaciju iz početka, sa listom ispod, kao sve prečice. Tamni tasteri na skoro crnim karticama (crna, tamnoplava) ne bi se videli, pa su tu svetli. U formi se polje za broj i red ispod njega (kontrolna cifra, greška) pomeraju iznad tastature.
 - 17. 12. 2026: skeniranje kamerom (Faza 3). Kod se ne uzima iz prvog kadra: mora da se ponovi i da bude sam u kadru 300 ms, jer kartica sa QR-om i bar kodom često prvo da QR, a drugi kod se pojavi tek posle. ML Kit-ov ugrađeni model je u samoj aplikaciji (oko 5 MB po procesoru; Play šalje telefonu samo njegov). R8 u release verziji briše konstruktore ML Kit delova koje ML Kit pravi po imenu, pa skener pada samo u release verziji; pravilo za to je u `proguard-rules.pro`. Release verzija se zato uvek proverava skeniranjem.
 - 17. 12. 2026: kod sa slike i screenshota (Faza 4). „Sačuvaj kao sliku“ dobija sečenje odmah, a ne tek sa dokumentima, jer bi ceo screenshot na kasi bio sitan. Osnova `ImageStore`-a (JPEG 2000 px / 85, privremeni fajlovi, brisanje sa karticom) zato stiže u Fazi 4; više slika po kartici ostaje za Fazu 5. Deljena slika ne zatvara započetu formu. Release verzija je proverena čitanjem sa slike (ML Kit sa bitmape, `ImageDecoder`).
+- 17. 12. 2026: dokumenti, bankovne kartice i zaključavanje (Faza 5). Jedno otključavanje važi za sve zaključane kartice (inače bi svaka tražila otisak posebno). Na telefonu bez zaključanog ekrana zaključane kartice se otvaraju uz upozorenje, jer bi inače ostale zauvek nedostupne. Skener se otvara odmah posle izbora vrste. Pol i datum rođenja idu u belešku samo na dugme. Model za čitanje teksta preuzimaju Google Play usluge, pa aplikacija ostaje bez interneta. Na izmišljenim slikama ML Kit je čitao `<` kao `K` i `«` i delio duge redove, pa je čitanje MRZ-a otpornije na to (§7.5). Release verzija je proverena čitanjem MRZ-a.

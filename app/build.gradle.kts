@@ -157,7 +157,7 @@ abstract class CyrillicStrings : DefaultTask() {
             "American", "Express", "Xiaomi", "Samsung", "Huawei",
         )
         // Words where "nj", "lj" or "dž" are two letters, not one, and loanwords written as spoken.
-        val EXCEPTIONS = mapOf("screenshot" to "скриншот", "injekc" to "инјекц", "konjunk" to "конјунк", "nadživ" to "наджив", "podžup" to "поджуп")
+        val EXCEPTIONS = mapOf("screenshot" to "скриншот", "clipboard" to "клипборд", "injekc" to "инјекц", "konjunk" to "конјунк", "nadživ" to "наджив", "podžup" to "поджуп")
         val DIGRAPHS = mapOf(
             "Lj" to "Љ", "LJ" to "Љ", "lj" to "љ", "Nj" to "Њ", "NJ" to "Њ", "nj" to "њ",
             "Dž" to "Џ", "DŽ" to "Џ", "dž" to "џ",
@@ -233,6 +233,11 @@ dependencies {
     implementation(libs.camerax.mlkit)
     implementation(libs.mlkit.barcode)
     implementation(libs.androidx.exifinterface)
+
+    // Documents and locking (SPEC §7.4, §7.5, §13)
+    implementation(libs.mlkit.document.scanner)
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.androidx.biometric)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

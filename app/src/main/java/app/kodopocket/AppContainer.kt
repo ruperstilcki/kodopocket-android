@@ -6,6 +6,8 @@ import app.kodopocket.data.CardRepository
 import app.kodopocket.data.ImageStore
 import app.kodopocket.data.Settings
 import app.kodopocket.data.db.KodoDatabase
+import app.kodopocket.security.AppLock
+import app.kodopocket.security.SensitiveClipboard
 import app.kodopocket.util.Shortcuts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,4 +33,9 @@ class AppContainer(val application: Application) {
     val cards by lazy { CardRepository(database, images, applicationScope) }
 
     val shortcuts by lazy { Shortcuts(application) }
+
+    /** Locked cards (SPEC §13): open for the app's visit and a minute after. */
+    val lock = AppLock()
+
+    val clipboard by lazy { SensitiveClipboard(application, applicationScope) }
 }

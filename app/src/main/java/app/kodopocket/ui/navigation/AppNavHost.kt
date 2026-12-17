@@ -42,6 +42,7 @@ fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>) {
             HomeScreen(
                 onOpenSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
                 onAddManual = { nav.navigate(EditCardRoute()) { launchSingleTop = true } },
+                onAddDocument = { kind -> nav.navigate(EditCardRoute(kind = kind.name, scan = true)) { launchSingleTop = true } },
                 onScan = { nav.navigate(ScanRoute) { launchSingleTop = true } },
                 onPicture = { nav.navigate(PictureRoute(it.toString())) { launchSingleTop = true } },
                 onOpenCard = { nav.navigate(CardRoute(it)) { launchSingleTop = true } },
@@ -89,6 +90,8 @@ fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>) {
                 cardId = route.id,
                 scanned = route.scanned,
                 picture = route.picture,
+                newKind = route.newKind,
+                scanFirst = route.scan,
                 onDone = { nav.popBackStack() },
                 // Its code screen is gone too; the list shows "Undo".
                 onDeleted = { nav.popBackStack<HomeRoute>(inclusive = false) },

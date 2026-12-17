@@ -21,6 +21,7 @@ import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
+import java.io.File
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.math.max
@@ -47,6 +48,23 @@ object PictureReader {
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) return@withContext null
         // Huge or broken files end here too, out of memory included.
         runCatching { decode(context.contentResolver, uri)?.let(::onWhite) }.getOrNull()
+    }
+
+    /**
+     * A page from the document scanner (SPEC §7.4), upright and within [PictureSize]'s limits; the
+     * scanner's own copy is deleted once read. Its pages are files in the app's cache, and only
+     * those are opened.
+     */
+    suspend fun loadScan(context: Context, uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
+        if (uri.scheme == ContentResolver.SCHEME_CONTENT) return@withContext load(context, uri)
+        val file = uri.path?.let(::File)?.takeIf { uri.scheme == "file" } ?: return@withContext null
+        val cache = context.cacheDir.canonicalFile
+        if (!file.canonicalFile.startsWith(cache)) return@withContext null
+        try {
+            runCatching { decode(context.contentResolver, Uri.fromFile(file.canonicalFile))?.let(::onWhite) }.getOrNull()
+        } finally {
+            file.delete()
+        }
     }
 
     /**
@@ -184,7 +202,8 @@ object PictureReader {
     }
 }
 
-private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { continuation ->
+/** A Play services task as a suspending call. */
+internal suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { continuation ->
     addOnSuccessListener { continuation.resume(it) }
     addOnFailureListener { continuation.resumeWithException(it) }
     addOnCanceledListener { continuation.cancel() }

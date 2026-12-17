@@ -1,5 +1,6 @@
 package app.kodopocket.ui.navigation
 
+import app.kodopocket.domain.CardKind
 import app.kodopocket.domain.Code
 import app.kodopocket.domain.CodeFormat
 import kotlinx.serialization.Serializable
@@ -13,13 +14,16 @@ import kotlinx.serialization.Serializable
 /**
  * The card form (SPEC §8): a new card when [id] is null, with a scanned code in [format] (a
  * [CodeFormat] name) and [value] when it comes from the camera or a picture, or with a [picture]
- * waiting in the ImageStore when the picture itself is kept as the card.
+ * waiting in the ImageStore when the picture itself is kept as the card. A new document has its
+ * [kind] (a [CardKind] name) and, with [scan], opens the document scanner first.
  */
 @Serializable data class EditCardRoute(
     val id: String? = null,
     val format: String? = null,
     val value: String? = null,
     val picture: String? = null,
+    val kind: String? = null,
+    val scan: Boolean = false,
 ) {
     constructor(scanned: Code) : this(format = scanned.format.name, value = scanned.value)
 
@@ -28,6 +32,8 @@ import kotlinx.serialization.Serializable
             val codeFormat = CodeFormat.entries.firstOrNull { it.name == format } ?: return null
             return value?.let { Code(codeFormat, it) }
         }
+
+    val newKind: CardKind? get() = kind?.let(CardKind::fromName)
 }
 
 /** Scanning with the camera (SPEC §7.1). */

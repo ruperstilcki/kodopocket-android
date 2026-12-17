@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LightMode
@@ -81,16 +82,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kodopocket.R
 import app.kodopocket.barcode.BarcodeEncoder
 import app.kodopocket.barcode.BarcodeMatrix
+import app.kodopocket.data.CardPicture
 import app.kodopocket.domain.Card
 import app.kodopocket.domain.CardList
 import app.kodopocket.domain.CardLook
 import app.kodopocket.ui.common.BarcodeImage
 import app.kodopocket.ui.common.KeepScreenOn
+import app.kodopocket.ui.common.LockGate
 import app.kodopocket.ui.common.SystemBarIcons
 import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.barcodeSize
 import app.kodopocket.ui.common.cardColors
 import app.kodopocket.ui.common.rememberBarcode
+import app.kodopocket.ui.document.DocumentScreen
+import app.kodopocket.ui.document.PictureViewer
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -129,8 +134,6 @@ fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
     val repository = container.cards
     val state by remember(cardId) { repository.observe(cardId).map(::Loaded) }
         .collectAsStateWithLifecycle(initialValue = null)
-    val fullBrightness by container.settings.fullBrightness.collectAsStateWithLifecycle()
-
     // Counted once per visit: coming back from the form or turning the phone is the same visit.
     var counted by rememberSaveable(cardId) { mutableStateOf(false) }
     var usedBefore by rememberSaveable(cardId) { mutableStateOf<Long?>(null) }
@@ -150,6 +153,30 @@ fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
         return
     }
 
+    val scope = rememberCoroutineScope()
+    LockGate(locked = card.locked, title = card.title, onBack = onBack) {
+        if (card.kind.opensAtTill) {
+            TillScreen(card, usage = if (counted) usageText(card.useCount, usedBefore) else null, onBack = onBack, onEdit = onEdit)
+        } else {
+            DocumentScreen(
+                card = card,
+                onBack = onBack,
+                onEdit = { onEdit(card.id) },
+                onFavorite = { scope.launch { repository.setFavorite(card.id, !card.favorite) } },
+            )
+        }
+    }
+}
+
+/**
+ * The code at the till: the white panel over the card's color, full brightness, the screen kept
+ * on, and turning it sideways for long codes.
+ */
+@Composable
+private fun TillScreen(card: Card, usage: String?, onBack: () -> Unit, onEdit: (String) -> Unit) {
+    val container = appContainer()
+    val repository = container.cards
+    val fullBrightness by container.settings.fullBrightness.collectAsStateWithLifecycle()
     // A phone held sideways shows the code alone, as wide and tall as the screen allows; turning
     // it in the app is only for phones held upright.
     val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.toSize().toDpSize() }
@@ -161,8 +188,8 @@ fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
     val code = card.code
     val matrix = rememberBarcode(code)
     // A card kept as a picture (SPEC §7.2) shows it where the code would be.
-    val picture by produceState<ImageBitmap?>(null, card.id, card.updatedAt, card.hasPicture, code) {
-        val file = if (card.hasPicture && code == null) repository.pictureFile(card.id) else null
+    val picture by produceState<ImageBitmap?>(null, card.id, card.updatedAt, card.pictures, code) {
+        val file = if (card.hasPicture && code == null) repository.frontPicture(card.id) else null
         value = file?.let { withContext(Dispatchers.IO) { BitmapFactory.decodeFile(it.path)?.asImageBitmap() } }
     }
     val number = card.displayNumber ?: code?.let(BarcodeEncoder::humanText)
@@ -177,6 +204,11 @@ fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
     val shortcuts = container.shortcuts
 
     TillWindow(fullBrightness = fullBrightness, darkIcons = CardLook.usesDarkText(card.color))
+    // The card's own pictures (front and back), when it has a code to show first.
+    val pictures by produceState(emptyList<CardPicture>(), card.id, card.updatedAt, card.pictures) {
+        value = if (card.pictures > 0 && code != null) repository.pictures(card.id) else emptyList()
+    }
+    var zoomed by rememberSaveable { mutableStateOf(false) }
 
     Box(
         Modifier
@@ -194,7 +226,7 @@ fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
                     number = number,
                     fullBrightness = fullBrightness,
                     wide = wide,
-                    usage = if (counted) usageText(card.useCount, usedBefore) else null,
+                    usage = usage,
                     onBack = onBack,
                     onFavorite = { scope.launch { repository.setFavorite(card.id, !card.favorite) } },
                     onEdit = { onEdit(card.id) },
@@ -209,6 +241,7 @@ fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
                     onPin = if (shortcuts.canPin) ({
                         if (!shortcuts.pin(card)) scope.launch { snackbar.showSnackbar(pinFailed) }
                     }) else null,
+                    onPictures = if (pictures.isNotEmpty()) ({ zoomed = true }) else null,
                 )
             }
         }
@@ -218,6 +251,7 @@ fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
                 .align(Alignment.BottomCenter)
                 .systemBarsPadding(),
         )
+        if (zoomed && pictures.isNotEmpty()) PictureViewer(pictures, 0, onClose = { zoomed = false })
     }
 }
 
@@ -261,6 +295,7 @@ private fun Upright(
     onTurn: (() -> Unit)?,
     onCopy: (() -> Unit)?,
     onPin: (() -> Unit)?,
+    onPictures: (() -> Unit)?,
 ) {
     val tile = tileColor(card.color)
     Column(
@@ -337,10 +372,11 @@ private fun Upright(
 
             CodePanel(card, matrix, number, picture)
 
-            if (onTurn != null || onCopy != null || onPin != null) {
+            if (onTurn != null || onCopy != null || onPin != null || onPictures != null) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     onTurn?.let { Tile(Icons.Rounded.ScreenRotation, R.string.rotate, tile, it) }
                     onCopy?.let { Tile(Icons.Rounded.ContentCopy, R.string.copy_number, tile, it) }
+                    onPictures?.let { Tile(Icons.Outlined.Image, R.string.card_pictures, tile, it) }
                     onPin?.let { Tile(Icons.AutoMirrored.Rounded.AddToHomeScreen, R.string.pin_short, tile, it) }
                 }
             }

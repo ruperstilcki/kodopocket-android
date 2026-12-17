@@ -1,0 +1,48 @@
+package app.kodopocket.ui.common
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import app.kodopocket.R
+import app.kodopocket.domain.Expiry
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+
+/** "3. 10. 2029." in Serbian, the way it is written by hand; the language's own way otherwise. */
+fun formatDate(date: LocalDate, locale: Locale): String =
+    if (locale.language == "sr") {
+        DateTimeFormatter.ofPattern("d. M. yyyy.", locale).format(date)
+    } else {
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(date)
+    }
+
+@Composable
+fun formatDate(date: LocalDate): String = formatDate(date, LocalConfiguration.current.locales[0])
+
+/** "još 2 god. i 9 mes.", "još 12 dana", "Isteklo", with the color it is shown in. */
+@Composable
+fun expiryText(lastDay: LocalDate, today: LocalDate = LocalDate.now()): Pair<String, Color> =
+    when (val expiry = Expiry.of(lastDay, today)) {
+        Expiry.Expired -> stringResource(R.string.expiry_expired) to MaterialTheme.colorScheme.error
+        is Expiry.Soon -> (
+            if (expiry.days == 0) stringResource(R.string.expiry_today)
+            else pluralStringResource(R.plurals.expiry_days_left, expiry.days, expiry.days)
+            ) to ExpiringSoon
+        is Expiry.Valid -> {
+            val years = pluralStringResource(R.plurals.years_short, expiry.years, expiry.years)
+            val months = pluralStringResource(R.plurals.months_short, expiry.months, expiry.months)
+            when {
+                expiry.years > 0 && expiry.months > 0 -> stringResource(R.string.expiry_left_two, years, months)
+                expiry.years > 0 -> stringResource(R.string.expiry_left, years)
+                else -> stringResource(R.string.expiry_left, months)
+            } to MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    }
+
+/** Orange for "expires soon", readable in both themes. */
+val ExpiringSoon = Color(0xFFC45F00)

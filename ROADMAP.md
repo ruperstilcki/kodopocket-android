@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 4 urađena i proverena na emulatoru; sledi Faza 5 (dokumenti, bankovne kartice i zaključavanje). Ostaje provera faza 0–4 na telefonu: Faze 2 i 4 na kasi, a Faze 3 sa tvojim pravim karticama.
+> **Trenutno:** Faza 5 urađena i proverena na emulatoru; sledi Faza 6 (podsetnici za istek i kalendar). Ostaje provera faza 0–5 na telefonu: Faze 2 i 4 na kasi, Faze 3 sa tvojim pravim karticama, a Faze 5 otključavanje otiskom (emulator nema zaključan ekran).
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -11,7 +11,7 @@
 | 2 | Prikaz koda na kasi i prečice omiljenih | ✅ (emulator) |
 | 3 | Skeniranje kamerom | ✅ (emulator) |
 | 4 | Iz slike i screenshota | ✅ (emulator) |
-| 5 | Dokumenti, bankovne kartice i zaključavanje | ⏳ |
+| 5 | Dokumenti, bankovne kartice i zaključavanje | ✅ (emulator, bez otiska) |
 | 6 | Podsetnici za istek i kalendar | ⏳ |
 | 7 | Backup (Auto Backup, izvoz, uvoz) | ⏳ |
 | 8 | Doterivanje i objava | ⏳ |
@@ -83,15 +83,16 @@
 
 ## Faza 5: Dokumenti, bankovne kartice i zaključavanje
 
-- [ ] Vrste dokumenata i njihova polja (SPEC §5)
-- [ ] Document Scanner (kamera i galerija): prednja i zadnja strana, ponovno slikanje jedne strane
-- [ ] Rezerva za telefone bez Google Play usluga: fotografija i ručno sečenje (pravougaono sečenje postoji od Faze 4)
-- [ ] `ImageStore`: osnova je iz Faze 4 (JPEG 2000 px / 85, privremeni fajlovi, brisanje sa karticom, čišćenje pri pokretanju); ostaje više slika po kartici (prednja, zadnja, strane pasoša)
-- [ ] Prikaz dokumenta: okretanje kartice, zum, polja, „Kopiraj“, oznaka isteka
-- [ ] Bankovna kartica: Luhn, prepoznavanje mreže, maskiran broj i CVV, osetljiv clipboard koji se briše posle 60 s, uslov da telefon ima zaključan ekran
-- [ ] Zaključavanje po kartici (BiometricPrompt), bankovne uvek; FLAG_SECURE na zaključanim
-- [ ] Opcione slike prednje i zadnje strane i za kartice lojalnosti
-- [ ] Čitanje sa slike (SPEC §7.5): MRZ (lična karta TD1, pasoš TD3) sa kontrolnim ciframa i ispravkom grešaka čitanja, broj i datum bankovne kartice (Luhn); JVM testovi sa izmišljenim primerima
+- [x] Vrste dokumenata i njihova polja (SPEC §5); posle izbora vrste skener se otvara odmah
+- [x] Document Scanner (kamera i galerija): prednja i zadnja strana, do 4 strane pasoša, ponovno slikanje i uklanjanje jedne strane
+- [x] Rezerva za telefone bez Google Play usluga: izbor slike i ručno sečenje (iz Faze 4)
+- [x] `ImageStore`: više slika po kartici (prednja, zadnja, strane pasoša), sve se čuva u jednoj transakciji; zamenjene i odbačene slike se brišu
+- [x] Prikaz dokumenta: okretanje kartice, prevlačenje strana pasoša, zum preko celog ekrana, polja, „Kopiraj“, oznaka isteka
+- [x] Bankovna kartica: Luhn, prepoznavanje mreže, maskiran broj i CVV, osetljiv clipboard koji se briše posle 60 s, uslov da telefon ima zaključan ekran
+- [x] Zaključavanje po kartici (BiometricPrompt), bankovne uvek; FLAG_SECURE na zaključanim i u formi bankovne kartice
+- [x] Opcione slike prednje i zadnje strane i za kartice lojalnosti (dugme „Slike“ na kasi)
+- [x] Čitanje sa slike (SPEC §7.5): MRZ (lična karta TD1, pasoš TD3) sa kontrolnim ciframa i ispravkom grešaka čitanja, broj i datum bankovne kartice (Luhn); 62 JVM testa sa izmišljenim primerima; release build proveren čitanjem MRZ-a
+- [ ] Provera na telefonu: otključavanje otiskom, „Poništi“ u promptu, ponovno zaključavanje posle 1 minuta van aplikacije, screenshot otključane bankovne kartice (mora biti crn), prava lična karta i pasoš
 
 **Gotovo kad:** lična karta (obe strane), pasoš i bankovna kartica su u aplikaciji, a polja im se popune sa slike; bankovna se otvara tek posle otiska i ne može da se uslika screenshotom.
 

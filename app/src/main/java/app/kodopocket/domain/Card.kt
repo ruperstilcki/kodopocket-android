@@ -11,8 +11,44 @@ enum class CardKind {
     /** Shown under the "Documents" filter; loyalty and other cards are under "Cards". */
     val isDocument: Boolean get() = this != LOYALTY && this != OTHER
 
+    /** Loyalty and other cards open at the till (code first); documents open as a document. */
+    val opensAtTill: Boolean get() = !isDocument
+
+    /** A passport has pages; every other kind a front and a back (SPEC §5). */
+    val hasPages: Boolean get() = this == PASSPORT
+
+    /** Where the machine-readable zone is (SPEC §7.5): the back of an ID card, a passport's data page. */
+    val mrzSide: PictureSide? get() = when (this) {
+        ID_CARD -> PictureSide.BACK
+        PASSPORT -> PictureSide.PAGE
+        else -> null
+    }
+
+    /** The color a new card of this kind starts with; the palette's teal for loyalty cards. */
+    val defaultColor: Int get() = when (this) {
+        LOYALTY -> CardLook.defaultColor
+        ID_CARD -> CardLook.palette[7]
+        PASSPORT -> CardLook.palette[0]
+        DRIVING_LICENSE -> CardLook.palette[11]
+        BANK_CARD -> CardLook.palette[9]
+        HEALTH_CARD -> CardLook.palette[8]
+        OTHER -> CardLook.palette[13]
+    }
+
     companion object {
         fun fromName(name: String?): CardKind = entries.firstOrNull { it.name == name } ?: OTHER
+    }
+}
+
+/** Which picture of a card: a side of a card, or a page of a passport (`card_images.side`). */
+enum class PictureSide {
+    FRONT, BACK, PAGE;
+
+    companion object {
+        fun fromName(name: String?): PictureSide = entries.firstOrNull { it.name == name } ?: FRONT
+
+        /** A passport may have this many pages in the app. */
+        const val MAX_PAGES = 4
     }
 }
 
@@ -65,11 +101,13 @@ data class Card(
     val lastUsedAt: Long? = null,
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
-    /** Whether the card has a picture (`card_images`); a card kept as a picture shows it at the till. */
-    val hasPicture: Boolean = false,
+    /** How many pictures the card has (`card_images`); a card kept as a picture shows its front at the till. */
+    val pictures: Int = 0,
 ) {
     /** The code, or null when the card has none (or a broken one). */
     val code: Code? get() = if (codeFormat != null && !codeValue.isNullOrEmpty()) Code(codeFormat, codeValue) else null
+
+    val hasPicture: Boolean get() = pictures > 0
 }
 
 data class Code(val format: CodeFormat, val value: String)

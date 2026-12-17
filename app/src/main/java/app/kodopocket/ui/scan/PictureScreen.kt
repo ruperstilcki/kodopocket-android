@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import app.kodopocket.R
+import app.kodopocket.data.ImageStore
 import app.kodopocket.domain.Code
 import app.kodopocket.scan.Crop
 import app.kodopocket.scan.CropBox
@@ -160,15 +161,7 @@ fun PictureScreen(
         val box = crop ?: CropBox.whole(bitmap.width, bitmap.height)
         scope.launch {
             val name = withContext(Dispatchers.IO) {
-                runCatching {
-                    val part = if (Crop.isWhole(box, bitmap.width, bitmap.height)) {
-                        bitmap
-                    } else {
-                        val (left, top, width, height) = box.pixels(bitmap.width, bitmap.height)
-                        Bitmap.createBitmap(bitmap, left, top, width, height)
-                    }
-                    images.writeWaiting(part).also { if (part !== bitmap) part.recycle() }
-                }.getOrNull()
+                runCatching { writeCropped(images, bitmap, box) }.getOrNull()
             }
             keeping = false
             if (name != null) {
@@ -329,7 +322,7 @@ private fun CodesView(bitmap: Bitmap, codes: List<FoundCode>, taken: Code?, onPi
  * when dragged from inside.
  */
 @Composable
-private fun CropView(bitmap: Bitmap, box: CropBox, onBox: (CropBox) -> Unit) {
+internal fun CropView(bitmap: Bitmap, box: CropBox, onBox: (CropBox) -> Unit) {
     FittedPicture(bitmap, margin = CROP_MARGIN) { scale ->
         val current by rememberUpdatedState(box)
         val change by rememberUpdatedState(onBox)
@@ -400,4 +393,15 @@ private fun CropView(bitmap: Bitmap, box: CropBox, onBox: (CropBox) -> Unit) {
             drawPath(corners, Color.White, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
+}
+
+/** The part of [bitmap] in [box], written as a picture waiting for its card; returns its name. Blocking. */
+internal fun writeCropped(images: ImageStore, bitmap: Bitmap, box: CropBox): String {
+    val part = if (Crop.isWhole(box, bitmap.width, bitmap.height)) {
+        bitmap
+    } else {
+        val (left, top, width, height) = box.pixels(bitmap.width, bitmap.height)
+        Bitmap.createBitmap(bitmap, left, top, width, height)
+    }
+    return images.writeWaiting(part).also { if (part !== bitmap) part.recycle() }
 }

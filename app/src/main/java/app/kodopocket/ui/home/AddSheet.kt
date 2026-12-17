@@ -10,12 +10,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Book
+import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -31,6 +38,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.kodopocket.R
+import app.kodopocket.domain.CardKind
 
 /** The four ways to add something (SPEC §7). */
 enum class AddMethod { SCAN, IMAGE, MANUAL, DOCUMENT }
@@ -70,6 +78,41 @@ fun AddSheet(onDismiss: () -> Unit, onPick: (AddMethod) -> Unit) {
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                     .padding(horizontal = 14.dp, vertical = 12.dp),
             )
+        }
+    }
+}
+
+/** Which document to add (SPEC §7.4); the scanner opens next. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun KindSheet(onDismiss: () -> Unit, onPick: (CardKind) -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            Modifier
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 16.dp)
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                stringResource(R.string.add_document),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+            )
+            AddOption(Icons.Outlined.Badge, R.string.kind_id_card, R.string.kind_id_card_hint) { onPick(CardKind.ID_CARD) }
+            AddOption(Icons.Outlined.Book, R.string.kind_passport, R.string.kind_passport_hint) { onPick(CardKind.PASSPORT) }
+            AddOption(Icons.Outlined.DirectionsCar, R.string.kind_driving_license, R.string.kind_driving_license_hint) {
+                onPick(CardKind.DRIVING_LICENSE)
+            }
+            AddOption(Icons.Outlined.CreditCard, R.string.kind_bank_card, R.string.kind_bank_card_hint) { onPick(CardKind.BANK_CARD) }
+            AddOption(Icons.Outlined.HealthAndSafety, R.string.kind_health_card, R.string.kind_health_card_hint) {
+                onPick(CardKind.HEALTH_CARD)
+            }
+            AddOption(Icons.Outlined.Style, R.string.kind_other, R.string.kind_other_hint) { onPick(CardKind.OTHER) }
         }
     }
 }

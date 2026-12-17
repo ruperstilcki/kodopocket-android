@@ -16,6 +16,9 @@ reorderable = "3.1.0"
 camerax = "1.7.0"
 mlkitBarcode = "17.3.0"
 exifinterface = "1.4.2"
+mlkitDocumentScanner = "16.0.0"
+mlkitTextRecognition = "19.0.2"
+biometric = "1.4.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -46,6 +49,12 @@ camerax-mlkit = { module = "androidx.camera:camera-mlkit-vision", version.ref = 
 mlkit-barcode = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkitBarcode" }
 # Turns pictures upright on Android 8 and 8.1 (newer ones do it in ImageDecoder). CameraX brings the same version.
 androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "exifinterface" }
+# Documents (SPEC §7.4, §7.5): edge detection and cropping, and reading the MRZ and card numbers.
+# Both run in Google Play services, which installs their models once; the app stays offline.
+mlkit-document-scanner = { module = "com.google.android.gms:play-services-mlkit-document-scanner", version.ref = "mlkitDocumentScanner" }
+mlkit-text-recognition = { module = "com.google.android.gms:play-services-mlkit-text-recognition", version.ref = "mlkitTextRecognition" }
+# Locked cards (SPEC §13): fingerprint, face or the phone's PIN.
+androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 

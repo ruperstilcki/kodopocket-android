@@ -1,6 +1,8 @@
 package app.kodopocket.ui.home
 
+import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -78,6 +80,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -92,8 +95,10 @@ import app.kodopocket.R
 import app.kodopocket.data.CardRepository
 import app.kodopocket.domain.Card
 import app.kodopocket.domain.CardFilter
+import app.kodopocket.domain.CardKind
 import app.kodopocket.domain.CardList
 import app.kodopocket.domain.CardOrder
+import app.kodopocket.security.AppLock
 import app.kodopocket.ui.common.CardTile
 import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.cardSubtitle
@@ -118,6 +123,7 @@ private val FavoriteGold = Color(0xFFE8A400)
 fun HomeScreen(
     onOpenSettings: () -> Unit,
     onAddManual: () -> Unit,
+    onAddDocument: (CardKind) -> Unit,
     onScan: () -> Unit,
     onPicture: (Uri) -> Unit,
     onOpenCard: (String) -> Unit,
@@ -131,11 +137,13 @@ fun HomeScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(CardFilter.ALL) }
     var addOpen by rememberSaveable { mutableStateOf(false) }
+    var kindsOpen by rememberSaveable { mutableStateOf(false) }
+    var bankBlocked by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
     var actionsId by rememberSaveable { mutableStateOf<String?>(null) }
     var deleteId by rememberSaveable { mutableStateOf<String?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val comingSoon = stringResource(R.string.coming_soon)
     val pickPicture = rememberPicturePicker(onPicture)
     val pinFailed = stringResource(R.string.pin_failed)
 
@@ -219,9 +227,37 @@ fun HomeScreen(
                     AddMethod.MANUAL -> onAddManual()
                     AddMethod.SCAN -> onScan()
                     AddMethod.IMAGE -> pickPicture()
-                    else -> scope.launch { snackbar.showSnackbar(comingSoon) }
+                    AddMethod.DOCUMENT -> kindsOpen = true
                 }
             },
+        )
+    }
+
+    if (kindsOpen) {
+        KindSheet(
+            onDismiss = { kindsOpen = false },
+            onPick = { kind ->
+                kindsOpen = false
+                // A bank card needs the phone's screen lock behind it (SPEC §5.1).
+                if (kind == CardKind.BANK_CARD && !AppLock.phoneIsSecure(context)) bankBlocked = true else onAddDocument(kind)
+            },
+        )
+    }
+
+    if (bankBlocked) {
+        AlertDialog(
+            onDismissRequest = { bankBlocked = false },
+            title = { Text(stringResource(R.string.bank_needs_lock_title)) },
+            text = { Text(stringResource(R.string.bank_needs_lock)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        bankBlocked = false
+                        runCatching { context.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
+                    },
+                ) { Text(stringResource(R.string.camera_settings)) }
+            },
+            dismissButton = { TextButton(onClick = { bankBlocked = false }) { Text(stringResource(R.string.ok)) } },
         )
     }
 

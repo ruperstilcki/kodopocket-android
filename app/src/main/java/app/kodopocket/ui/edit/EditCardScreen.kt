@@ -1,64 +1,43 @@
 package app.kodopocket.ui.edit
 
-import android.graphics.BitmapFactory
-import android.graphics.Color as AndroidColor
+import android.graphics.Bitmap
+import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.outlined.HideImage
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.NoteAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -66,81 +45,77 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.kodopocket.R
-import app.kodopocket.barcode.BarcodeEncoder
-import app.kodopocket.barcode.BarcodeMatrix
-import app.kodopocket.data.PictureChange
+import app.kodopocket.data.PictureSlot
+import app.kodopocket.domain.BankCardRead
+import app.kodopocket.domain.BankCards
 import app.kodopocket.domain.Card
-import app.kodopocket.domain.CardLook
-import app.kodopocket.domain.CheckDigit
+import app.kodopocket.domain.CardKind
 import app.kodopocket.domain.Code
 import app.kodopocket.domain.CodeCheck
-import app.kodopocket.domain.CodeError
 import app.kodopocket.domain.CodeFormat
 import app.kodopocket.domain.CodeRules
-import app.kodopocket.domain.ColorName
-import app.kodopocket.domain.Store
+import app.kodopocket.domain.PictureSide
 import app.kodopocket.domain.Stores
-import app.kodopocket.ui.common.BarcodeImage
+import app.kodopocket.scan.CropBox
+import app.kodopocket.scan.DocumentRead
+import app.kodopocket.scan.DocumentText
+import app.kodopocket.scan.PictureReader
+import app.kodopocket.security.AppLock
+import app.kodopocket.ui.common.BankCardFace
+import app.kodopocket.ui.common.LockGate
+import app.kodopocket.ui.common.SecureWindow
 import app.kodopocket.ui.common.appContainer
-import app.kodopocket.ui.common.barcodeSize
-import app.kodopocket.ui.common.cardColors
+import app.kodopocket.ui.common.formatDate
+import app.kodopocket.ui.common.kindLabel
 import app.kodopocket.ui.common.rememberBarcode
-import java.io.File
-import java.util.Locale
+import app.kodopocket.ui.common.rememberPicture
+import app.kodopocket.ui.common.rememberPicturePicker
+import app.kodopocket.ui.scan.writeCropped
+import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private enum class EditDialog { DISCARD, DELETE, COLOR }
 
-/** Ink of the code and its number: always dark on the white panel, in both themes (SPEC §6.3). */
-private val Ink = Color(0xFF111418)
-
-/** Formats whose letters are upper case only, so the keyboard starts in capitals. */
-private val UpperCaseFormats = setOf(CodeFormat.CODE_39, CodeFormat.CODE_93, CodeFormat.CODABAR)
+/** Pictures in saved state, as "FRONT|w|name" (w: waiting, s: stored). */
+private val SlotsSaver = listSaver<List<PictureSlot>, String>(
+    save = { slots -> slots.map { "${it.side.name}|${if (it.waiting) "w" else "s"}|${it.name}" } },
+    restore = { saved ->
+        saved.map { entry ->
+            val (side, waiting, name) = entry.split('|')
+            PictureSlot(PictureSide.fromName(side), name, waiting == "w")
+        }
+    },
+)
 
 /**
- * The card form (SPEC §8), for a new card ([cardId] null) and for changes. The format follows the
- * typed number until one is picked; the color follows a known store name until one is picked.
- * A [scanned] code comes in as it was read, its format fixed, and the name field waits for typing.
- * A [picture] waiting in the ImageStore is a card kept as a picture (SPEC §7.2): its code is then
- * optional.
+ * The card form (SPEC §8), for a new card ([cardId] null) and for changes; its fields follow the
+ * card's kind (SPEC §5). The format follows the typed number until one is picked; the color
+ * follows a known store name until one is picked. A [scanned] code comes in as it was read, its
+ * format fixed, and the name field waits for typing. A [picture] waiting in the ImageStore is a
+ * card kept as a picture (SPEC §7.2): its code is then optional. A new document ([newKind]) opens
+ * the document scanner first when [scanFirst], and what the pictures say fills its fields (§7.5).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -150,36 +125,54 @@ fun EditCardScreen(
     onDeleted: () -> Unit,
     scanned: Code? = null,
     picture: String? = null,
+    newKind: CardKind? = null,
+    scanFirst: Boolean = false,
 ) {
     val container = appContainer()
     val repository = container.cards
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     var original by remember { mutableStateOf<Card?>(null) }
+    var originalSlots by remember { mutableStateOf<List<PictureSlot>?>(null) }
     var loaded by rememberSaveable { mutableStateOf(cardId == null) }
-    var title by rememberSaveable { mutableStateOf("") }
+    var kind by rememberSaveable { mutableStateOf(newKind ?: CardKind.LOYALTY) }
+    // Null until typed: a new document is named after its kind (a bank card after its network).
+    var typedTitle by rememberSaveable { mutableStateOf<String?>(null) }
     var pickedColor by rememberSaveable { mutableStateOf<Int?>(null) }
     var pickedFormat by rememberSaveable { mutableStateOf(scanned?.format) }
     var value by rememberSaveable { mutableStateOf(scanned?.value.orEmpty()) }
     var displayNumber by rememberSaveable { mutableStateOf("") }
+    var holder by rememberSaveable { mutableStateOf("") }
+    // A document's number; a bank card's digits.
+    var number by rememberSaveable { mutableStateOf("") }
+    // A document's last day (ISO), or a bank card's "MM/GG".
+    var expiry by rememberSaveable { mutableStateOf("") }
+    var cardExpiry by rememberSaveable { mutableStateOf("") }
+    var cvv by rememberSaveable { mutableStateOf("") }
+    var issuer by rememberSaveable { mutableStateOf("") }
     var note by rememberSaveable { mutableStateOf("") }
     var favorite by rememberSaveable { mutableStateOf(false) }
+    var locked by rememberSaveable { mutableStateOf(newKind == CardKind.BANK_CARD) }
+    var slots by rememberSaveable(stateSaver = SlotsSaver) {
+        mutableStateOf(picture?.let { listOf(PictureSlot(PictureSide.FRONT, it, waiting = true)) } ?: emptyList())
+    }
+    var codeOpen by rememberSaveable { mutableStateOf(false) }
+    var read by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var readState by rememberSaveable { mutableStateOf<ReadState?>(null) }
+    // Birth date (ISO) and sex from the MRZ, offered for the note: "ISO|M".
+    var birth by rememberSaveable { mutableStateOf<String?>(null) }
+    var scanTarget by rememberSaveable { mutableStateOf(ScanTarget.ALL.key) }
+    var scanAsked by rememberSaveable { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var cropSource by remember { mutableStateOf<Bitmap?>(null) }
+    var cropBox by remember { mutableStateOf<CropBox?>(null) }
     var showErrors by rememberSaveable { mutableStateOf(false) }
     var dialog by rememberSaveable { mutableStateOf<EditDialog?>(null) }
     var saving by remember { mutableStateOf(false) }
     val nameFocus = remember { FocusRequester() }
     var nameAsked by rememberSaveable { mutableStateOf(false) }
-    var pictureRemoved by rememberSaveable { mutableStateOf(false) }
-
-    // The new picture, or the card's own; null while loading and when there is none.
-    // (`this.value`: the form's own `value` is the code.)
-    val pictureFile by produceState<File?>(null, cardId, picture) {
-        this.value = withContext(Dispatchers.IO) { picture?.let(container.images::waiting) } ?: cardId?.let { repository.pictureFile(it) }
-    }
-    val shownPicture = pictureFile.takeUnless { pictureRemoved }
-    val pictureImage by produceState<ImageBitmap?>(null, shownPicture) {
-        this.value = shownPicture?.let { file -> withContext(Dispatchers.IO) { BitmapFactory.decodeFile(file.path)?.asImageBitmap() } }
-    }
+    val phoneSecure = remember { AppLock.phoneIsSecure(context) }
 
     LaunchedEffect(scanned, picture) {
         if ((scanned != null || picture != null) && !nameAsked) {
@@ -189,189 +182,574 @@ fun EditCardScreen(
     }
 
     LaunchedEffect(cardId) {
-        if (cardId == null) return@LaunchedEffect
+        if (cardId == null) {
+            originalSlots = emptyList()
+            return@LaunchedEffect
+        }
         val card = repository.get(cardId)
         if (card == null) {
             // Deleted in the meantime.
             onDone()
             return@LaunchedEffect
         }
+        val pictures = repository.pictures(cardId).map { PictureSlot(it.side, it.fileName, waiting = false) }
         original = card
+        originalSlots = pictures
         if (!loaded) {
-            title = card.title
+            kind = card.kind
+            typedTitle = card.title
             pickedColor = card.color
             pickedFormat = card.codeFormat
             value = card.codeValue.orEmpty()
             displayNumber = card.displayNumber.orEmpty()
+            holder = card.holderName.orEmpty()
+            number = card.documentNumber.orEmpty()
+            if (card.kind == CardKind.BANK_CARD) {
+                cardExpiry = card.expiryDate?.let(BankCards::formatExpiry).orEmpty()
+            } else {
+                expiry = card.expiryDate?.toString().orEmpty()
+            }
+            cvv = card.securityCode.orEmpty()
+            issuer = card.issuer.orEmpty()
             note = card.note.orEmpty()
             favorite = card.favorite
+            locked = card.locked
+            slots = pictures
+            codeOpen = card.code != null
             loaded = true
         }
     }
 
+    val isBank = kind == CardKind.BANK_CARD
+    val codeMain = kind == CardKind.LOYALTY
+    val kindName = kindLabel(kind)
+    val network = if (isBank) BankCards.network(number) else null
+    val autoTitle = when {
+        cardId != null || !kind.isDocument -> ""
+        isBank -> network?.label ?: kindName
+        else -> kindName
+    }
+    val title = typedTitle ?: autoTitle
     val format = pickedFormat ?: CodeRules.suggest(value) ?: CodeFormat.EAN_13
-    val color = pickedColor ?: Stores.find(title)?.color ?: CardLook.defaultColor
+    val color = pickedColor ?: Stores.find(title)?.color?.takeIf { !kind.isDocument } ?: kind.defaultColor
     val check = remember(format, value) { CodeRules.check(format, value) }
     val code = (check as? CodeCheck.Valid)?.let { Code(format, it.value) }
     val matrix = rememberBarcode(code)
     val drawable = code == null || matrix != null
-    // A card kept as a picture needs no code; one typed in must still be right.
-    val codeOptional = shownPicture != null && value.isBlank()
+    // Only a loyalty card needs a code, and not when it is kept as a picture; one typed in must be right.
+    val codeOptional = value.isBlank() && (!codeMain || slots.isNotEmpty())
+    val showCode = codeMain || codeOpen || value.isNotBlank()
+    val expiryDate = if (isBank) {
+        BankCards.parseExpiry(cardExpiry)?.let(BankCards::lastDay)
+    } else {
+        expiry.takeIf { it.isNotEmpty() }?.let(LocalDate::parse)
+    }
+    val frontSlot = slots.firstOrNull { it.side == PictureSide.FRONT } ?: slots.firstOrNull()
+    val frontPicture by rememberPicture(frontSlot?.let { slotFile(it) }, PREVIEW_SIDE)
 
     val dirty = loaded && when (val o = original) {
-        null -> cardId == null && (title.isNotBlank() || value.isNotBlank() || displayNumber.isNotBlank() ||
-            note.isNotBlank() || favorite || pickedColor != null || pickedFormat != null || picture != null)
-        else -> title != o.title || color != o.color || format != o.codeFormat || value != o.codeValue.orEmpty() ||
-            displayNumber != o.displayNumber.orEmpty() || note != o.note.orEmpty() || favorite != o.favorite ||
-            pictureRemoved
+        null -> cardId == null && (
+            typedTitle?.isNotBlank() == true || value.isNotBlank() || displayNumber.isNotBlank() ||
+                holder.isNotBlank() || number.isNotBlank() || expiry.isNotEmpty() || cardExpiry.isNotEmpty() ||
+                cvv.isNotEmpty() || issuer.isNotBlank() || note.isNotBlank() || favorite || pickedColor != null ||
+                pickedFormat != null || slots.isNotEmpty() || locked != isBank
+            )
+        else -> title != o.title || color != o.color || value != o.codeValue.orEmpty() ||
+            (value.isNotBlank() && format != o.codeFormat) || displayNumber != o.displayNumber.orEmpty() ||
+            holder != o.holderName.orEmpty() || number != o.documentNumber.orEmpty() || expiryDate != o.expiryDate ||
+            cvv != o.securityCode.orEmpty() || issuer != o.issuer.orEmpty() || note != o.note.orEmpty() ||
+            favorite != o.favorite || locked != o.locked || slots != originalSlots
     }
     val leave = { if (dirty) dialog = EditDialog.DISCARD else onDone() }
-    BackHandler(enabled = dirty) { dialog = EditDialog.DISCARD }
+    BackHandler(enabled = dirty && cropSource == null) { dialog = EditDialog.DISCARD }
+
+    /** A waiting picture that nothing will save any more. */
+    fun drop(slot: PictureSlot?) {
+        if (slot?.waiting != true) return
+        container.applicationScope.launch(Dispatchers.IO) { container.images.dropWaiting(slot.name) }
+    }
+
+    fun applyMrz(result: DocumentRead.Text, side: PictureSide, before: ReadState?) {
+        val mrz = result.mrz
+        if (mrz == null) {
+            // A side without the zone (an ID card's front, a passport's visa page) is no failure.
+            readState = when {
+                before == ReadState.READ -> before
+                result.looksLikeMrz || side == kind.mrzSide -> ReadState.MRZ_FAILED
+                else -> before
+            }
+            return
+        }
+        val marks = read.toMutableSet()
+        if (holder.isBlank() || ReadField.HOLDER in marks) {
+            holder = mrz.holderName
+            marks += ReadField.HOLDER
+        }
+        if (number.isBlank() || ReadField.NUMBER in marks) {
+            number = mrz.number
+            marks += ReadField.NUMBER
+        }
+        if (expiry.isEmpty() || ReadField.EXPIRY in marks) {
+            expiry = mrz.expiryDate.toString()
+            marks += ReadField.EXPIRY
+        }
+        read = marks.toList()
+        birth = mrz.birthDate?.let { "$it|${mrz.sex ?: ""}" }
+        readState = ReadState.READ
+    }
+
+    fun applyBank(card: BankCardRead, before: ReadState?) {
+        val marks = read.toMutableSet()
+        card.number?.takeIf { number.isBlank() || ReadField.NUMBER in marks }?.let {
+            number = it
+            marks += ReadField.NUMBER
+        }
+        card.expiry?.takeIf { cardExpiry.isEmpty() || ReadField.EXPIRY in marks }?.let {
+            cardExpiry = BankCards.formatExpiry(BankCards.lastDay(it))
+            marks += ReadField.EXPIRY
+        }
+        card.name?.takeIf { holder.isBlank() || ReadField.HOLDER in marks }?.let {
+            holder = it
+            marks += ReadField.HOLDER
+        }
+        read = marks.toList()
+        readState = when {
+            !card.isEmpty -> ReadState.READ
+            before == ReadState.READ -> before
+            else -> ReadState.NOTHING_FOUND
+        }
+    }
+
+    /** Reads the picture's text (the MRZ, a bank card's number) into the fields. */
+    suspend fun readText(bitmap: Bitmap, side: PictureSide) {
+        if (kind.mrzSide == null && !isBank) return
+        val before = readState
+        readState = ReadState.READING
+        when (val result = DocumentText.read(context, bitmap, onDownload = { readState = ReadState.DOWNLOADING })) {
+            DocumentRead.Unavailable -> readState = ReadState.UNAVAILABLE
+            is DocumentRead.Text -> if (isBank) applyBank(result.bankCard, before) else applyMrz(result, side, before)
+        }
+    }
+
+    /** A new picture goes where the scan was asked for, then its text is read. */
+    suspend fun place(bitmap: Bitmap, name: String, nth: Int) {
+        val (placed, replaced) = placePicture(slots, kind, ScanTarget.fromKey(scanTarget), nth, name)
+        val slot = placed.firstOrNull { it.name == name && it.waiting }
+        if (slot == null) {
+            drop(PictureSlot(PictureSide.PAGE, name, waiting = true))
+            return
+        }
+        slots = placed
+        drop(replaced)
+        readText(bitmap, slot.side)
+    }
+
+    fun addPages(uris: List<Uri>) {
+        scope.launch {
+            busy = true
+            try {
+                uris.forEachIndexed { nth, uri ->
+                    val bitmap = PictureReader.loadScan(context, uri) ?: return@forEachIndexed
+                    val name = withContext(Dispatchers.IO) { runCatching { container.images.writeWaiting(bitmap) }.getOrNull() }
+                    if (name != null) place(bitmap, name, nth)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                Toast.makeText(context, R.string.picture_keep_failed, Toast.LENGTH_LONG).show()
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    // Phones without Google Play services: a picture from the gallery, cropped by hand.
+    val pickInstead = rememberPicturePicker { uri ->
+        scope.launch {
+            val bitmap = PictureReader.load(context, uri)
+            if (bitmap == null) {
+                Toast.makeText(context, R.string.picture_error_title, Toast.LENGTH_LONG).show()
+            } else {
+                cropBox = CropBox.whole(bitmap.width, bitmap.height)
+                cropSource = bitmap
+            }
+        }
+    }
+    val scanner = rememberDocumentScanner(onPages = ::addPages, onUnavailable = pickInstead)
+    val startScan = { target: ScanTarget ->
+        scanTarget = target.key
+        scanner(target.pageLimit(kind, slots.size))
+    }
+
+    fun keepCropped() {
+        val bitmap = cropSource ?: return
+        val box = cropBox ?: CropBox.whole(bitmap.width, bitmap.height)
+        cropSource = null
+        scope.launch {
+            busy = true
+            try {
+                val name = withContext(Dispatchers.IO) { runCatching { writeCropped(container.images, bitmap, box) }.getOrNull() }
+                if (name == null) {
+                    Toast.makeText(context, R.string.picture_keep_failed, Toast.LENGTH_LONG).show()
+                } else {
+                    place(bitmap, name, 0)
+                }
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    LaunchedEffect(scanFirst) {
+        if (scanFirst && cardId == null && !scanAsked) {
+            scanAsked = true
+            startScan(ScanTarget.ALL)
+        }
+    }
 
     fun save() {
         showErrors = true
         val codeReady = code != null && matrix != null
-        if (saving || title.isBlank() || !(codeReady || codeOptional)) return
+        val bankReady = !isBank || (
+            BankCards.isValid(number) &&
+                (cardExpiry.isEmpty() || BankCards.parseExpiry(cardExpiry) != null) &&
+                (cvv.isEmpty() || cvv.length >= 3)
+            )
+        if (saving || busy || title.isBlank() || !(codeReady || codeOptional) || !bankReady) return
         if (cardId != null && original == null) return
         saving = true
-        val change = when {
-            pictureRemoved -> if (picture == null) PictureChange.Remove else PictureChange.Keep
-            picture != null && shownPicture != null -> PictureChange.Set(picture)
-            else -> PictureChange.Keep
-        }
         val card = (original ?: Card(title = "", color = 0)).copy(
+            kind = kind,
             title = title.trim(),
             color = color,
             codeFormat = if (codeReady) format else null,
             codeValue = if (codeReady) code.value else null,
             displayNumber = displayNumber.trim().ifEmpty { null },
+            holderName = holder.trim().ifEmpty { null },
+            documentNumber = number.trim().ifEmpty { null },
+            securityCode = cvv.ifEmpty { null },
+            issuer = issuer.trim().ifEmpty { null },
+            expiryDate = expiryDate,
             note = note.trim().ifEmpty { null },
             favorite = favorite,
+            locked = locked || isBank,
         )
         scope.launch {
-            repository.save(card, change)
+            repository.save(card, slots)
             onDone()
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (cardId == null) R.string.card_new else R.string.card_edit)) },
-                navigationIcon = {
-                    IconButton(onClick = leave) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
-                actions = {
-                    TextButton(onClick = ::save, enabled = loaded && !saving) {
-                        Text(stringResource(R.string.save), fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            )
-        },
-    ) { padding ->
-        val side = Modifier.padding(horizontal = 20.dp)
-        Column(
+    // Not a frame of a locked card before its lock is known.
+    if (cardId != null && original == null) {
+        Box(
             Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .consumeWindowInsets(padding)
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(top = 8.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Column {
-                CardPreview(title, color, code, matrix, displayNumber, pictureImage, side)
-                if (shownPicture != null) {
-                    TextButton(
-                        onClick = { pictureRemoved = true },
-                        modifier = Modifier
-                            .align(Alignment.End)
-                            .padding(end = 8.dp),
+                .background(MaterialTheme.colorScheme.background),
+        )
+        return
+    }
+
+    SecureWindow(enabled = isBank || locked)
+    LockGate(locked = original?.locked == true, title = original?.title.orEmpty(), onBack = onDone, once = true) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            when {
+                                cardId != null -> stringResource(R.string.card_edit)
+                                kind.isDocument -> kindName
+                                else -> stringResource(R.string.card_new)
+                            },
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = leave) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
+                    },
+                    actions = {
+                        TextButton(onClick = ::save, enabled = loaded && !saving && !busy) {
+                            Text(stringResource(R.string.save), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                )
+            },
+        ) { padding ->
+            val side = Modifier.padding(horizontal = 20.dp)
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .consumeWindowInsets(padding)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 8.dp, bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                if (isBank) {
+                    BankCardFace(
+                        color = color,
+                        title = title.ifBlank { kindName },
+                        network = network,
+                        number = BankCards.grouped(number),
+                        name = holder.uppercase(),
+                        expiry = cardExpiry,
+                        modifier = side,
+                    )
+                } else if (!kind.isDocument) {
+                    CardPreview(title, color, code, matrix, displayNumber, frontPicture, side)
+                }
+
+                if (kind.isDocument) {
+                    PictureSlots(
+                        kind = kind,
+                        slots = slots,
+                        title = stringResource(if (isBank) R.string.pictures_optional else R.string.pictures_document),
+                        busy = busy,
+                        onScan = startScan,
+                        onRemove = { slot ->
+                            slots = slots - slot
+                            drop(slot)
+                        },
+                        modifier = side,
+                    )
+                }
+                readState?.let { ReadBanner(it, side) }
+                birth?.let { offered ->
+                    val (date, sex) = offered.split('|')
+                    val dateText = formatDate(LocalDate.parse(date))
+                    val line = when (sex) {
+                        "M" -> stringResource(R.string.note_birth_sex, dateText, stringResource(R.string.sex_male))
+                        "F" -> stringResource(R.string.note_birth_sex, dateText, stringResource(R.string.sex_female))
+                        else -> stringResource(R.string.note_birth, dateText)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            note = listOf(note.trim(), line).filter { it.isNotEmpty() }.joinToString("\n")
+                            birth = null
+                        },
+                        modifier = side.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Outlined.HideImage, contentDescription = null, Modifier.size(18.dp))
+                        Icon(Icons.Rounded.NoteAdd, contentDescription = null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.picture_remove))
+                        Text(stringResource(R.string.note_birth_add), textAlign = TextAlign.Center)
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val nameError = showErrors && title.isBlank()
+                    OutlinedTextField(
+                        value = title,
+                        onValueChange = { typedTitle = it },
+                        label = { Text(stringResource(R.string.field_name)) },
+                        singleLine = true,
+                        isError = nameError,
+                        supportingText = if (nameError) ({ Text(stringResource(R.string.error_name)) }) else null,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+                        modifier = side
+                            .fillMaxWidth()
+                            .focusRequester(nameFocus),
+                    )
+                    if (!kind.isDocument) {
+                        StoreChips(
+                            title = title,
+                            onPick = { store ->
+                                typedTitle = store.name
+                                // The store's color, until a color is picked by hand again.
+                                pickedColor = null
+                            },
+                        )
+                    }
+                }
+
+                if (isBank) {
+                    CardNumberField(
+                        digits = number,
+                        onDigits = {
+                            number = it
+                            read = read - ReadField.NUMBER
+                        },
+                        showErrors = showErrors,
+                        read = ReadField.NUMBER in read,
+                        modifier = side,
+                    )
+                    OutlinedTextField(
+                        value = holder,
+                        onValueChange = {
+                            holder = it.uppercase()
+                            read = read - ReadField.HOLDER
+                        },
+                        label = { Text(stringResource(R.string.bank_name)) },
+                        singleLine = true,
+                        supportingText = if (ReadField.HOLDER in read) ({ ReadMark() }) else null,
+                        keyboardOptions = NameOnCard,
+                        modifier = side.fillMaxWidth(),
+                    )
+                    Row(side, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        CardExpiryField(
+                            text = cardExpiry,
+                            onText = {
+                                cardExpiry = it
+                                read = read - ReadField.EXPIRY
+                            },
+                            showErrors = showErrors,
+                            read = ReadField.EXPIRY in read,
+                            modifier = Modifier.weight(1f),
+                        )
+                        CvvField(cvv, onText = { cvv = it }, showErrors = showErrors, modifier = Modifier.weight(1f))
+                    }
+                    OutlinedTextField(
+                        value = issuer,
+                        onValueChange = { issuer = it },
+                        label = { Text(stringResource(R.string.bank_issuer)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+                        modifier = side.fillMaxWidth(),
+                    )
+                } else if (kind != CardKind.LOYALTY) {
+                    if (kind.isDocument) {
+                        OutlinedTextField(
+                            value = holder,
+                            onValueChange = {
+                                holder = it
+                                read = read - ReadField.HOLDER
+                            },
+                            label = { Text(stringResource(R.string.field_holder)) },
+                            singleLine = true,
+                            supportingText = if (ReadField.HOLDER in read) ({ ReadMark() }) else null,
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+                            modifier = side.fillMaxWidth(),
+                        )
+                    }
+                    OutlinedTextField(
+                        value = number,
+                        onValueChange = {
+                            number = it
+                            read = read - ReadField.NUMBER
+                        },
+                        label = { Text(stringResource(numberLabel(kind))) },
+                        singleLine = true,
+                        supportingText = if (ReadField.NUMBER in read) ({ ReadMark() }) else null,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Characters,
+                            autoCorrectEnabled = false,
+                            imeAction = ImeAction.Next,
+                        ),
+                        modifier = side.fillMaxWidth(),
+                    )
+                    DateField(
+                        label = stringResource(R.string.field_valid_until),
+                        date = expiryDate,
+                        onDate = {
+                            expiry = it?.toString().orEmpty()
+                            read = read - ReadField.EXPIRY
+                        },
+                        read = ReadField.EXPIRY in read,
+                        modifier = side,
+                    )
+                }
+
+                ColorChoice(color = color, onPick = { pickedColor = it }, onOther = { dialog = EditDialog.COLOR }, modifier = side)
+
+                if (showCode) {
+                    CodeFields(
+                        format = format,
+                        automatic = pickedFormat == null,
+                        allowAutomatic = cardId == null || original?.codeFormat == null,
+                        value = value,
+                        onValue = { value = it },
+                        onFormat = { pickedFormat = it },
+                        check = check,
+                        drawable = drawable,
+                        showErrors = showErrors && !codeOptional,
+                        modifier = side,
+                    )
+                    OutlinedTextField(
+                        value = displayNumber,
+                        onValueChange = { displayNumber = it },
+                        label = { Text(stringResource(R.string.field_display_number)) },
+                        supportingText = { Text(stringResource(R.string.field_display_number_hint)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        modifier = side.fillMaxWidth(),
+                    )
+                } else {
+                    TextButton(onClick = { codeOpen = true }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                        Icon(Icons.Outlined.QrCode2, contentDescription = null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.code_add))
+                    }
+                }
+
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text(stringResource(R.string.field_note)) },
+                    minLines = 2,
+                    maxLines = 5,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    modifier = side.fillMaxWidth(),
+                )
+
+                FavoriteSwitch(favorite, onChange = { favorite = it }, modifier = side)
+                SwitchCard(
+                    icon = Icons.Rounded.Lock,
+                    iconTint = MaterialTheme.colorScheme.primary,
+                    title = stringResource(R.string.lock_title),
+                    hint = stringResource(
+                        when {
+                            isBank -> R.string.lock_bank_hint
+                            !phoneSecure -> R.string.lock_no_screen_lock
+                            else -> R.string.lock_hint
+                        },
+                    ),
+                    checked = locked || isBank,
+                    enabled = !isBank && (phoneSecure || locked),
+                    onChange = { locked = it },
+                    modifier = side,
+                )
+
+                if (!kind.isDocument) {
+                    PictureSlots(
+                        kind = kind,
+                        slots = slots,
+                        title = stringResource(R.string.pictures_optional),
+                        busy = busy,
+                        onScan = startScan,
+                        onRemove = { slot ->
+                            slots = slots - slot
+                            drop(slot)
+                        },
+                        modifier = side,
+                    )
+                }
+
+                if (cardId != null) {
+                    OutlinedButton(
+                        onClick = { dialog = EditDialog.DELETE },
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                        modifier = side.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Rounded.Delete, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.delete_card))
                     }
                 }
             }
+        }
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val nameError = showErrors && title.isBlank()
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text(stringResource(R.string.field_name)) },
-                    singleLine = true,
-                    isError = nameError,
-                    supportingText = if (nameError) ({ Text(stringResource(R.string.error_name)) }) else null,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
-                    modifier = side
-                        .fillMaxWidth()
-                        .focusRequester(nameFocus),
-                )
-                StoreChips(
-                    title = title,
-                    onPick = { store ->
-                        title = store.name
-                        // The store's color, until a color is picked by hand again.
-                        pickedColor = null
-                    },
-                )
-            }
-
-            ColorChoice(color = color, onPick = { pickedColor = it }, onOther = { dialog = EditDialog.COLOR }, modifier = side)
-
-            CodeFields(
-                format = format,
-                automatic = pickedFormat == null,
-                allowAutomatic = cardId == null,
-                value = value,
-                onValue = { value = it },
-                onFormat = { pickedFormat = it },
-                check = check,
-                drawable = drawable,
-                showErrors = showErrors && !codeOptional,
-                modifier = side,
+        cropSource?.let { bitmap ->
+            CropOverlay(
+                bitmap = bitmap,
+                box = cropBox ?: CropBox.whole(bitmap.width, bitmap.height),
+                onBox = { cropBox = it },
+                onCancel = { cropSource = null },
+                onDone = ::keepCropped,
             )
-
-            OutlinedTextField(
-                value = displayNumber,
-                onValueChange = { displayNumber = it },
-                label = { Text(stringResource(R.string.field_display_number)) },
-                supportingText = { Text(stringResource(R.string.field_display_number_hint)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = side.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = note,
-                onValueChange = { note = it },
-                label = { Text(stringResource(R.string.field_note)) },
-                minLines = 2,
-                maxLines = 5,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = side.fillMaxWidth(),
-            )
-
-            FavoriteSwitch(favorite, onChange = { favorite = it }, modifier = side)
-
-            if (cardId != null) {
-                OutlinedButton(
-                    onClick = { dialog = EditDialog.DELETE },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-                    modifier = side.fillMaxWidth(),
-                ) {
-                    Icon(Icons.Rounded.Delete, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.delete_card))
-                }
-            }
         }
     }
 
@@ -383,8 +761,8 @@ fun EditCardScreen(
                 TextButton(
                     onClick = {
                         dialog = null
-                        // The cut-out picture is not kept anywhere once its form is gone.
-                        picture?.let { name -> container.applicationScope.launch(Dispatchers.IO) { container.images.dropWaiting(name) } }
+                        // New pictures are not kept anywhere once their form is gone.
+                        slots.forEach(::drop)
                         onDone()
                     },
                 ) { Text(stringResource(R.string.discard)) }
@@ -425,440 +803,14 @@ fun EditCardScreen(
     }
 }
 
-/** The card as it will look, with its code drawn live on a white panel (SPEC §6.2). */
-@Composable
-private fun CardPreview(
-    title: String,
-    color: Int,
-    code: Code?,
-    matrix: BarcodeMatrix?,
-    displayNumber: String,
-    picture: ImageBitmap?,
-    modifier: Modifier,
-) {
-    val colors = cardColors(color)
-    val shape = RoundedCornerShape(16.dp)
-    Column(
-        modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(colors.background)
-            .then(if (colors.outline != null) Modifier.border(1.dp, colors.outline, shape) else Modifier)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                title.ifBlank { "…" },
-                color = colors.content,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Text(stringResource(R.string.preview), color = colors.content, style = MaterialTheme.typography.labelMedium)
-        }
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color.White)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            if (code != null && matrix != null) {
-                BarcodeImage(
-                    matrix,
-                    color = Ink,
-                    modifier = Modifier
-                        .then(if (code.format.square) Modifier.width(150.dp) else Modifier)
-                        .barcodeSize(matrix, linearHeight = 64.dp),
-                )
-                Text(
-                    displayNumber.trim().ifEmpty { BarcodeEncoder.humanText(code) },
-                    color = Ink,
-                    style = MaterialTheme.typography.bodySmall,
-                    letterSpacing = 2.sp,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            } else if (picture != null) {
-                Image(
-                    picture,
-                    contentDescription = stringResource(R.string.card_picture_description),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 160.dp),
-                )
-            } else {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(64.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(stringResource(R.string.code_placeholder), color = Color(0xFF5B6270), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
-    }
+/** The label of a document's number field. */
+private fun numberLabel(kind: CardKind): Int = when (kind) {
+    CardKind.PASSPORT -> R.string.field_passport_number
+    CardKind.DRIVING_LICENSE -> R.string.field_license_number
+    CardKind.HEALTH_CARD -> R.string.field_health_number
+    CardKind.ID_CARD -> R.string.field_document_number
+    else -> R.string.field_other_number
 }
 
-/** Store names for what was typed; picking one also sets its color (SPEC §8). */
-@Composable
-private fun StoreChips(title: String, onPick: (Store) -> Unit) {
-    val stores = remember(title) { Stores.suggest(title) }
-    if (stores.isEmpty()) return
-    val exact = remember(title) { Stores.find(title) }
-    Row(
-        Modifier
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        stores.forEach { store ->
-            FilterChip(
-                selected = store == exact,
-                onClick = { onPick(store) },
-                label = { Text(store.name) },
-                leadingIcon = {
-                    Box(
-                        Modifier
-                            .size(12.dp)
-                            .clip(CircleShape)
-                            .background(Color(store.color)),
-                    )
-                },
-            )
-        }
-    }
-}
-
-/** 16 colors in two rows and "Other color…" for any color (SPEC §8). */
-@Composable
-private fun ColorChoice(color: Int, onPick: (Int) -> Unit, onOther: () -> Unit, modifier: Modifier) {
-    val names = ColorName.entries.map { colorName(it) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.field_color),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        CardLook.palette.withIndex().chunked(8).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                row.forEach { (index, swatch) ->
-                    Swatch(
-                        color = swatch,
-                        selected = swatch == color,
-                        label = names[index],
-                        onClick = { onPick(swatch) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (color !in CardLook.palette) {
-                Swatch(color, selected = true, label = hexOf(color), onClick = onOther, modifier = Modifier.size(40.dp))
-                Spacer(Modifier.width(4.dp))
-            }
-            TextButton(onClick = onOther) {
-                Icon(Icons.Rounded.Palette, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.color_other))
-            }
-        }
-    }
-}
-
-@Composable
-private fun colorName(name: ColorName): String = stringResource(
-    when (name) {
-        ColorName.RED -> R.string.color_red
-        ColorName.BRICK -> R.string.color_brick
-        ColorName.ORANGE -> R.string.color_orange
-        ColorName.YELLOW -> R.string.color_yellow
-        ColorName.LIME -> R.string.color_lime
-        ColorName.GREEN -> R.string.color_green
-        ColorName.TEAL -> R.string.color_teal
-        ColorName.CYAN -> R.string.color_cyan
-        ColorName.BLUE -> R.string.color_blue
-        ColorName.NAVY -> R.string.color_navy
-        ColorName.PURPLE -> R.string.color_purple
-        ColorName.MAGENTA -> R.string.color_magenta
-        ColorName.BROWN -> R.string.color_brown
-        ColorName.GRAY -> R.string.color_gray
-        ColorName.BLACK -> R.string.color_black
-        ColorName.WHITE -> R.string.color_white
-    },
-)
-
-/** A round color button; the chosen one has a ring around it. */
-@Composable
-private fun Swatch(color: Int, selected: Boolean, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val ring = MaterialTheme.colorScheme.onSurface
-    val edge = MaterialTheme.colorScheme.outline
-    val screen = MaterialTheme.colorScheme.background.toArgb()
-    Box(
-        modifier
-            .aspectRatio(1f)
-            .clip(CircleShape)
-            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-            .semantics { contentDescription = label }
-            .then(if (selected) Modifier.border(2.dp, ring, CircleShape).padding(4.dp) else Modifier)
-            .clip(CircleShape)
-            .background(Color(color))
-            .then(if (CardLook.needsOutline(color, screen)) Modifier.border(1.dp, edge, CircleShape) else Modifier),
-    )
-}
-
-/** Format menu, the number or content, and what the check says about it (SPEC §6.2). */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CodeFields(
-    format: CodeFormat,
-    automatic: Boolean,
-    allowAutomatic: Boolean,
-    value: String,
-    onValue: (String) -> Unit,
-    onFormat: (CodeFormat?) -> Unit,
-    check: CodeCheck,
-    drawable: Boolean,
-    showErrors: Boolean,
-    modifier: Modifier,
-) {
-    var open by remember { mutableStateOf(false) }
-    val shown = when {
-        !automatic -> format.label
-        value.isNotBlank() -> stringResource(R.string.format_auto_value, format.label)
-        else -> stringResource(R.string.format_auto)
-    }
-    val multiLine = !format.linear
-    val showCheck = showErrors || value.isNotBlank()
-
-    // The keyboard slides in while the form shrinks, and the field stopped right at its edge with
-    // the check line hidden under it. Once the keyboard settles, and whenever the line changes,
-    // the field and its line are scrolled fully into view.
-    val numberArea = remember { BringIntoViewRequester() }
-    var numberFocused by remember { mutableStateOf(false) }
-    var areaSize by remember { mutableStateOf(IntSize.Zero) }
-    val density = LocalDensity.current
-    val keyboard = WindowInsets.ime.getBottom(density)
-    LaunchedEffect(numberFocused, keyboard, showCheck, check) {
-        if (numberFocused && keyboard > 0) {
-            delay(KEYBOARD_SETTLE_MILLIS)
-            // A little room under the line, so it does not sit on the keyboard's edge.
-            val room = with(density) { 24.dp.toPx() }
-            numberArea.bringIntoView(Rect(0f, 0f, areaSize.width.toFloat(), areaSize.height + room))
-        }
-    }
-
-    Column(
-        modifier
-            .bringIntoViewRequester(numberArea)
-            .onSizeChanged { areaSize = it },
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }) {
-            OutlinedTextField(
-                value = shown,
-                onValueChange = {},
-                readOnly = true,
-                singleLine = true,
-                label = { Text(stringResource(R.string.field_format)) },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
-                modifier = Modifier
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    .fillMaxWidth(),
-            )
-            ExposedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                if (allowAutomatic) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.format_auto)) },
-                        onClick = {
-                            onFormat(null)
-                            open = false
-                        },
-                    )
-                }
-                CodeFormat.entries.forEach { item ->
-                    DropdownMenuItem(
-                        text = { Text(item.label) },
-                        onClick = {
-                            onFormat(item)
-                            open = false
-                        },
-                    )
-                }
-            }
-        }
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValue,
-            label = { Text(stringResource(if (format.square) R.string.field_content else R.string.field_number)) },
-            singleLine = !multiLine,
-            minLines = if (multiLine) 2 else 1,
-            maxLines = if (multiLine) 6 else 1,
-            isError = showCheck && (check is CodeCheck.Invalid || !drawable),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = when {
-                    !automatic && format.numeric -> KeyboardType.Number
-                    // 2D codes may hold any text, also Cyrillic.
-                    !automatic && !format.linear -> KeyboardType.Text
-                    else -> KeyboardType.Ascii
-                },
-                capitalization = if (!automatic && format in UpperCaseFormats) KeyboardCapitalization.Characters
-                else KeyboardCapitalization.None,
-                autoCorrectEnabled = false,
-                imeAction = if (multiLine) ImeAction.Default else ImeAction.Next,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .onFocusChanged { numberFocused = it.isFocused },
-        )
-        if (showCheck) CheckLine(check, format, drawable)
-    }
-}
-
-/** How long the keyboard must stay still before the number field is scrolled into view. */
-private const val KEYBOARD_SETTLE_MILLIS = 80L
-
-/** One line under the number: an error, or what happened to the check digit. */
-@Composable
-private fun CheckLine(check: CodeCheck, format: CodeFormat, drawable: Boolean) {
-    val (text, ok) = when {
-        check is CodeCheck.Invalid -> codeErrorText(check.error, format) to false
-        !drawable -> stringResource(R.string.code_cannot_draw, format.label) to false
-        check is CodeCheck.Valid && check.checkDigit == CheckDigit.VERIFIED -> stringResource(R.string.code_check_ok) to true
-        check is CodeCheck.Valid && check.checkDigit == CheckDigit.ADDED ->
-            stringResource(R.string.code_check_added, check.value.last().toString()) to true
-        else -> return
-    }
-    val tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline,
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(16.dp),
-        )
-        Text(text, color = tint, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-@Composable
-private fun codeErrorText(error: CodeError, format: CodeFormat): String = when (error) {
-    CodeError.Empty -> stringResource(R.string.code_empty)
-    CodeError.DigitsOnly -> stringResource(R.string.code_digits_only)
-    is CodeError.Length -> stringResource(R.string.code_length, format.label, error.short, error.full)
-    is CodeError.CheckDigit -> stringResource(R.string.code_check_digit, error.expected.toString())
-    CodeError.UpcENumberSystem -> stringResource(R.string.code_number_system, format.label)
-    CodeError.OddLength -> stringResource(R.string.code_odd, format.label)
-    is CodeError.BadCharacter -> stringResource(R.string.code_bad_char, format.label, error.char)
-    CodeError.CodabarEnds -> {
-        val ends = CodeRules.codabarEnds.map { it.toString() }
-        stringResource(R.string.code_codabar_ends, format.label, ends[0], ends[1], ends[2], ends[3])
-    }
-    is CodeError.TooLong -> stringResource(R.string.code_too_long, error.max)
-}
-
-@Composable
-private fun FavoriteSwitch(favorite: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Row(
-            Modifier
-                .toggleable(value = favorite, role = Role.Switch, onValueChange = onChange)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(Icons.Rounded.StarBorder, contentDescription = null, tint = Color(0xFFB87A00))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.favorite), style = MaterialTheme.typography.titleSmall)
-                Text(
-                    stringResource(R.string.favorite_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(checked = favorite, onCheckedChange = null)
-        }
-    }
-}
-
-/** Any color: hue, saturation and brightness sliders, or a typed code such as #0A6B5C. */
-@Composable
-private fun ColorPickerDialog(initial: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
-    val start = remember { FloatArray(3).also { AndroidColor.colorToHSV(initial, it) } }
-    var hue by remember { mutableFloatStateOf(start[0]) }
-    var saturation by remember { mutableFloatStateOf(start[1]) }
-    var brightness by remember { mutableFloatStateOf(start[2]) }
-    var hex by remember { mutableStateOf(hexOf(initial)) }
-    val color = AndroidColor.HSVToColor(floatArrayOf(hue, saturation, brightness))
-
-    fun fromHsv(h: Float = hue, s: Float = saturation, v: Float = brightness) {
-        hue = h
-        saturation = s
-        brightness = v
-        hex = hexOf(AndroidColor.HSVToColor(floatArrayOf(h, s, v)))
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.color_pick_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(color)),
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.color_hue), style = MaterialTheme.typography.labelLarge)
-                Slider(value = hue, onValueChange = { fromHsv(h = it) }, valueRange = 0f..360f)
-                Text(stringResource(R.string.color_saturation), style = MaterialTheme.typography.labelLarge)
-                Slider(value = saturation, onValueChange = { fromHsv(s = it) })
-                Text(stringResource(R.string.color_brightness), style = MaterialTheme.typography.labelLarge)
-                Slider(value = brightness, onValueChange = { fromHsv(v = it) })
-                OutlinedTextField(
-                    value = hex,
-                    onValueChange = { typed ->
-                        hex = typed
-                        parseHex(typed)?.let { parsed ->
-                            val hsv = FloatArray(3).also { AndroidColor.colorToHSV(parsed, it) }
-                            hue = hsv[0]
-                            saturation = hsv[1]
-                            brightness = hsv[2]
-                        }
-                    },
-                    label = { Text(stringResource(R.string.color_code)) },
-                    singleLine = true,
-                    isError = parseHex(hex) == null,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Ascii,
-                        capitalization = KeyboardCapitalization.Characters,
-                        autoCorrectEnabled = false,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = { TextButton(onClick = { onPick(color) }) { Text(stringResource(R.string.ok)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
-}
-
-private fun hexOf(color: Int): String = String.format(Locale.ROOT, "#%06X", color and 0xFFFFFF)
-
-private fun parseHex(text: String): Int? =
-    Regex("""#?([0-9a-fA-F]{6})""").matchEntire(text.trim())?.let { (0xFF000000 or it.groupValues[1].toLong(16)).toInt() }
+/** The picture of a card kept as one is read this big for the preview. */
+private const val PREVIEW_SIDE = 1200
