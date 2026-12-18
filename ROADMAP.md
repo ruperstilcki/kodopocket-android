@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 7 urađena i proverena na emulatoru, osim testa Auto Backup-a (traži lokalni transport na emulatoru); sledi Faza 8. Ostaje provera faza 0–7 na telefonu: Faze 2 i 4 na kasi, Faze 3 sa tvojim pravim karticama, Faze 5 otključavanje otiskom (emulator nema zaključan ekran), Faze 6 obaveštenja na tvom telefonu i događaj u tvom Google kalendaru, a Faze 7 izvoz na tvoj Google Drive i uvoz nazad.
+> **Trenutno:** Faza 7 urađena i proverena na emulatoru, uz Auto Backup test; dodat kalendar po stavci (prekidač na dokumentu i ekran „Događaji u kalendaru“); sledi Faza 8. Ostaje provera faza 0–7 na telefonu: Faze 2 i 4 na kasi, Faze 3 sa tvojim pravim karticama, Faze 5 otključavanje otiskom (emulator nema zaključan ekran), Faze 6 obaveštenja na tvom telefonu i događaj u tvom Google kalendaru, a Faze 7 izvoz na tvoj Google Drive i uvoz nazad.
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -13,7 +13,7 @@
 | 4 | Iz slike i screenshota | ✅ (emulator) |
 | 5 | Dokumenti, bankovne kartice i zaključavanje | ✅ (emulator, bez otiska) |
 | 6 | Podsetnici za istek i kalendar | ✅ (emulator) |
-| 7 | Backup (Auto Backup, izvoz, uvoz) | ✅ (emulator, bez Auto Backup testa) |
+| 7 | Backup (Auto Backup, izvoz, uvoz) | ✅ (emulator) |
 | 8 | Doterivanje i objava | ⏳ |
 
 ---
@@ -117,7 +117,8 @@
 - [x] Uvoz: provera fajla, pregled, „Spoji“ / „Zameni sve“, sve ili ništa; „Otvori pomoću“; „Uvezi“ na praznom početnom ekranu
 - [x] Posle uvoza i vraćanja backup-a: ponovo zakazani podsetnici, povezani događaji u kalendaru (oznaka aplikacije na događajima, SPEC §14.4)
 - [x] Test u krug: izvoz → brisanje aplikacije → instalacija → uvoz (isti fajl posle, isti događaji u kalendaru, bez duplikata)
-- [ ] Test Auto Backup-a: `adb shell bmgr backupnow app.kodopocket`, brisanje, instalacija, vraćanje
+- [x] Test Auto Backup-a (emulator, lokalni transport): `bmgr backupnow`, brisanje, instalacija; baza, slike i podešavanja isti, alarm i kalendar vraćeni, jezik vraćen
+- [x] Kalendar po stavci: prekidač „Upiši u kalendar telefona“ na ekranu dokumenta (dodaj i ukloni, uz „Poništi“), ekran „Događaji u kalendaru“ u podešavanjima sa „Dodaj sve“ i „Ukloni sve“; samo stavke sa datumom isteka
 
 **Gotovo kad:** izvoz na tvoj Google Drive, brisanje i ponovna instalacija, pa uvoz vraća sve, i dokumente i podsetnike; Auto Backup test vraća isto.
 

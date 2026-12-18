@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.10 · 18. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–7 urađene
+> Verzija 0.11 · 18. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–7 urađene
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -275,7 +275,9 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 
 ### 11.4 Kalendar
 
-- Dugme **„Dodaj u kalendar“** na svakoj kartici sa datumom isteka. U podešavanjima postoji i „Automatski dodaj u kalendar“ za nove dokumente.
+- Prekidač **„Upiši u kalendar telefona“** na svakoj kartici i dokumentu sa datumom isteka (lična karta, pasoš, vozačka, bankovna kartica…), na ekranu dokumenta i na ekranu „Podsetnici“. Uključivanje upisuje događaje, isključivanje ih briše, uz „Poništi“. Ispod naziva piše kalendar u kome su događaji (ili koji je izabran). Stavka bez datuma isteka (npr. zdravstvena kartica ili kartica osiguranja bez datuma) nema prekidač, jer nema šta da se upiše; kad datumu isteka obrišeš datum, brišu se i njeni događaji.
+- Brisanje događaja traži dozvolu za kalendar kao i upis. Bez nje događaji ostaju, a i veza sa njima, da ih aplikacija kasnije nađe i obriše.
+- U podešavanjima: „Automatski dodaj u kalendar“ za nove stavke, i ekran **„Događaji u kalendaru“**: sve stavke sa datumom isteka, po datumu, svaka sa svojim prekidačem, uz „Dodaj sve“ i „Ukloni sve“ (uz potvrdu). Zaključana stavka tu ne pokazuje datum, a upis u kalendar traži otključavanje, jer bi se datum tada video u kalendaru. Pri otvaranju ekrana aplikacija proveri da li su događaji još u kalendaru (možda su obrisani u aplikaciji za kalendar).
 - Prvi put aplikacija traži dozvolu za kalendar i da izabereš kalendar (npr. onaj sa tvog Google naloga, pa ga vidiš i na računaru).
 - Aplikacija pravi događaj „Ističe: Pasoš“ na dan isteka, sa istim podsetnicima kao u aplikaciji.
 - Google kalendar ne dozvoljava podsetnik raniji od 4 nedelje. Zato podsetnik od 2 meseca postaje poseban događaj tog dana („Za 2 meseca ističe: Pasoš“).
@@ -283,7 +285,7 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 - Događaj sadrži samo naziv i datum, nikad broj dokumenta.
 - Ako odbiješ dozvolu za kalendar: aplikacija otvori kalendar sa popunjenim događajem, pa ga ti sačuvaš (bez naših podsetnika i bez kasnijeg menjanja).
 - Događaj traje 30 minuta i počinje u trenutak isteka. Poseban događaj za raniji podsetnik koji je već prošao se ne pravi.
-- Kartica je „u kalendaru“ dok ima zapisane događaje (`calendar_events`). Na ekranu „Podsetnici“ to je prekidač „Upiši u kalendar telefona“; isključivanje briše događaje.
+- Kartica je „u kalendaru“ dok ima zapisane događaje (`calendar_events`).
 - Pri brisanju kartice događaji se brišu tek kad prođe vreme za „Poništi“.
 
 ## 12. Prikaz dokumenta
@@ -293,7 +295,7 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 - Dokument bez slika se crta kao kartica: boja, vrsta, ime i broj.
 - U listi, otključan dokument čiji je naziv isti kao vrsta („Lična karta“) umesto vrste pokazuje ime vlasnika.
 - Polja ispod slike, dugme „Kopiraj“ uz broj. Bankovna kartica: §5.1.
-- Datum isteka: „Važi do 12. 3. 2029.“ i „još 2 god. i 9 mes.“; narandžasto kad ističe za manje od 60 dana, crveno kad je istekao. Ispod: podsetnici i „Dodaj u kalendar“ (Faza 6).
+- Datum isteka: „Važi do 12. 3. 2029.“ i „još 2 god. i 9 mes.“; narandžasto kad ističe za manje od 60 dana, crveno kad je istekao. Ispod: podsetnici i prekidač „Upiši u kalendar telefona“ (§11.4).
 - Ako dokument ima kod, prikazuje se kao u §6.3.
 
 ## 13. Bezbednost
@@ -317,7 +319,8 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 - Prenos sa starog na novi telefon (kabl ili Wi-Fi pri podešavanju) nosi isto.
 - Kada ide backup, bira Android (otprilike jednom dnevno, na Wi-Fi-ju i punjaču), ne aplikacija.
 - Google čuva najviše 25 MB po aplikaciji; preko toga backup ne radi uopšte. Kartice lojalnosti zauzimaju nekoliko KB, a dokument sa dve strane oko 1 MB, pa staje 20+ dokumenata.
-- Aplikacija ima svoj `BackupAgent` (`KodoBackupAgent`, uz `fullBackupOnly="true"`), samo da zapiše kada je backup poslednji put išao, granicu koju je Android dao i da li je backup odbijen jer je aplikacija preko nje. Zapis je u `noBackupFilesDir`, pa ne putuje sa backup-om. Prenos na novi telefon se ne beleži kao backup.
+- Aplikacija ima svoj `BackupAgent` (`KodoBackupAgent`, uz `fullBackupOnly="true"`), samo da zapiše kada je backup poslednji put išao, granicu koju je Android dao i da li je backup odbijen jer je aplikacija preko nje. Zapis je u `noBackupFilesDir`, pa ne putuje sa backup-om. Beleži se samo šifrovan backup (zastavica `FLAG_CLIENT_SIDE_ENCRYPTION_ENABLED`): bez nje pravila ne puštaju ništa, a Android prazan backup odbija. Prenos na novi telefon se ne beleži kao backup.
+- Posle vraćanja agent vraća i jezik aplikacije: na Androidu 13+ jezik se čuva van fajlova aplikacije (`LocaleManager`), pa ga Android ne vrati uvek sam.
 - Zauzeće je procena: baza, fajlovi (bez `tmp/`) i podešavanja (bez `alarms.xml`).
 - Podešavanja („Podaci“) prikazuju „Auto Backup · 965 KB od 25 MB“. Ekran „Backup“ prikazuje stanje („Radi“, „Isključen“ kad telefon nema zaključan ekran, „Nije uspeo“ kad je aplikacija preko granice), traku zauzeća i kada je backup poslednji put išao. Od 20 MB traka je crvena i piše da ručni izvoz nema ograničenje.
 - Posle vraćanja na novom telefonu aplikacija ponovo zakaže podsetnike (§11.3). Za kalendar vidi §14.4.
@@ -495,7 +498,7 @@ Kartica lojalnosti sačuvana kao slika (§7.2) ima jednu sliku, `FRONT`. Lista i
 - Jezik: sistemski, engleski, srpski latinica, srpski ćirilica.
 - Puna svetlina pri prikazu koda (uključeno).
 - **Podsetnici:** podrazumevana lista (dodaj ili ukloni interval), vreme isteka (9:00), stanje obaveštenja (dodir uključuje), uputstvo za štednju baterije (Xiaomi, Samsung, Huawei).
-- **Kalendar:** izabrani kalendar, „Automatski dodaj u kalendar“.
+- **Kalendar:** izabrani kalendar, „Automatski dodaj u kalendar“, „Događaji u kalendaru“ sa brojem stavki u kalendaru („U kalendaru: 2 od 4 stavke“) (§11.4).
 - **Podaci:** „Backup, izvoz i uvoz“ sa zauzećem Auto Backup-a; vodi na ekran „Backup“ (§14).
 - O aplikaciji: verzija, licence biblioteka, „Bez reklama, bez naloga, bez interneta“.
 
@@ -552,3 +555,6 @@ Otvorenih pitanja nema.
   - Izvoz zaključanih kartica traži otključavanje. Prazan početni ekran ima „Uvezi“, za nov telefon.
   - „Samo kartice“ znači kartice lojalnosti i ostale (bez dokumenata), jer i „Ostalo“ (članska, prevoz) nema osetljive podatke.
   - Provereno na emulatoru: izvoz sa i bez lozinke, pogrešna lozinka, „Otvori pomoću“ iz Files, „Spoji“ i „Zameni sve“ sa neispravnim karticama, test u krug (izvoz, brisanje aplikacije, instalacija, uvoz daje isti fajl i iste događaje u kalendaru) i release verzija. Test Auto Backup-a traži lokalni transport na emulatoru.
+- 18. 12. 2026: Auto Backup test i kalendar po stavci.
+  - Auto Backup proveren na emulatoru sa lokalnim transportom (uz `is_encrypted=true`, inače transport odbija prazan backup): backup od 697 KB, brisanje aplikacije, instalacija vraća bazu, slike i podešavanja (identični pre i posle), alarm se ponovo zakazuje, događaji u kalendaru su opet povezani. Agent je beležio i odbijen prazan backup; sada beleži samo šifrovan. Jezik se nije vraćao na Androidu 13+, pa ga agent vraća posle vraćanja.
+  - Kalendar: dugme „Dodaj u kalendar“ na ekranu dokumenta postalo je prekidač (dodaj i ukloni na istom mestu), a podešavanja dobijaju ekran „Događaji u kalendaru“ za sve stavke odjednom. Merilo je datum isteka, ne vrsta: zdravstvena kartica sa datumom isteka (npr. evropska) ga ima, a bez datuma nema.

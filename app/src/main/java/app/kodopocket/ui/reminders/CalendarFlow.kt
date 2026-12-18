@@ -10,18 +10,30 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -33,8 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kodopocket.AppContainer
@@ -43,6 +54,7 @@ import app.kodopocket.domain.Card
 import app.kodopocket.reminders.PhoneCalendar
 import app.kodopocket.ui.common.appContainer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -168,6 +180,85 @@ fun rememberAddToCalendar(card: Card, snackbar: SnackbarHostState): () -> Unit {
         },
     )
     return { choose(false) }
+}
+
+/**
+ * Puts [card]'s events in the calendar or takes them out (SPEC §11.4). Taking them out needs the
+ * permission as well, or they would stay with nothing to find them by; "Undo" puts them back.
+ */
+@Composable
+fun rememberCalendarToggle(card: Card, snackbar: SnackbarHostState): (on: Boolean) -> Unit {
+    val container = appContainer()
+    val reminders = container.reminders
+    val resources = LocalResources.current
+    val scope = rememberCoroutineScope()
+    val current by rememberUpdatedState(card)
+    val add = rememberAddToCalendar(card, snackbar)
+    val needed = stringResource(R.string.calendar_remove_permission)
+
+    fun remove() {
+        scope.launch {
+            // In the app's scope: leaving the screen does not stop it halfway.
+            val id = current.id
+            val removed = container.applicationScope.async { reminders.removeFromCalendar(id) }.await()
+            if (!removed) {
+                snackbar.showSnackbar(needed)
+                return@launch
+            }
+            val result = snackbar.showSnackbar(
+                resources.getString(R.string.calendar_removed),
+                actionLabel = resources.getString(R.string.undo),
+                duration = SnackbarDuration.Short,
+            )
+            if (result == SnackbarResult.ActionPerformed) add()
+        }
+    }
+
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        if (result.values.isNotEmpty() && result.values.all { it }) remove() else scope.launch { snackbar.showSnackbar(needed) }
+    }
+    return { on ->
+        when {
+            on -> add()
+            reminders.calendar.allowed -> remove()
+            else -> permission.launch(PhoneCalendar.PERMISSIONS)
+        }
+    }
+}
+
+/**
+ * "Add to the phone's calendar" with the calendar the events go to, on and off (SPEC §11.4): on a
+ * document's screen and on its reminders.
+ */
+@Composable
+fun CalendarSwitch(card: Card, snackbar: SnackbarHostState, modifier: Modifier = Modifier) {
+    val container = appContainer()
+    val inCalendar by remember(card.id) { container.cards.observeInCalendar(card.id) }.collectAsStateWithLifecycle(initialValue = false)
+    val calendarId by container.settings.calendarId.collectAsStateWithLifecycle()
+    val calendar by produceState<PhoneCalendar.Choice?>(null, card.id, calendarId, inCalendar) {
+        value = container.reminders.calendarOf(card.id)
+    }
+    val toggle = rememberCalendarToggle(card, snackbar)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .toggleable(value = inCalendar, role = Role.Switch, onValueChange = toggle)
+            .heightIn(min = 62.dp)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(if (inCalendar) Icons.Rounded.EventAvailable else Icons.Outlined.CalendarMonth, contentDescription = null)
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.calendar_switch), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            Text(
+                calendar?.let { calendarLabel(it) } ?: stringResource(R.string.calendar_choose),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = inCalendar, onCheckedChange = null)
+    }
 }
 
 /** The calendar app with the expiry event filled in; false when there is none. */

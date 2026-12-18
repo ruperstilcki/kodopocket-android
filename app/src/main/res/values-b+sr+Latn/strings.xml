@@ -388,10 +388,36 @@
     <string name="calendar_choose">Izaberi kalendar</string>
     <string name="calendar_long_one">Google kalendar dozvoljava podsetnik najviše 4 nedelje unapred. Zato %s postaje poseban događaj tog dana.</string>
     <string name="calendar_long_many">Google kalendar dozvoljava podsetnik najviše 4 nedelje unapred. Zato %s postaju posebni događaji tih dana.</string>
-    <string name="calendar_add">Dodaj u kalendar</string>
-    <string name="calendar_in">U kalendaru</string>
     <string name="calendar_added">Dodato u kalendar %s</string>
     <string name="calendar_failed">Kalendar nije primio događaj</string>
+    <string name="calendar_removed">Uklonjeno iz kalendara</string>
+    <string name="calendar_remove_permission">Za brisanje događaja treba dozvola za kalendar</string>
+    <string name="calendar_permission_denied">Aplikacija nema dozvolu za kalendar. Možeš da je daš u podešavanjima telefona.</string>
+    <string name="calendar_events_title">Događaji u kalendaru</string>
+    <string name="calendar_events_hint">Svaka stavka sa datumom isteka može imati događaj na dan isteka i podsetnike pre njega. Stavke bez datuma isteka, kao zdravstvena kartica, nisu na spisku.</string>
+    <string name="calendar_events_target">Kalendar: %s</string>
+    <string name="calendar_events_empty">Nijedna stavka još nema datum isteka</string>
+    <string name="calendar_events_until">%1$s · do %2$s</string>
+    <string name="calendar_events_add_all">Dodaj sve</string>
+    <string name="calendar_events_remove_all">Ukloni sve</string>
+    <plurals name="calendar_events_count">
+        <item quantity="one">U kalendaru: %1$d od %2$d stavke</item>
+        <item quantity="few">U kalendaru: %1$d od %2$d stavke</item>
+        <item quantity="other">U kalendaru: %1$d od %2$d stavki</item>
+    </plurals>
+    <plurals name="calendar_added_count">
+        <item quantity="one">U kalendar %2$s dodata je %1$d stavka</item>
+        <item quantity="few">U kalendar %2$s dodate su %1$d stavke</item>
+        <item quantity="other">U kalendar %2$s dodato je %1$d stavki</item>
+    </plurals>
+    <string name="calendar_remove_all_title">Ukloniti sve iz kalendara?</string>
+    <plurals name="calendar_remove_all_text">
+        <item quantity="one">Događaji za %d stavku se brišu iz kalendara. Podsetnici u aplikaciji ostaju.</item>
+        <item quantity="few">Događaji za %d stavke se brišu iz kalendara. Podsetnici u aplikaciji ostaju.</item>
+        <item quantity="other">Događaji za %d stavki se brišu iz kalendara. Podsetnici u aplikaciji ostaju.</item>
+    </plurals>
+    <string name="calendar_remove">Ukloni</string>
+    <string name="calendar_removed_all">Događaji su uklonjeni iz kalendara</string>
     <string name="calendar_none_title">Nema kalendara za upis</string>
     <string name="calendar_none">Na telefonu nema kalendara u koji može da se upiše događaj. Možeš sam da ga dodaš u aplikaciji za kalendar, bez podsetnika iz aplikacije.</string>
     <string name="calendar_open_app">Otvori kalendar</string>

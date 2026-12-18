@@ -9,12 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,17 +35,16 @@ import java.time.ZonedDateTime
 
 /**
  * A card's reminders on its screen (SPEC §11, §12): the ones still ahead with their moments,
- * "Edit" for the reminders screen, and "Add to calendar". Nothing without an expiry date.
+ * "Edit" for the reminders screen, and the switch for the phone's calendar. Nothing without an
+ * expiry date, so documents that never expire (a health card, an insurance card) have neither.
  */
 @Composable
 fun RemindersPanel(card: Card, snackbar: SnackbarHostState, onEdit: () -> Unit) {
     val lastDay = card.expiryDate ?: return
     val container = appContainer()
     val own by remember(card.id) { container.cards.observeReminders(card.id) }.collectAsStateWithLifecycle(initialValue = emptyList())
-    val inCalendar by remember(card.id) { container.cards.observeInCalendar(card.id) }.collectAsStateWithLifecycle(initialValue = false)
     val defaults by container.settings.defaultReminders.collectAsStateWithLifecycle()
     val defaultTime by container.settings.reminderTime.collectAsStateWithLifecycle()
-    val addToCalendar = rememberAddToCalendar(card, snackbar)
 
     val zone = ZoneId.systemDefault()
     val expiry = Reminders.expiryMoment(lastDay, card.expiryTime ?: defaultTime, zone)
@@ -89,23 +85,8 @@ fun RemindersPanel(card: Card, snackbar: SnackbarHostState, onEdit: () -> Unit) 
                 }
             }
         }
-        OutlinedButton(
-            onClick = if (inCalendar) onEdit else addToCalendar,
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-        ) {
-            Icon(
-                if (inCalendar) Icons.Rounded.EventAvailable else Icons.Outlined.CalendarMonth,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
-            Text(
-                stringResource(if (inCalendar) R.string.calendar_in else R.string.calendar_add),
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 8.dp),
-            )
+        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {
+            CalendarSwitch(card, snackbar)
         }
     }
 }

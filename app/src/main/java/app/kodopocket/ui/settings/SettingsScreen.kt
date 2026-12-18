@@ -65,7 +65,7 @@ import app.kodopocket.ui.common.formatSize
 /** Settings (SPEC §16). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onDefaultReminders: () -> Unit, onBackup: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onDefaultReminders: () -> Unit, onCalendarEvents: () -> Unit, onBackup: () -> Unit) {
     val context = LocalContext.current
     val settings = (context.applicationContext as KodoPocketApp).container.settings
     val theme by settings.theme.collectAsStateWithLifecycle()
@@ -123,7 +123,7 @@ fun SettingsScreen(onBack: () -> Unit, onDefaultReminders: () -> Unit, onBackup:
             }
 
             SectionTitle(R.string.section_reminders)
-            ReminderSettings(onDefaultReminders)
+            ReminderSettings(onDefaultReminders, onCalendarEvents)
 
             SectionTitle(R.string.section_data)
             Group {

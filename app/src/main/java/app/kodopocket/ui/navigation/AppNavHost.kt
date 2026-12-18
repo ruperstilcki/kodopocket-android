@@ -12,6 +12,7 @@ import app.kodopocket.ui.backup.ImportScreen
 import app.kodopocket.ui.card.CardScreen
 import app.kodopocket.ui.edit.EditCardScreen
 import app.kodopocket.ui.home.HomeScreen
+import app.kodopocket.ui.reminders.CalendarEventsScreen
 import app.kodopocket.ui.reminders.RemindersScreen
 import app.kodopocket.ui.reorder.ReorderScreen
 import app.kodopocket.ui.scan.PictureScreen
@@ -116,8 +117,12 @@ fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>, import
             SettingsScreen(
                 onBack = { nav.popBackStack() },
                 onDefaultReminders = { nav.navigate(RemindersRoute()) { launchSingleTop = true } },
+                onCalendarEvents = { nav.navigate(CalendarEventsRoute) { launchSingleTop = true } },
                 onBackup = { nav.navigate(BackupRoute) { launchSingleTop = true } },
             )
+        }
+        composable<CalendarEventsRoute> {
+            CalendarEventsScreen(onBack = { nav.popBackStack() })
         }
         composable<BackupRoute> {
             BackupScreen(

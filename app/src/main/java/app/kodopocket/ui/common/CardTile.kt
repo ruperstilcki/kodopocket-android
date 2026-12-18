@@ -162,3 +162,26 @@ fun CardTile(
         }
     }
 }
+
+/** The card's color with its initials, as on the tile, for a row in a list. */
+@Composable
+fun CardBadge(card: Card) {
+    val colors = cardColors(card.color)
+    Box(
+        Modifier
+            .size(width = 48.dp, height = 30.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(colors.background),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .size(22.dp)
+                .clip(CircleShape)
+                .background(colors.badge),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(CardLook.initials(card.title), color = colors.content, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}

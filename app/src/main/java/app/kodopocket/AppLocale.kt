@@ -65,6 +65,17 @@ object AppLocale {
         }
     }
 
+    /**
+     * After Auto Backup brought the settings back (SPEC §14.1): Android 13+ keeps the language
+     * outside the app's files, and does not always bring it back itself.
+     */
+    fun restored(context: Context) {
+        if (Build.VERSION.SDK_INT < 33) return
+        val tag = Settings.language(context).takeIf { it in choices && it.isNotEmpty() } ?: return
+        val manager = context.getSystemService(LocaleManager::class.java)
+        if (manager.applicationLocales.isEmpty) manager.applicationLocales = LocaleList.forLanguageTags(tag)
+    }
+
     /** The language picked on first run, from the phone's language. */
     fun firstRunChoice(system: Locale): String = when {
         system.language == "sr" && system.script.equals("Latn", ignoreCase = true) -> SERBIAN_LATIN

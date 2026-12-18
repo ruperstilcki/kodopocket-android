@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.DragHandle
@@ -35,21 +33,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.kodopocket.R
 import app.kodopocket.domain.Card
 import app.kodopocket.domain.CardList
-import app.kodopocket.domain.CardLook
 import app.kodopocket.domain.CardOrder
+import app.kodopocket.ui.common.CardBadge
 import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.cardColors
 import app.kodopocket.ui.common.cardSubtitle
@@ -145,7 +140,7 @@ fun ReorderScreen(onBack: () -> Unit) {
                     ) {
                         ListItem(
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            leadingContent = { Badge(card) },
+                            leadingContent = { CardBadge(card) },
                             headlineContent = { Text(card.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             supportingContent = { Text(cardSubtitle(card)) },
                             trailingContent = {
@@ -162,29 +157,6 @@ fun ReorderScreen(onBack: () -> Unit) {
                     }
                 }
             }
-        }
-    }
-}
-
-/** The card's color with its initials, as on the tile. */
-@Composable
-private fun Badge(card: Card) {
-    val colors = cardColors(card.color)
-    Box(
-        Modifier
-            .size(width = 48.dp, height = 30.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(colors.background),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier
-                .size(22.dp)
-                .clip(CircleShape)
-                .background(colors.badge),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(CardLook.initials(card.title), color = colors.content, fontSize = 9.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

@@ -152,6 +152,12 @@ class ExpiryReminders(
         return all.firstOrNull { it.account == account && it.name == settings.calendarName }?.also { settings.setCalendar(it.id, it.account, it.name) }
     }
 
+    /** The calendar the card's events are in; the chosen one when it has none. */
+    suspend fun calendarOf(cardId: String): PhoneCalendar.Choice? = withContext(Dispatchers.IO) {
+        val id = dao.calendarEvents(cardId).firstOrNull()?.calendarId
+        id?.let { inUse -> calendar.calendars().firstOrNull { it.id == inUse } } ?: chosenCalendar()
+    }
+
     /**
      * Puts the card's events in [calendarId], in place of any it had: also ones the app lost track
      * of, such as those Google Calendar brought to a new phone before a backup came back, so they
@@ -172,11 +178,20 @@ class ExpiryReminders(
         }
     }
 
-    /** Takes the card's events out of the calendar. */
-    suspend fun removeFromCalendar(cardId: String) = withContext(Dispatchers.IO) {
+    /**
+     * Takes the card's events out of the calendar, and it stops waiting for them after a backup.
+     * False without the permission: the events stay, and so do the links to them, or nothing
+     * would find them again.
+     */
+    suspend fun removeFromCalendar(cardId: String): Boolean = withContext(Dispatchers.IO) {
         calendarLock.withLock {
-            calendar.delete(dao.calendarEvents(cardId).map { it.eventId })
+            savePending(pending() - cardId)
+            val rows = dao.calendarEvents(cardId)
+            if (rows.isEmpty()) return@withLock true
+            if (!calendar.allowed) return@withLock false
+            calendar.delete(rows.map { it.eventId })
             dao.deleteCalendarEvents(cardId)
+            true
         }
     }
 

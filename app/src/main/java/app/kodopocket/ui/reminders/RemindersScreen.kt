@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -27,7 +25,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -36,7 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -54,7 +50,6 @@ import app.kodopocket.domain.Card
 import app.kodopocket.domain.Reminder
 import app.kodopocket.domain.Reminders
 import app.kodopocket.domain.RemindersMode
-import app.kodopocket.reminders.PhoneCalendar
 import app.kodopocket.ui.common.LockGate
 import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.formatDate
@@ -63,10 +58,8 @@ import app.kodopocket.ui.common.formatTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /** The card as loaded; [card] is null once it is deleted. */
 private class Loaded(val card: Card?)
@@ -107,10 +100,6 @@ private fun CardReminders(card: Card, onBack: () -> Unit) {
     val inCalendar by remember(card.id) { repository.observeInCalendar(card.id) }.collectAsStateWithLifecycle(initialValue = false)
     val defaults by settings.defaultReminders.collectAsStateWithLifecycle()
     val defaultTime by settings.reminderTime.collectAsStateWithLifecycle()
-    val calendarId by settings.calendarId.collectAsStateWithLifecycle()
-    val calendar by produceState<PhoneCalendar.Choice?>(null, calendarId, inCalendar) {
-        value = withContext(Dispatchers.IO) { container.reminders.chosenCalendar() }
-    }
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var timeOpen by rememberSaveable { mutableStateOf(false) }
@@ -125,7 +114,6 @@ private fun CardReminders(card: Card, onBack: () -> Unit) {
     fun update(newMode: RemindersMode = mode, newOwn: List<Reminder> = own, newTime: LocalTime? = card.expiryTime) {
         scope.launch { repository.setReminders(card.id, newMode, newOwn, newTime) }
     }
-    val addToCalendar = rememberAddToCalendar(card, snackbar)
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -248,32 +236,7 @@ private fun CardReminders(card: Card, onBack: () -> Unit) {
                         }
                     }
                     HorizontalDivider(Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh)
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .toggleable(
-                                value = inCalendar,
-                                role = Role.Switch,
-                                onValueChange = { on ->
-                                    if (on) addToCalendar() else scope.launch { container.reminders.removeFromCalendar(card.id) }
-                                },
-                            )
-                            .heightIn(min = 62.dp)
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Icon(Icons.Outlined.CalendarMonth, contentDescription = null)
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.calendar_switch), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                            Text(
-                                calendar?.let { calendarLabel(it) } ?: stringResource(R.string.calendar_choose),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Switch(checked = inCalendar, onCheckedChange = null)
-                    }
+                    CalendarSwitch(card, snackbar)
                 }
             }
 

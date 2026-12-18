@@ -45,6 +45,9 @@ import kotlinx.serialization.Serializable
 /** Expiry reminders (SPEC §11.1): of a card, or the default list from settings when [id] is null. */
 @Serializable data class RemindersRoute(val id: String? = null)
 
+/** Every item with an expiry date and its events in the phone's calendar (SPEC §11.4). */
+@Serializable data object CalendarEventsRoute
+
 /** Manual order of the list (SPEC §9). */
 @Serializable data object ReorderRoute
 

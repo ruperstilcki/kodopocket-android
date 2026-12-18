@@ -125,6 +125,36 @@ fun LockGate(
     LockedScreen(title = title, message = message, onBack = onBack, onUnlock = ask)
 }
 
+/**
+ * Something done to a locked card away from its screen (SPEC §13), such as putting it in the
+ * calendar: runs at once when the app is unlocked or the phone has no screen lock, otherwise after
+ * the system's prompt with the card's [title]. Nothing runs when the prompt is cancelled.
+ */
+@Composable
+fun rememberUnlock(): (title: String, action: () -> Unit) -> Unit {
+    val context = LocalContext.current
+    val activity = LocalActivity.current as? FragmentActivity
+    val lock = appContainer().lock
+    val promptTitle = stringResource(R.string.unlock_title)
+    return remember(activity, promptTitle) {
+        { title, action ->
+            when {
+                lock.unlocked.value || !AppLock.phoneIsSecure(context) -> action()
+                activity != null -> authenticate(
+                    activity,
+                    promptTitle,
+                    title,
+                    onSuccess = {
+                        lock.unlock()
+                        action()
+                    },
+                    onError = {},
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun LockedScreen(title: String, message: String?, onBack: () -> Unit, onUnlock: () -> Unit) {
     Box(

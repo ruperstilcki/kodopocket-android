@@ -181,6 +181,9 @@ class CardRepository(
     /** True while the card has events in the phone's calendar. */
     fun observeInCalendar(id: String): Flow<Boolean> = dao.observeInCalendar(id)
 
+    /** Ids of the cards that have events in the calendar. */
+    fun observeCardsInCalendar(): Flow<Set<String>> = dao.observeCardsInCalendar().map { it.toSet() }
+
     suspend fun inCalendar(id: String): Boolean = dao.calendarEvents(id).isNotEmpty()
 
     /** The card's own reminders (used when its mode is CUSTOM), the earliest first. */

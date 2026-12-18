@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -53,11 +54,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Reminders in settings (SPEC §16): the default list, the expiry time, the calendar and adding to it
- * on its own, whether notifications can come, and how to keep battery saving from holding them.
+ * Reminders in settings (SPEC §16): the default list, the expiry time, the calendar, adding to it
+ * on its own and what is in it, whether notifications can come, and how to keep battery saving
+ * from holding them.
  */
 @Composable
-internal fun ReminderSettings(onDefaultReminders: () -> Unit) {
+internal fun ReminderSettings(onDefaultReminders: () -> Unit, onCalendarEvents: () -> Unit) {
     val context = LocalContext.current
     val container = appContainer()
     val settings = container.settings
@@ -66,6 +68,9 @@ internal fun ReminderSettings(onDefaultReminders: () -> Unit) {
     val time by settings.reminderTime.collectAsStateWithLifecycle()
     val calendarId by settings.calendarId.collectAsStateWithLifecycle()
     val auto by settings.autoCalendar.collectAsStateWithLifecycle()
+    val cards by container.cards.cards.collectAsStateWithLifecycle(initialValue = emptyList())
+    val inCalendar by remember { container.cards.observeCardsInCalendar() }.collectAsStateWithLifecycle(initialValue = emptySet())
+    val expiring = cards.filter { it.expiryDate != null }
     // Again on return: the permission may have been given in the phone's settings.
     var checked by remember { mutableIntStateOf(0) }
     val calendar by produceState<PhoneCalendar.Choice?>(null, calendarId, checked) {
@@ -130,6 +135,15 @@ internal fun ReminderSettings(onDefaultReminders: () -> Unit) {
                     }
                 },
             ),
+        )
+        Row(
+            title = stringResource(R.string.calendar_events_title),
+            hint = if (expiring.isEmpty()) {
+                stringResource(R.string.calendar_events_empty)
+            } else {
+                pluralStringResource(R.plurals.calendar_events_count, expiring.size, expiring.count { it.id in inCalendar }, expiring.size)
+            },
+            onClick = onCalendarEvents,
         )
         Row(
             title = stringResource(R.string.settings_notifications),

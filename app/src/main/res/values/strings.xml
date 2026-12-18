@@ -379,10 +379,33 @@
     <string name="calendar_choose">Choose a calendar</string>
     <string name="calendar_long_one">Google Calendar allows reminders at most 4 weeks ahead. So %s becomes an event of its own on that day.</string>
     <string name="calendar_long_many">Google Calendar allows reminders at most 4 weeks ahead. So %s become events of their own on those days.</string>
-    <string name="calendar_add">Add to calendar</string>
-    <string name="calendar_in">In the calendar</string>
     <string name="calendar_added">Added to calendar %s</string>
     <string name="calendar_failed">The calendar did not take the event</string>
+    <string name="calendar_removed">Removed from the calendar</string>
+    <string name="calendar_remove_permission">Removing the events needs access to the calendar</string>
+    <string name="calendar_permission_denied">The app has no access to the calendar. You can allow it in the phone’s settings.</string>
+    <string name="calendar_events_title">Calendar events</string>
+    <string name="calendar_events_hint">Each item with an expiry date can have an event on the day it expires and reminders before it. Items without an expiry date, such as a health card, are not listed.</string>
+    <string name="calendar_events_target">Calendar: %s</string>
+    <string name="calendar_events_empty">Nothing has an expiry date yet</string>
+    <string name="calendar_events_until">%1$s · until %2$s</string>
+    <string name="calendar_events_add_all">Add all</string>
+    <string name="calendar_events_remove_all">Remove all</string>
+    <plurals name="calendar_events_count">
+        <item quantity="one">In the calendar: %1$d of %2$d</item>
+        <item quantity="other">In the calendar: %1$d of %2$d</item>
+    </plurals>
+    <plurals name="calendar_added_count">
+        <item quantity="one">%1$d item added to calendar %2$s</item>
+        <item quantity="other">%1$d items added to calendar %2$s</item>
+    </plurals>
+    <string name="calendar_remove_all_title">Remove all from the calendar?</string>
+    <plurals name="calendar_remove_all_text">
+        <item quantity="one">The events of %d item are deleted from the calendar. The app’s own reminders stay.</item>
+        <item quantity="other">The events of %d items are deleted from the calendar. The app’s own reminders stay.</item>
+    </plurals>
+    <string name="calendar_remove">Remove</string>
+    <string name="calendar_removed_all">Events removed from the calendar</string>
     <string name="calendar_none_title">No calendar to write to</string>
     <string name="calendar_none">The phone has no calendar that takes new events. You can add the event in the calendar app yourself, without the app’s reminders.</string>
     <string name="calendar_open_app">Open calendar app</string>

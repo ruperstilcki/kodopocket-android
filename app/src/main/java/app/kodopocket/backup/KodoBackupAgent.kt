@@ -7,21 +7,33 @@ import android.app.backup.FullBackupDataOutput
 import android.content.Context
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import app.kodopocket.AppLocale
 import java.io.File
 
 /**
  * Android's Auto Backup (SPEC §14.1) with the files the backup rules name, as without an agent. The
- * agent only notes when a backup ran and whether it was over Google's limit, for the settings.
+ * agent only notes when a backup ran and whether it was over Google's limit, for the settings, and
+ * after a restore puts the app's language back.
  * Android may run it with the app in a reduced mode, so it uses nothing of the app's container.
  */
 class KodoBackupAgent : BackupAgent() {
 
     override fun onFullBackup(data: FullBackupDataOutput) {
         super.onFullBackup(data)
-        val transfer = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
-            data.transportFlags and FLAG_DEVICE_TO_DEVICE_TRANSFER != 0
-        // Moving to a new phone is not a backup.
-        if (!transfer) AutoBackupLog.ran(this, data.quota)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            AutoBackupLog.ran(this, data.quota)
+            return
+        }
+        val flags = data.transportFlags
+        // Moving to a new phone is not a backup, and without end-to-end encryption the backup rules
+        // leave nothing in it (Android then turns the empty backup down).
+        val transfer = flags and FLAG_DEVICE_TO_DEVICE_TRANSFER != 0
+        val encrypted = flags and FLAG_CLIENT_SIDE_ENCRYPTION_ENABLED != 0
+        if (!transfer && encrypted) AutoBackupLog.ran(this, data.quota)
+    }
+
+    override fun onRestoreFinished() {
+        AppLocale.restored(this)
     }
 
     override fun onQuotaExceeded(backupDataBytes: Long, quotaBytes: Long) {

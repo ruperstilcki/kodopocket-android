@@ -163,6 +163,9 @@ interface CardDao {
     @Query("SELECT DISTINCT cardId FROM calendar_events")
     suspend fun cardsInCalendar(): List<String>
 
+    @Query("SELECT DISTINCT cardId FROM calendar_events")
+    fun observeCardsInCalendar(): Flow<List<String>>
+
     @Query("SELECT COUNT(*) > 0 FROM calendar_events WHERE cardId = :cardId")
     fun observeInCalendar(cardId: String): Flow<Boolean>
 
