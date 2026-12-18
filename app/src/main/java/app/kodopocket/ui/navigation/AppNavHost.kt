@@ -7,6 +7,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import app.kodopocket.ui.backup.BackupScreen
+import app.kodopocket.ui.backup.ImportScreen
 import app.kodopocket.ui.card.CardScreen
 import app.kodopocket.ui.edit.EditCardScreen
 import app.kodopocket.ui.home.HomeScreen
@@ -18,11 +20,12 @@ import app.kodopocket.ui.settings.SettingsScreen
 import kotlinx.coroutines.flow.Flow
 
 /**
- * The screens. [cardRequests] are cards to open from shortcuts, with the list under them, and
- * [pictureRequests] pictures shared with the app ("Share → KodoPocket").
+ * The screens. [cardRequests] are cards to open from shortcuts, with the list under them,
+ * [pictureRequests] pictures shared with the app ("Share → KodoPocket"), and [importRequests]
+ * exported files opened with the app ("Open with → KodoPocket").
  */
 @Composable
-fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>) {
+fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>, importRequests: Flow<String>) {
     val nav = rememberNavController()
 
     LaunchedEffect(nav) {
@@ -37,6 +40,9 @@ fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>) {
     LaunchedEffect(nav) {
         pictureRequests.collect { uri -> nav.navigate(PictureRoute(uri)) }
     }
+    LaunchedEffect(nav) {
+        importRequests.collect { uri -> nav.navigate(ImportRoute(uri)) }
+    }
 
     NavHost(navController = nav, startDestination = HomeRoute) {
         composable<HomeRoute> {
@@ -49,6 +55,7 @@ fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>) {
                 onOpenCard = { nav.navigate(CardRoute(it)) { launchSingleTop = true } },
                 onEditCard = { nav.navigate(EditCardRoute(it)) { launchSingleTop = true } },
                 onReorder = { nav.navigate(ReorderRoute) { launchSingleTop = true } },
+                onImport = { nav.navigate(ImportRoute(it.toString())) },
             )
         }
         composable<CardRoute> { entry ->
@@ -109,6 +116,21 @@ fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>) {
             SettingsScreen(
                 onBack = { nav.popBackStack() },
                 onDefaultReminders = { nav.navigate(RemindersRoute()) { launchSingleTop = true } },
+                onBackup = { nav.navigate(BackupRoute) { launchSingleTop = true } },
+            )
+        }
+        composable<BackupRoute> {
+            BackupScreen(
+                onBack = { nav.popBackStack() },
+                onImport = { uri -> nav.navigate(ImportRoute(uri.toString())) },
+            )
+        }
+        composable<ImportRoute> { entry ->
+            ImportScreen(
+                uri = entry.toRoute<ImportRoute>().uri,
+                onBack = { nav.popBackStack() },
+                // The list, with what came in.
+                onDone = { nav.popBackStack<HomeRoute>(inclusive = false) },
             )
         }
     }

@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 6 urađena i proverena na emulatoru; sledi Faza 7 (backup). Ostaje provera faza 0–6 na telefonu: Faze 2 i 4 na kasi, Faze 3 sa tvojim pravim karticama, Faze 5 otključavanje otiskom (emulator nema zaključan ekran), a Faze 6 obaveštenja na tvom telefonu i događaj u tvom Google kalendaru.
+> **Trenutno:** Faza 7 urađena i proverena na emulatoru, osim testa Auto Backup-a (traži lokalni transport na emulatoru); sledi Faza 8. Ostaje provera faza 0–7 na telefonu: Faze 2 i 4 na kasi, Faze 3 sa tvojim pravim karticama, Faze 5 otključavanje otiskom (emulator nema zaključan ekran), Faze 6 obaveštenja na tvom telefonu i događaj u tvom Google kalendaru, a Faze 7 izvoz na tvoj Google Drive i uvoz nazad.
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -13,7 +13,7 @@
 | 4 | Iz slike i screenshota | ✅ (emulator) |
 | 5 | Dokumenti, bankovne kartice i zaključavanje | ✅ (emulator, bez otiska) |
 | 6 | Podsetnici za istek i kalendar | ✅ (emulator) |
-| 7 | Backup (Auto Backup, izvoz, uvoz) | ⏳ |
+| 7 | Backup (Auto Backup, izvoz, uvoz) | ✅ (emulator, bez Auto Backup testa) |
 | 8 | Doterivanje i objava | ⏳ |
 
 ---
@@ -111,12 +111,12 @@
 
 ## Faza 7: Backup
 
-- [ ] Pravila Auto Backup-a (Android 12+ i 8–11); zauzeće i upozorenje u podešavanjima
-- [ ] Format fajla v1 (kotlinx.serialization), JVM testovi
-- [ ] Izvoz: samo kartice ili sve, opciona lozinka (PBKDF2 + AES-GCM) sa obaveštenjem, streaming
-- [ ] Uvoz: provera fajla, pregled, „Spoji“ / „Zameni sve“, sve ili ništa; „Otvori pomoću“
-- [ ] Posle uvoza i vraćanja backup-a: ponovo zakazani podsetnici, povezani događaji u kalendaru
-- [ ] Test u krug: izvoz → brisanje aplikacije → instalacija → uvoz
+- [x] Pravila Auto Backup-a (Android 12+ i 8–11); zauzeće, stanje i upozorenje u podešavanjima i na ekranu „Backup“ (svoj `BackupAgent` beleži poslednji backup i prekoračenje)
+- [x] Format fajla v1 (sopstveni JSON u toku umesto kotlinx.serialization, SPEC §20), JVM testovi
+- [x] Izvoz: samo kartice ili sve, opciona lozinka (PBKDF2 + AES-GCM u delovima) sa obaveštenjem, streaming; otključavanje za zaključane kartice
+- [x] Uvoz: provera fajla, pregled, „Spoji“ / „Zameni sve“, sve ili ništa; „Otvori pomoću“; „Uvezi“ na praznom početnom ekranu
+- [x] Posle uvoza i vraćanja backup-a: ponovo zakazani podsetnici, povezani događaji u kalendaru (oznaka aplikacije na događajima, SPEC §14.4)
+- [x] Test u krug: izvoz → brisanje aplikacije → instalacija → uvoz (isti fajl posle, isti događaji u kalendaru, bez duplikata)
 - [ ] Test Auto Backup-a: `adb shell bmgr backupnow app.kodopocket`, brisanje, instalacija, vraćanje
 
 **Gotovo kad:** izvoz na tvoj Google Drive, brisanje i ponovna instalacija, pa uvoz vraća sve, i dokumente i podsetnike; Auto Backup test vraća isto.

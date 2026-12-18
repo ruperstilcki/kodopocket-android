@@ -64,3 +64,14 @@ fun expiryText(lastDay: LocalDate, today: LocalDate = LocalDate.now()): Pair<Str
 
 /** Orange for "expires soon", readable in both themes. */
 val ExpiringSoon = Color(0xFFC45F00)
+
+/** 6,3 MB, 25 MB, 20 KB: a size as people read it (1 MB = 1024 KB, as Android counts the backup limit). */
+fun formatSize(bytes: Long, locale: Locale): String {
+    val kb = bytes / 1024.0
+    if (kb < 1000) return String.format(locale, "%d KB", kotlin.math.ceil(kb).toLong().coerceAtLeast(1))
+    val mb = kotlin.math.round(kb / 1024 * 10) / 10
+    return if (mb >= 100 || mb % 1.0 == 0.0) String.format(locale, "%.0f MB", mb) else String.format(locale, "%.1f MB", mb)
+}
+
+@Composable
+fun formatSize(bytes: Long): String = formatSize(bytes, LocalConfiguration.current.locales[0])

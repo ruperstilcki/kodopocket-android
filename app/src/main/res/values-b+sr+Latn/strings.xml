@@ -420,4 +420,133 @@
     <string name="battery_huawei">Huawei, Honor: Podešavanja → Baterija → Pokretanje aplikacija → KodoPocket → isključi „Upravljaj automatski“ i ostavi uključena sva tri prekidača.</string>
     <string name="battery_note">Nazivi menija se razlikuju po modelu i verziji sistema.</string>
     <string name="battery_open">Otvori podešavanja aplikacije</string>
+
+    <!-- Backup (SPEC §14) -->
+    <string name="section_data">Podaci</string>
+    <string name="backup_row">Backup, izvoz i uvoz</string>
+    <string name="backup_row_size">Auto Backup · %1$s od %2$s</string>
+    <string name="backup_title">Backup</string>
+    <string name="export_what">Šta izvozim</string>
+    <string name="export_cards">Samo kartice</string>
+    <string name="export_cards_sub">%1$s, bez dokumenata · oko %2$s</string>
+    <string name="export_all">Sve, sa dokumentima i slikama</string>
+    <string name="export_all_sub">%1$s · oko %2$s</string>
+    <plurals name="backup_cards">
+        <item quantity="one">%d kartica</item>
+        <item quantity="few">%d kartice</item>
+        <item quantity="other">%d kartica</item>
+    </plurals>
+    <plurals name="backup_items">
+        <item quantity="one">%d stavka</item>
+        <item quantity="few">%d stavke</item>
+        <item quantity="other">%d stavki</item>
+    </plurals>
+    <plurals name="backup_documents">
+        <item quantity="one">%d dokument</item>
+        <item quantity="few">%d dokumenta</item>
+        <item quantity="other">%d dokumenata</item>
+    </plurals>
+    <string name="export_password">Lozinka (opciono)</string>
+    <string name="export_password_none">Bez lozinke</string>
+    <string name="export_password_again">Ponovi lozinku</string>
+    <string name="export_password_mismatch">Lozinke se ne slažu</string>
+    <string name="password_show">Prikaži lozinku</string>
+    <string name="password_hide">Sakrij lozinku</string>
+    <string name="export_note_encrypted_title">Fajl će biti šifrovan</string>
+    <string name="export_note_encrypted">Lozinku zapamti: bez nje fajl ne može da se otvori.</string>
+    <string name="export_note_recommended_title">Preporučujemo lozinku</string>
+    <string name="export_note_recommended">Bez nje svako ko dođe do fajla vidi sve podatke, i brojeve bankovnih kartica.</string>
+    <string name="export_note_optional_title">Lozinka je opciona</string>
+    <string name="export_note_optional">Za kartice lojalnosti obično nije potrebna, ali ne škodi.</string>
+    <string name="export_save">Sačuvaj fajl…</string>
+    <string name="export_saving">Čuvam…</string>
+    <string name="export_where">Google Drive, Downloads, USB… · %s</string>
+    <string name="export_done">Sačuvano: %1$s · %2$s</string>
+    <string name="export_failed">Fajl nije sačuvan</string>
+    <string name="export_unlock">Izvoz sadrži zaključane kartice</string>
+    <string name="auto_backup">Android Auto Backup</string>
+    <string name="auto_backup_working">Radi</string>
+    <string name="auto_backup_off">Isključen</string>
+    <string name="auto_backup_failed">Nije uspeo</string>
+    <string name="auto_backup_size">%1$s od %2$s</string>
+    <string name="auto_backup_last">poslednji put %s</string>
+    <string name="auto_backup_never">još nije pokrenut</string>
+    <string name="auto_backup_used">Zauzeto %1$s od %2$s</string>
+    <string name="auto_backup_hint">Android ga pravi sam, otprilike jednom dnevno, na Wi-Fi-ju i punjaču, ako je backup uključen u podešavanjima telefona.</string>
+    <string name="auto_backup_no_lock">Telefon nema zaključan ekran, pa Android ne pravi backup u oblak, samo prenos na novi telefon.</string>
+    <string name="auto_backup_over">Poslednji backup nije napravljen: aplikacija je preko granice od %s. Izvezi fajl ručno ili obriši slike koje ti ne trebaju.</string>
+    <string name="auto_backup_near">Blizu je granica od %s. Preko nje Android ne pravi backup aplikacije; ručni izvoz nema ograničenje.</string>
+    <string name="import_from_file">Uvezi iz fajla</string>
+    <string name="import_title">Uvoz</string>
+    <string name="import_reading">Čitam fajl…</string>
+    <string name="import_checking">Proveravam fajl…</string>
+    <string name="import_password_title">Fajl je šifrovan</string>
+    <string name="import_password_hint">Upiši lozinku zadatu pri izvozu.</string>
+    <string name="import_password">Lozinka</string>
+    <string name="import_open">Otvori</string>
+    <string name="import_wrong_password">Pogrešna lozinka</string>
+    <string name="import_exported">izvezeno %s</string>
+    <string name="import_password_ok">lozinka prihvaćena</string>
+    <string name="import_check_title">Provera fajla</string>
+    <string name="import_check_version">KodoPocket backup, verzija %d</string>
+    <string name="import_check_content">%1$s i %2$s</string>
+    <string name="import_check_content_pictures">%1$s i %2$s, sa slikama</string>
+    <string name="import_skipped">„%1$s“ se preskače: %2$s</string>
+    <string name="import_skipped_untitled">Kartica bez naziva se preskače: %s</string>
+    <string name="skip_missing">nedostaje naziv, vrsta ili oznaka kartice</string>
+    <string name="skip_kind">nepoznata vrsta</string>
+    <string name="skip_code">neispravan kod</string>
+    <string name="skip_code_detail">%1$s: %2$s</string>
+    <string name="skip_picture">slika ne može da se otvori</string>
+    <string name="skip_duplicate">ponavlja se u fajlu</string>
+    <string name="skip_value">neispravan podatak, npr. datum</string>
+    <!-- Under the number in a tile, which shows it: no %d. -->
+    <plurals name="import_new" tools:ignore="ImpliedQuantity">
+        <item quantity="one">nova</item>
+        <item quantity="few">nove</item>
+        <item quantity="other">novih</item>
+    </plurals>
+    <plurals name="import_existing" tools:ignore="ImpliedQuantity">
+        <item quantity="one">već postoji</item>
+        <item quantity="few">već postoje</item>
+        <item quantity="other">već postoji</item>
+    </plurals>
+    <plurals name="import_newer">
+        <item quantity="one">%d novija u fajlu</item>
+        <item quantity="few">%d novije u fajlu</item>
+        <item quantity="other">%d novijih u fajlu</item>
+    </plurals>
+    <plurals name="import_invalid" tools:ignore="ImpliedQuantity">
+        <item quantity="one">neispravna</item>
+        <item quantity="few">neispravne</item>
+        <item quantity="other">neispravnih</item>
+    </plurals>
+    <string name="import_merge">Spoji</string>
+    <string name="import_merge_text">Dodaje nove. Za istu karticu čuva noviju verziju. Ništa se ne briše.</string>
+    <string name="import_replace">Zameni sve</string>
+    <string name="import_replace_text">Telefon će imati tačno ono što je u fajlu. Sve ostalo se briše.</string>
+    <string name="import_go">Uvezi</string>
+    <string name="import_replace_confirm_title">Zameni sve?</string>
+    <string name="import_replace_confirm">Obrisaće se sve kartice sa telefona (%1$d), a ostaće samo one iz fajla (%2$d). Ovo ne može da se poništi.</string>
+    <string name="import_applying">Uvozim…</string>
+    <string name="import_done_merge_title">Uvezeno</string>
+    <string name="import_done_merge">Nove: %1$d · ažurirane: %2$d · već bile tu: %3$d</string>
+    <string name="import_done_replace_title">Zamenjeno</string>
+    <string name="import_done_replace">Na telefonu su sada kartice iz fajla: %d</string>
+    <string name="import_failed_title">Uvoz nije uspeo</string>
+    <string name="import_failed">Na telefonu je sve kao pre.</string>
+    <string name="import_nothing">U fajlu nema kartica koje mogu da se uvezu.</string>
+    <string name="import_not_backup_title">Ovo nije KodoPocket backup</string>
+    <string name="import_not_backup">Izaberi fajl koji je KodoPocket izvezao, npr. %s.</string>
+    <string name="import_newer_title">Fajl je iz novije verzije</string>
+    <string name="import_newer">Ažuriraj KodoPocket, pa ga uvezi ponovo.</string>
+    <string name="import_damaged_title">Fajl je oštećen</string>
+    <string name="import_damaged">Deo fajla nedostaje ili je izmenjen. Ništa nije uvezeno.</string>
+    <string name="import_unreadable_title">Fajl ne može da se pročita</string>
+    <string name="import_unreadable">Ako je na Google Drive-u ili drugom mestu na mreži, telefon mora prvo da ga preuzme.</string>
+    <string name="import_no_space_title">Nema dovoljno mesta</string>
+    <string name="import_no_space">Oslobodi malo mesta na telefonu, pa pokušaj ponovo.</string>
+    <string name="import_pick_other">Izaberi drugi fajl</string>
+    <string name="import_backup">Imaš backup fajl? Uvezi ga</string>
+    <string name="done">Gotovo</string>
 </resources>

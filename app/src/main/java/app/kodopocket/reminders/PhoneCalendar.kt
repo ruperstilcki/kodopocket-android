@@ -16,6 +16,10 @@ import java.time.ZoneId
 /**
  * The phone's calendar (SPEC §11.4), through its content provider: the user's calendars, and
  * events the app writes and deletes. Each call is blocking; with no permission it does nothing.
+ *
+ * The app's events carry its package and the card (`customAppPackage`, `customAppUri`), and the
+ * app deletes only events that do. An event id belongs to one phone: after a backup comes back on
+ * another one (SPEC §14.1), a stored id may be someone else's event there, which must stay.
  */
 class PhoneCalendar(private val context: Context) {
 
@@ -24,6 +28,9 @@ class PhoneCalendar(private val context: Context) {
 
     /** An event to write: title, start, length and its reminders in minutes before the start. */
     data class NewEvent(val title: String, val start: Instant, val end: Instant, val zone: ZoneId, val reminderMinutes: List<Int>)
+
+    /** An event found by its title, and the card it is marked for, if any. */
+    data class Found(val id: Long, val calendarId: Long, val title: String, val start: Instant, val cardUri: String?)
 
     val allowed: Boolean
         get() = PERMISSIONS.all { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
@@ -53,8 +60,8 @@ class PhoneCalendar(private val context: Context) {
 
     fun calendar(id: Long): Choice? = calendars().firstOrNull { it.id == id }
 
-    /** Writes the events; returns their ids, null for one that could not be written. */
-    fun insert(calendarId: Long, events: List<NewEvent>): List<Long?> {
+    /** Writes the events of [cardId]; returns their ids, null for one that could not be written. */
+    fun insert(calendarId: Long, cardId: String, events: List<NewEvent>): List<Long?> {
         if (!allowed) return events.map { null }
         val resolver = context.contentResolver
         return events.map { event ->
@@ -67,6 +74,8 @@ class PhoneCalendar(private val context: Context) {
                     put(Events.EVENT_TIMEZONE, event.zone.id)
                     put(Events.HAS_ALARM, if (event.reminderMinutes.isEmpty()) 0 else 1)
                     put(Events.AVAILABILITY, Events.AVAILABILITY_FREE)
+                    put(Events.CUSTOM_APP_PACKAGE, context.packageName)
+                    put(Events.CUSTOM_APP_URI, cardUri(cardId))
                 }
                 val uri = resolver.insert(Events.CONTENT_URI, values) ?: return@runCatching null
                 val id = ContentUris.parseId(uri)
@@ -85,16 +94,66 @@ class PhoneCalendar(private val context: Context) {
         }
     }
 
-    /** Deletes the events; ones already gone (deleted in the calendar) are fine. */
+    /** Deletes those of the events that are the app's; ones already gone (deleted in the calendar) are fine. */
     fun delete(eventIds: List<Long>) {
         if (!allowed) return
-        eventIds.forEach { id ->
+        ours(eventIds).forEach { id ->
             runCatching { context.contentResolver.delete(ContentUris.withAppendedId(Events.CONTENT_URI, id), null, null) }
         }
     }
 
+    /** Which of the events are still in the calendar and marked as the app's. */
+    fun ours(eventIds: List<Long>): Set<Long> {
+        if (!allowed || eventIds.isEmpty()) return emptySet()
+        return eventIds.distinct().chunked(MAX_ARGS).flatMap { chunk ->
+            val where = "${Events._ID} IN (${chunk.joinToString(",") { "?" }}) AND ${Events.CUSTOM_APP_PACKAGE} = ? AND ${Events.DELETED} = 0"
+            val args = chunk.map { it.toString() } + context.packageName
+            runCatching {
+                context.contentResolver.query(Events.CONTENT_URI, arrayOf(Events._ID), where, args.toTypedArray(), null)?.use { cursor ->
+                    buildList { while (cursor.moveToNext()) add(cursor.getLong(0)) }
+                }.orEmpty()
+            }.getOrDefault(emptyList())
+        }.toSet()
+    }
+
+    /** Events with one of [titles] that start between [from] and [to], in any calendar. */
+    fun find(titles: Collection<String>, from: Instant, to: Instant): List<Found> {
+        if (!allowed || titles.isEmpty()) return emptyList()
+        val list = titles.distinct().take(MAX_ARGS)
+        val where = "${Events.TITLE} IN (${list.joinToString(",") { "?" }}) AND ${Events.DTSTART} >= ? AND ${Events.DTSTART} <= ? AND ${Events.DELETED} = 0"
+        val args = list + from.toEpochMilli().toString() + to.toEpochMilli().toString()
+        val projection = arrayOf(Events._ID, Events.CALENDAR_ID, Events.TITLE, Events.DTSTART, Events.CUSTOM_APP_URI)
+        return runCatching {
+            context.contentResolver.query(Events.CONTENT_URI, projection, where, args.toTypedArray(), null)?.use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) {
+                        add(Found(cursor.getLong(0), cursor.getLong(1), cursor.getString(2).orEmpty(), Instant.ofEpochMilli(cursor.getLong(3)), cursor.getString(4)))
+                    }
+                }
+            }.orEmpty()
+        }.getOrDefault(emptyList())
+    }
+
+    /** Marks an event found by [find] as the app's, for [cardId]; false when the calendar refused. */
+    fun claim(eventId: Long, cardId: String): Boolean {
+        if (!allowed) return false
+        val values = ContentValues().apply {
+            put(Events.CUSTOM_APP_PACKAGE, context.packageName)
+            put(Events.CUSTOM_APP_URI, cardUri(cardId))
+        }
+        return runCatching {
+            context.contentResolver.update(ContentUris.withAppendedId(Events.CONTENT_URI, eventId), values, null, null) == 1
+        }.getOrDefault(false)
+    }
+
     companion object {
         val PERMISSIONS = arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
+
+        /** SQLite takes this many `?` in one statement on every Android version. */
+        private const val MAX_ARGS = 900
+
+        /** Which card an event belongs to; also what the calendar app may show as the event's source. */
+        fun cardUri(cardId: String): String = "kodopocket://card/$cardId"
 
         /**
          * Without the permission: the calendar app opens with the event filled in and the user saves it

@@ -41,6 +41,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -57,12 +58,14 @@ import app.kodopocket.AppLocale
 import app.kodopocket.BuildConfig
 import app.kodopocket.KodoPocketApp
 import app.kodopocket.R
+import app.kodopocket.backup.Backups
 import app.kodopocket.data.ThemeMode
+import app.kodopocket.ui.common.formatSize
 
-/** Settings (SPEC §16). Backup joins this screen in its phase. */
+/** Settings (SPEC §16). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onDefaultReminders: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onDefaultReminders: () -> Unit, onBackup: () -> Unit) {
     val context = LocalContext.current
     val settings = (context.applicationContext as KodoPocketApp).container.settings
     val theme by settings.theme.collectAsStateWithLifecycle()
@@ -121,6 +124,24 @@ fun SettingsScreen(onBack: () -> Unit, onDefaultReminders: () -> Unit) {
 
             SectionTitle(R.string.section_reminders)
             ReminderSettings(onDefaultReminders)
+
+            SectionTitle(R.string.section_data)
+            Group {
+                val backups = (context.applicationContext as KodoPocketApp).container.backups
+                // How much Auto Backup takes, and of how much.
+                val usage by produceState<Pair<Long, Long>?>(null) {
+                    value = backups.autoBackupBytes() to (backups.autoBackupLog().quota ?: Backups.AUTO_BACKUP_QUOTA)
+                }
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.backup_row)) },
+                    supportingContent = usage?.let { (used, quota) ->
+                        { Text(stringResource(R.string.backup_row_size, formatSize(used), formatSize(quota))) }
+                    },
+                    trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.clickable(onClick = onBackup),
+                )
+            }
 
             SectionTitle(R.string.section_about)
             Group {

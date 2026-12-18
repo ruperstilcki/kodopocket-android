@@ -19,10 +19,16 @@ class ImageStore(filesDir: File) {
     private val images = File(filesDir, "images")
     private val temp = File(filesDir, "tmp")
 
+    /** Pictures read from a backup file; they live only as long as the process that read them. */
+    private val imports = File(temp, "import")
+
     fun file(fileName: String): File = File(images, checked(fileName))
 
     /** A waiting picture, or null when it is gone (left a day ago, or the name is not ours). */
-    fun waiting(name: String): File? = runCatching { File(temp, checked(name)) }.getOrNull()?.takeIf { it.isFile }
+    fun waiting(name: String): File? {
+        val checked = runCatching { checked(name) }.getOrNull() ?: return null
+        return File(temp, checked).takeIf { it.isFile } ?: File(imports, checked).takeIf { it.isFile }
+    }
 
     /** Writes [picture] as a card picture waiting for its card to be saved; returns its name. */
     fun writeWaiting(picture: Bitmap): String {
@@ -40,6 +46,21 @@ class ImageStore(filesDir: File) {
             if (scaled !== picture) scaled.recycle()
         }
         return name
+    }
+
+    /** A new, empty waiting file and its name, for a picture read from a backup file. */
+    fun newImportFile(): Pair<String, File> {
+        imports.mkdirs()
+        val name = newName()
+        return name to File(imports, name)
+    }
+
+    /**
+     * Pictures of an import that a process before this one read and never used. An import lives
+     * in memory, so after a restart nothing needs them; they are pictures of documents, too.
+     */
+    fun dropImports() {
+        imports.listFiles()?.forEach { it.delete() }
     }
 
     /** Moves a waiting picture to `images/`, under a new name. */
@@ -74,7 +95,9 @@ class ImageStore(filesDir: File) {
      * being saved right now keeps its own.
      */
     fun sweep(kept: Set<String>, now: Long = System.currentTimeMillis()) {
-        temp.listFiles()?.filter { now - it.lastModified() > DAY_MILLIS }?.forEach { it.delete() }
+        (temp.listFiles().orEmpty().toList() + imports.listFiles().orEmpty())
+            .filter { it.isFile && now - it.lastModified() > DAY_MILLIS }
+            .forEach { it.delete() }
         images.listFiles()?.filter { it.name !in kept && now - it.lastModified() > HOUR_MILLIS }?.forEach { it.delete() }
     }
 

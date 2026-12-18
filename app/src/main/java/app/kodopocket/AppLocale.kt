@@ -40,6 +40,13 @@ object AppLocale {
         return context.createConfigurationContext(config)
     }
 
+    /** [context] in one of the app's languages, e.g. to know an event's title in each of them. */
+    fun inLanguage(context: Context, tag: String): Context {
+        val config = Configuration(context.resources.configuration)
+        config.setLocales(LocaleList(Locale.forLanguageTag(tag)))
+        return context.createConfigurationContext(config)
+    }
+
     fun current(context: Context): String =
         if (Build.VERSION.SDK_INT >= 33) {
             context.getSystemService(LocaleManager::class.java).applicationLocales.toLanguageTags()

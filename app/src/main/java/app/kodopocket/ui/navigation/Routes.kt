@@ -47,3 +47,9 @@ import kotlinx.serialization.Serializable
 
 /** Manual order of the list (SPEC §9). */
 @Serializable data object ReorderRoute
+
+/** Export, Auto Backup and import (SPEC §14). */
+@Serializable data object BackupRoute
+
+/** Import of a file (SPEC §14.3); [uri] is its `content:` address. */
+@Serializable data class ImportRoute(val uri: String)

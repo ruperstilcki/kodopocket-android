@@ -411,4 +411,126 @@
     <string name="battery_huawei">Huawei, Honor: Settings → Battery → App launch → KodoPocket → turn off “Manage automatically” and leave all three switches on.</string>
     <string name="battery_note">Menu names differ between models and system versions.</string>
     <string name="battery_open">Open app settings</string>
+
+    <!-- Backup (SPEC §14) -->
+    <string name="section_data">Data</string>
+    <string name="backup_row">Backup, export and import</string>
+    <string name="backup_row_size">Auto Backup · %1$s of %2$s</string>
+    <string name="backup_title">Backup</string>
+    <string name="export_what">What to export</string>
+    <string name="export_cards">Cards only</string>
+    <string name="export_cards_sub">%1$s, no documents · about %2$s</string>
+    <string name="export_all">Everything, with documents and pictures</string>
+    <string name="export_all_sub">%1$s · about %2$s</string>
+    <plurals name="backup_cards">
+        <item quantity="one">%d card</item>
+        <item quantity="other">%d cards</item>
+    </plurals>
+    <plurals name="backup_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="backup_documents">
+        <item quantity="one">%d document</item>
+        <item quantity="other">%d documents</item>
+    </plurals>
+    <string name="export_password">Password (optional)</string>
+    <string name="export_password_none">No password</string>
+    <string name="export_password_again">Repeat the password</string>
+    <string name="export_password_mismatch">The passwords do not match</string>
+    <string name="password_show">Show password</string>
+    <string name="password_hide">Hide password</string>
+    <string name="export_note_encrypted_title">The file will be encrypted</string>
+    <string name="export_note_encrypted">Remember the password: without it the file cannot be opened.</string>
+    <string name="export_note_recommended_title">We recommend a password</string>
+    <string name="export_note_recommended">Without one, anyone who gets the file sees all of it, bank card numbers too.</string>
+    <string name="export_note_optional_title">The password is optional</string>
+    <string name="export_note_optional">Loyalty cards rarely need one, but it does no harm.</string>
+    <string name="export_save">Save file…</string>
+    <string name="export_saving">Saving…</string>
+    <string name="export_where">Google Drive, Downloads, USB… · %s</string>
+    <string name="export_done">Saved: %1$s · %2$s</string>
+    <string name="export_failed">The file was not saved</string>
+    <string name="export_unlock">The export includes locked cards</string>
+    <string name="auto_backup">Android Auto Backup</string>
+    <string name="auto_backup_working">Working</string>
+    <string name="auto_backup_off">Off</string>
+    <string name="auto_backup_failed">Failed</string>
+    <string name="auto_backup_size">%1$s of %2$s</string>
+    <string name="auto_backup_last">last %s</string>
+    <string name="auto_backup_never">has not run yet</string>
+    <string name="auto_backup_used">%1$s of %2$s used</string>
+    <string name="auto_backup_hint">Android makes it by itself, about once a day on Wi-Fi while charging, if backup is on in the phone’s settings.</string>
+    <string name="auto_backup_no_lock">The phone has no screen lock, so Android makes no cloud backup, only a transfer to a new phone.</string>
+    <string name="auto_backup_over">The last backup was not made: the app is over the %s limit. Export a file by hand, or delete pictures you do not need.</string>
+    <string name="auto_backup_near">Close to the %s limit. Over it Android makes no backup of the app; a manual export has no limit.</string>
+    <string name="import_from_file">Import from a file</string>
+    <string name="import_title">Import</string>
+    <string name="import_reading">Reading the file…</string>
+    <string name="import_checking">Checking the file…</string>
+    <string name="import_password_title">The file is encrypted</string>
+    <string name="import_password_hint">Enter the password given when it was exported.</string>
+    <string name="import_password">Password</string>
+    <string name="import_open">Open</string>
+    <string name="import_wrong_password">Wrong password</string>
+    <string name="import_exported">exported %s</string>
+    <string name="import_password_ok">password accepted</string>
+    <string name="import_check_title">File check</string>
+    <string name="import_check_version">KodoPocket backup, version %d</string>
+    <string name="import_check_content">%1$s and %2$s</string>
+    <string name="import_check_content_pictures">%1$s and %2$s, with pictures</string>
+    <string name="import_skipped">“%1$s” is left out: %2$s</string>
+    <string name="import_skipped_untitled">A card without a name is left out: %s</string>
+    <string name="skip_missing">its name, kind or id is missing</string>
+    <string name="skip_kind">unknown kind</string>
+    <string name="skip_code">the code is not valid</string>
+    <string name="skip_code_detail">%1$s: %2$s</string>
+    <string name="skip_picture">a picture cannot be opened</string>
+    <string name="skip_duplicate">it appears twice in the file</string>
+    <string name="skip_value">a value is not valid, such as a date</string>
+    <!-- Under the number in a tile, which shows it: no %d. -->
+    <plurals name="import_new" tools:ignore="ImpliedQuantity">
+        <item quantity="one">new</item>
+        <item quantity="other">new</item>
+    </plurals>
+    <plurals name="import_existing" tools:ignore="ImpliedQuantity">
+        <item quantity="one">already there</item>
+        <item quantity="other">already there</item>
+    </plurals>
+    <plurals name="import_newer">
+        <item quantity="one">%d newer in the file</item>
+        <item quantity="other">%d newer in the file</item>
+    </plurals>
+    <plurals name="import_invalid" tools:ignore="ImpliedQuantity">
+        <item quantity="one">not valid</item>
+        <item quantity="other">not valid</item>
+    </plurals>
+    <string name="import_merge">Merge</string>
+    <string name="import_merge_text">Adds new cards. Of two versions of a card keeps the newer one. Deletes nothing.</string>
+    <string name="import_replace">Replace all</string>
+    <string name="import_replace_text">The phone will have exactly what is in the file. Everything else is deleted.</string>
+    <string name="import_go">Import</string>
+    <string name="import_replace_confirm_title">Replace all?</string>
+    <string name="import_replace_confirm">All cards on the phone (%1$d) will be deleted, leaving only those from the file (%2$d). This cannot be undone.</string>
+    <string name="import_applying">Importing…</string>
+    <string name="import_done_merge_title">Imported</string>
+    <string name="import_done_merge">New: %1$d · updated: %2$d · already there: %3$d</string>
+    <string name="import_done_replace_title">Replaced</string>
+    <string name="import_done_replace">The phone now has the cards from the file: %d</string>
+    <string name="import_failed_title">The import failed</string>
+    <string name="import_failed">Everything on the phone is as it was.</string>
+    <string name="import_nothing">The file has no cards that can be imported.</string>
+    <string name="import_not_backup_title">This is not a KodoPocket backup</string>
+    <string name="import_not_backup">Choose a file that KodoPocket exported, such as %s.</string>
+    <string name="import_newer_title">The file is from a newer version</string>
+    <string name="import_newer">Update KodoPocket, then import it again.</string>
+    <string name="import_damaged_title">The file is damaged</string>
+    <string name="import_damaged">Part of the file is missing or was changed. Nothing was imported.</string>
+    <string name="import_unreadable_title">The file cannot be read</string>
+    <string name="import_unreadable">If it is on Google Drive or elsewhere online, the phone has to download it first.</string>
+    <string name="import_no_space_title">Not enough space</string>
+    <string name="import_no_space">Free up some space on the phone, then try again.</string>
+    <string name="import_pick_other">Choose another file</string>
+    <string name="import_backup">Have a backup file? Import it</string>
+    <string name="done">Done</string>
 </resources>

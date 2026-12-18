@@ -101,6 +101,9 @@ data class DeletedCard(
     val removeEvents: Boolean = false,
 )
 
+/** A card as an import writes it, with its pictures and own reminders (SPEC §14.3). */
+data class ImportRow(val card: CardEntity, val images: List<CardImageEntity>, val reminders: List<CardReminderEntity>)
+
 /** A card and how many pictures it has, for the list and the till screen. */
 data class CardRow(@Embedded val card: CardEntity, val pictures: Int)
 
@@ -171,6 +174,36 @@ interface CardDao {
 
     @Query("DELETE FROM calendar_events WHERE cardId = :cardId")
     suspend fun deleteCalendarEvents(cardId: String)
+
+    @Query("DELETE FROM calendar_events WHERE cardId = :cardId AND eventId IN (:eventIds)")
+    suspend fun deleteCalendarEvents(cardId: String, eventIds: List<Long>)
+
+    @Query("SELECT * FROM calendar_events")
+    suspend fun allCalendarEvents(): List<CalendarEventEntity>
+
+    // Backup (SPEC §14)
+
+    @Query("SELECT * FROM cards ORDER BY sortIndex")
+    suspend fun allCards(): List<CardEntity>
+
+    @Query("SELECT * FROM card_images ORDER BY cardId, position")
+    suspend fun allImages(): List<CardImageEntity>
+
+    @Query("DELETE FROM cards WHERE id IN (:ids)")
+    suspend fun deleteCards(ids: List<String>)
+
+    /** An import, all or nothing: [removed] cards go (with all that hangs on them), [rows] are written. */
+    @Transaction
+    suspend fun applyImport(removed: List<String>, rows: List<ImportRow>) {
+        removed.chunked(500).forEach { deleteCards(it) }
+        rows.forEach { row ->
+            upsert(row.card)
+            deleteImages(row.card.id)
+            insertImages(row.images)
+            deleteReminders(row.card.id)
+            insertReminders(row.reminders)
+        }
+    }
 
     /** The card's reminder settings and own list, together. */
     @Transaction

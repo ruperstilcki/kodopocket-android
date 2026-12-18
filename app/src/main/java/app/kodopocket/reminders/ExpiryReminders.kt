@@ -139,18 +139,36 @@ class ExpiryReminders(
 
     // Calendar (SPEC §11.4)
 
-    /** The chosen calendar, if it is still on this phone and the app may write to it. */
-    fun chosenCalendar(): PhoneCalendar.Choice? = settings.calendarId.value?.let(calendar::calendar)
+    /**
+     * The chosen calendar, if it is still on this phone and the app may write to it. Its id belongs
+     * to one phone: after a backup came back on another, the same account and name find it again.
+     */
+    fun chosenCalendar(): PhoneCalendar.Choice? {
+        val id = settings.calendarId.value ?: return null
+        val all = calendar.calendars()
+        val byId = all.firstOrNull { it.id == id }
+        val account = settings.calendarAccount ?: return byId
+        if (byId != null && byId.account == account && byId.name == settings.calendarName) return byId
+        return all.firstOrNull { it.account == account && it.name == settings.calendarName }?.also { settings.setCalendar(it.id, it.account, it.name) }
+    }
 
     /**
-     * Puts the card's events in [calendarId], in place of any it had. False when nothing could be
-     * written (no permission, no expiry date, or the calendar refused).
+     * Puts the card's events in [calendarId], in place of any it had: also ones the app lost track
+     * of, such as those Google Calendar brought to a new phone before a backup came back, so they
+     * are not there twice. False when nothing could be written (no permission, no expiry date, or
+     * the calendar refused).
      */
     suspend fun addToCalendar(cardId: String, calendarId: Long): Boolean = withContext(Dispatchers.IO) {
         calendarLock.withLock {
             val card = dao.get(cardId)?.toCard() ?: return@withLock false
+            // Links from another phone (an Auto Backup) point at events that are not the app's.
+            val rows = dao.calendarEvents(cardId)
+            val ours = calendar.ours(rows.map { it.eventId })
+            val lost = rows.map { it.eventId }.filter { it !in ours }
+            if (lost.isNotEmpty()) dao.deleteCalendarEvents(cardId, lost)
+            relink(cardId)
             calendar.delete(dao.calendarEvents(cardId).map { it.eventId })
-            write(card, calendarId)
+            write(card, calendarId).also { savePending(pending() - cardId) }
         }
     }
 
@@ -183,7 +201,7 @@ class ExpiryReminders(
 
     private suspend fun write(card: Card, calendarId: Long): Boolean {
         val events = plannedEvents(card, dao.reminders(card.id).toReminders())
-        val ids = calendar.insert(calendarId, events)
+        val ids = calendar.insert(calendarId, card.id, events)
         val rows = events.indices.mapNotNull { i ->
             val role = if (i == 0) ROLE_EXPIRY else ROLE_EARLY
             ids[i]?.let { CalendarEventEntity(card.id, calendarId, it, role) }
@@ -215,11 +233,108 @@ class ExpiryReminders(
         dao.cardsInCalendar().forEach { syncCalendar(it, new = false) }
     }
 
+    // After a backup came back (SPEC §14.1, §14.3)
+
+    /**
+     * At start: links to events that are gone, or that are not the app's (a backup from another
+     * phone), are dropped; such cards, and ones an import wanted in the calendar, get their events
+     * back by title and time once the calendar has them (Google Calendar may sync them later, so
+     * this is tried again at each start for a week).
+     */
+    suspend fun checkCalendarLinks() = withContext(Dispatchers.IO) {
+        calendarLock.withLock {
+            if (!calendar.allowed) return@withLock
+            val rows = dao.allCalendarEvents()
+            val ours = calendar.ours(rows.map { it.eventId })
+            val lost = rows.filter { it.eventId !in ours }
+            lost.groupBy { it.cardId }.forEach { (cardId, gone) -> dao.deleteCalendarEvents(cardId, gone.map { it.eventId }) }
+            val stillIn = dao.cardsInCalendar().toSet()
+            val now = clock()
+            val waiting = pending().filterValues { it > now } +
+                lost.map { it.cardId }.filter { it !in stillIn }.associateWith { now + RELINK_DAYS * DAY_MILLIS }
+            savePending(waiting.filterKeys { cardId -> !relink(cardId) })
+        }
+    }
+
+    /**
+     * An import changed cards: what is due and the alarm follow, events of [changed] cards follow
+     * them, [removedEvents] of cards that went are deleted, and [wanted] cards look for their events.
+     */
+    fun imported(changed: List<String>, wanted: List<String>, removed: List<String>, removedEvents: List<CalendarEventEntity>) {
+        scope.launch {
+            refresh()
+            removed.forEach(notifications::cancel)
+            withContext(Dispatchers.IO) {
+                calendarLock.withLock { calendar.delete(removedEvents.map { it.eventId }) }
+            }
+            changed.forEach { syncCalendar(it, new = false) }
+            withContext(Dispatchers.IO) {
+                calendarLock.withLock {
+                    val until = clock() + RELINK_DAYS * DAY_MILLIS
+                    val inCalendar = dao.cardsInCalendar().toSet()
+                    val waiting = pending() - removed.toSet() + wanted.filter { it !in inCalendar }.associateWith { until }
+                    // Without the permission (a new phone) they wait for it.
+                    savePending(if (calendar.allowed) waiting.filterKeys { cardId -> !relink(cardId) } else waiting)
+                }
+            }
+        }
+    }
+
+    /**
+     * Finds the card's events (in any of the app's languages, within a day and a half of when they
+     * would be now), marks them as the app's and links them. False when none was found.
+     */
+    private suspend fun relink(cardId: String): Boolean {
+        val card = dao.get(cardId)?.toCard() ?: return true
+        val lastDay = card.expiryDate ?: return true
+        if (dao.calendarEvents(cardId).isNotEmpty()) return true
+        val own = dao.reminders(cardId).toReminders()
+        val list = Reminders.listFor(card.remindersMode, own, settings.defaultReminders.value)
+        val time = card.expiryTime ?: settings.reminderTime.value
+        val planned = Reminders.calendarEvents(lastDay, time, list, ZoneId.systemDefault())
+        val languages = LANGUAGES.map { AppLocale.inLanguage(context, it).resources }
+        val rows = mutableListOf<CalendarEventEntity>()
+        planned.forEach { event ->
+            val titles = languages.map { res ->
+                event.early?.let { res.getString(R.string.event_early, ReminderTexts.count(res, it, after = true), card.title) }
+                    ?: res.getString(R.string.event_expiry, card.title)
+            }
+            val start = event.start.toInstant()
+            val found = calendar.find(titles, start.minusMillis(RELINK_WINDOW_MILLIS), start.plusMillis(RELINK_WINDOW_MILLIS))
+                .filter { it.cardUri == null || it.cardUri == PhoneCalendar.cardUri(cardId) }
+                .minByOrNull { kotlin.math.abs(it.start.toEpochMilli() - start.toEpochMilli()) }
+                ?: return@forEach
+            if (calendar.claim(found.id, cardId)) {
+                rows += CalendarEventEntity(cardId, found.calendarId, found.id, if (event.early == null) ROLE_EXPIRY else ROLE_EARLY)
+            }
+        }
+        if (rows.isEmpty()) return false
+        dao.replaceCalendarEvents(cardId, rows)
+        return true
+    }
+
+    /** Cards waiting for their events, with when to stop looking. In the phone's own file. */
+    private fun pending(): Map<String, Long> = prefs.getStringSet(KEY_PENDING, emptySet()).orEmpty().mapNotNull { entry ->
+        val (cardId, until) = entry.split('|').takeIf { it.size == 2 } ?: return@mapNotNull null
+        until.toLongOrNull()?.let { cardId to it }
+    }.toMap()
+
+    private fun savePending(waiting: Map<String, Long>) {
+        prefs.edit { putStringSet(KEY_PENDING, waiting.map { (cardId, until) -> "$cardId|$until" }.toSet()) }
+    }
+
     companion object {
         private const val ALARMS_FILE = "alarms"
         private const val KEY_LAST_CHECK = "lastCheck"
         private const val NEVER = -1L
         private const val WINDOW_MILLIS = 10 * 60 * 1000L
+        private const val KEY_PENDING = "calendarPending"
+        private const val RELINK_DAYS = 7
+        private const val DAY_MILLIS = 24 * 60 * 60 * 1000L
+
+        /** A trip to another time zone moves the moment by up to a day. */
+        private const val RELINK_WINDOW_MILLIS = 36 * 60 * 60 * 1000L
+        private val LANGUAGES = listOf(AppLocale.ENGLISH, AppLocale.SERBIAN_LATIN, AppLocale.SERBIAN_CYRILLIC)
         const val ROLE_EXPIRY = "EXPIRY"
         const val ROLE_EARLY = "EARLY_REMINDER"
     }

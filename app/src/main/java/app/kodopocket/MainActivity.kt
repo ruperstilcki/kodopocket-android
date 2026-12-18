@@ -32,6 +32,9 @@ class MainActivity : FragmentActivity() {
     /** Pictures shared with the app ("Share → KodoPocket", SPEC §7.2), as `content:` addresses. */
     private val pictureRequests = Channel<String>(Channel.CONFLATED)
 
+    /** Exported files opened with the app ("Open with → KodoPocket", SPEC §14.3). */
+    private val importRequests = Channel<String>(Channel.CONFLATED)
+
     // Android 12 and older get the in-app language here; 13+ uses the per-app locale (AppLocale).
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
@@ -64,6 +67,7 @@ class MainActivity : FragmentActivity() {
                 AppNavHost(
                     cardRequests = cardRequests.receiveAsFlow(),
                     pictureRequests = pictureRequests.receiveAsFlow(),
+                    importRequests = importRequests.receiveAsFlow(),
                 )
             }
         }
@@ -87,6 +91,13 @@ class MainActivity : FragmentActivity() {
     private fun openFrom(intent: Intent) {
         intent.getStringExtra(Shortcuts.EXTRA_CARD)?.let { cardRequests.trySend(it) }
         sharedPicture(intent)?.let { pictureRequests.trySend(it.toString()) }
+        openedFile(intent)?.let { importRequests.trySend(it.toString()) }
+    }
+
+    /** A file opened with the app; only `content:`, for the same reason as [sharedPicture]. */
+    private fun openedFile(intent: Intent): Uri? {
+        if (intent.action != Intent.ACTION_VIEW) return null
+        return intent.data?.takeIf { it.scheme == ContentResolver.SCHEME_CONTENT }
     }
 
     /**

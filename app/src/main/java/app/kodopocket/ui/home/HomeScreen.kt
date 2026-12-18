@@ -3,6 +3,8 @@ package app.kodopocket.ui.home
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -130,6 +132,7 @@ fun HomeScreen(
     onOpenCard: (String) -> Unit,
     onEditCard: (String) -> Unit,
     onReorder: () -> Unit,
+    onImport: (Uri) -> Unit,
 ) {
     val container = appContainer()
     val repository = container.cards
@@ -146,6 +149,7 @@ fun HomeScreen(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val pickPicture = rememberPicturePicker(onPicture)
+    val pickBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(onImport) }
     val pinFailed = stringResource(R.string.pin_failed)
 
     UndoDeletes(repository, snackbar)
@@ -192,6 +196,7 @@ fun HomeScreen(
             if (all.isEmpty()) {
                 EmptyState(
                     onAdd = { addOpen = true },
+                    onImport = { pickBackup.launch(arrayOf("application/json", "application/octet-stream", "text/*")) },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
@@ -629,7 +634,7 @@ private fun CardActionsSheet(
 }
 
 @Composable
-private fun EmptyState(onAdd: () -> Unit, modifier: Modifier = Modifier) {
+private fun EmptyState(onAdd: () -> Unit, onImport: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier.padding(horizontal = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -650,6 +655,8 @@ private fun EmptyState(onAdd: () -> Unit, modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(20.dp))
         Button(onClick = onAdd) { Text(stringResource(R.string.add_first)) }
+        // A new phone: the cards are in a backup file (SPEC §14.3).
+        TextButton(onClick = onImport) { Text(stringResource(R.string.import_backup)) }
         // Room for the floating button, so the two never overlap on small screens.
         Spacer(Modifier.height(56.dp))
     }

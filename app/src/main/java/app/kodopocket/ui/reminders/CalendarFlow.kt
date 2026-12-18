@@ -87,7 +87,13 @@ fun rememberCalendarChooser(
 
     var pickNext by remember { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-        if (result.values.isNotEmpty() && result.values.all { it }) proceed(pickNext) else refused?.invoke()
+        if (result.values.isNotEmpty() && result.values.all { it }) {
+            // Cards from a backup waited for this to find their events (SPEC §14.4).
+            container.applicationScope.launch { runCatching { reminders.checkCalendarLinks() } }
+            proceed(pickNext)
+        } else {
+            refused?.invoke()
+        }
     }
 
     choices?.let { list ->
@@ -96,7 +102,7 @@ fun rememberCalendarChooser(
             selected = selected,
             onPick = { choice ->
                 choices = null
-                container.settings.setCalendarId(choice.id)
+                container.settings.setCalendar(choice.id, choice.account, choice.name)
                 chosen(choice)
             },
             onDismiss = { choices = null },

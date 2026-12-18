@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.9 · 18. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–6 urađene
+> Verzija 0.10 · 18. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–7 urađene
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -312,23 +312,32 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 ### 14.1 Android Auto Backup
 
 - `android:allowBackup="true"`, pravila za Android 12+ (`dataExtractionRules`) i za Android 8–11 (`fullBackupContent`).
-- U backup ulaze baza (sa podsetnicima), slike i podešavanja. Ne ulaze keš i privremeni fajlovi.
+- U backup ulaze baza (sa podsetnicima), slike i podešavanja. Ne ulaze keš, privremeni fajlovi (`tmp/`) ni `alarms.xml` (kada su podsetnici poslednji put dati i lista kartica koje traže svoje događaje), jer to pripada jednom telefonu.
 - Backup u oblak ide samo ako telefon ima zaključan ekran, jer je tada šifrovan kraj-do-kraja (`disableIfNoEncryptionCapabilities="true"`, a na starijim `requireFlags="clientSideEncryption"`).
 - Prenos sa starog na novi telefon (kabl ili Wi-Fi pri podešavanju) nosi isto.
-- Google čuva najviše 25 MB po aplikaciji; preko toga backup ne radi uopšte. Kartice lojalnosti zauzimaju nekoliko KB, a dokument sa dve strane oko 1 MB, pa staje 20+ dokumenata. Podešavanja prikazuju zauzeće („6,3 MB od 25 MB“) i upozoravaju od 20 MB.
 - Kada ide backup, bira Android (otprilike jednom dnevno, na Wi-Fi-ju i punjaču), ne aplikacija.
-- Posle vraćanja na novom telefonu aplikacija ponovo zakaže podsetnike. Događaji u kalendaru se vraćaju sa Google kalendarom, a aplikacija ih ponovo poveže po nazivu i datumu.
+- Google čuva najviše 25 MB po aplikaciji; preko toga backup ne radi uopšte. Kartice lojalnosti zauzimaju nekoliko KB, a dokument sa dve strane oko 1 MB, pa staje 20+ dokumenata.
+- Aplikacija ima svoj `BackupAgent` (`KodoBackupAgent`, uz `fullBackupOnly="true"`), samo da zapiše kada je backup poslednji put išao, granicu koju je Android dao i da li je backup odbijen jer je aplikacija preko nje. Zapis je u `noBackupFilesDir`, pa ne putuje sa backup-om. Prenos na novi telefon se ne beleži kao backup.
+- Zauzeće je procena: baza, fajlovi (bez `tmp/`) i podešavanja (bez `alarms.xml`).
+- Podešavanja („Podaci“) prikazuju „Auto Backup · 965 KB od 25 MB“. Ekran „Backup“ prikazuje stanje („Radi“, „Isključen“ kad telefon nema zaključan ekran, „Nije uspeo“ kad je aplikacija preko granice), traku zauzeća i kada je backup poslednji put išao. Od 20 MB traka je crvena i piše da ručni izvoz nema ograničenje.
+- Posle vraćanja na novom telefonu aplikacija ponovo zakaže podsetnike (§11.3). Za kalendar vidi §14.4.
 
 ### 14.2 Ručni izvoz
 
-- „Izvezi“ otvara sistemski izbor fajla (`ACTION_CREATE_DOCUMENT`), gde možeš izabrati Google Drive, Downloads ili USB. Ime: `KodoPocket-2026-12-17.json`.
-- Biraš: samo kartice lojalnosti, ili sve (sa dokumentima i slikama).
-- **Lozinka je opciona.** Ekran izvoza ima polje za lozinku i kratko obaveštenje:
-  > Preporučujemo lozinku. Bez nje svako ko dođe do fajla vidi sve podatke, i brojeve bankovnih kartica. Lozinku zapamti: bez nje fajl ne može da se otvori.
-
-  Ako su u izvozu bankovne kartice ili dokumenti, obaveštenje je istaknuto (žuta kartica), ali izvoz bez lozinke je i dalje dozvoljen.
-- Šifrovanje: PBKDF2-HMAC-SHA256 (600 000 iteracija, nasumična so) → AES-256-GCM.
-- Slike idu u isti JSON kao base64, pa je izvoz jedan fajl. Pisanje i čitanje idu u toku (streaming), da veliki fajl ne napuni memoriju.
+- „Sačuvaj fajl…“ otvara sistemski izbor fajla (`ACTION_CREATE_DOCUMENT`), gde možeš izabrati Google Drive, Downloads ili USB. Ime: `KodoPocket-2026-12-17.json`.
+- Biraš: **samo kartice** (lojalnosti i ostale, bez dokumenata) ili **sve** (sa dokumentima i slikama). Uz svaki izbor piše broj stavki i približna veličina fajla.
+- **Lozinka je opciona.** Polje za lozinku ima dugme za prikaz; kad je upisana, pojavi se polje „Ponovi lozinku“, a izvoz čeka da se slože. Ispod je obaveštenje u tri stanja:
+  - sa lozinkom (zeleno): „Fajl će biti šifrovan. Lozinku zapamti: bez nje fajl ne može da se otvori.“
+  - bez lozinke, a u izvozu su dokumenti ili zaključane kartice (žuto): „Preporučujemo lozinku. Bez nje svako ko dođe do fajla vidi sve podatke, i brojeve bankovnih kartica.“ Izvoz bez lozinke je i dalje dozvoljen.
+  - inače (neutralno): „Lozinka je opciona. Za kartice lojalnosti obično nije potrebna, ali ne škodi.“
+- Ako su u izvozu zaključane kartice, a aplikacija je zaključana (telefon ima zaključan ekran), izvoz prvo traži otključavanje (§13).
+- Lozinka se ne čuva u stanju ekrana i briše se iz memorije posle izvoza. Izvoz se završava i ako napustiš ekran; ako ne uspe, započeti fajl se briše.
+- **Šifrovanje:**
+  - Lozinka se normalizuje (Unicode NFC) i piše kao UTF-8; PBKDF2-HMAC-SHA256, 600 000 iteracija, so od 16 nasumičnih bajtova.
+  - Iz tog ključa HMAC-om nastaju dva: ključ za AES-256-GCM i 8 bajtova „provere“. Provera je u fajlu, pa pogrešna lozinka daje „Pogrešna lozinka“ pre dešifrovanja, a izmenjen fajl „Fajl je oštećen“.
+  - Sadržaj se šifruje u delovima od 64 KiB (STREAM): svaki deo ima svoj GCM tag, a nonce je 7 nasumičnih bajtova + redni broj dela (4 bajta) + oznaka poslednjeg dela (1 bajt). Skraćen, ispremeštan ili izmenjen fajl ne prolazi. AAD je `kodopocket-backup:1`.
+  - Šifruje se `{"settings": …, "cards": […]}`, a `payload` je base64 šifrovanih delova. Šifrovan fajl je zato za oko trećinu veći od nešifrovanog.
+- Slike idu u isti JSON kao base64, pa je izvoz jedan fajl. Pisanje i čitanje idu u toku (streaming), kroz sopstveni čitač i pisač JSON-a: dugi stringovi (slike) se čitaju u delovima, pa ni fajl od 30 MB ne puni memoriju.
 
 Nešifrovan fajl:
 
@@ -339,27 +348,47 @@ Nešifrovan fajl:
   "exportedAt": "2026-12-17T10:15:00Z",
   "appVersion": "1.0.0",
   "encrypted": false,
-  "settings": { "reminderTime": "09:00", "defaultReminders": ["2M", "1W", "1D"] },
+  "settings": {
+    "reminderTime": "09:00",
+    "defaultReminders": ["2M", "1W", "1D"],
+    "theme": "system",
+    "cardOrder": "manual",
+    "fullBrightness": true
+  },
   "cards": [
     {
       "id": "7d0c2f5e-1b7a-4c1e-9a52-0f3d6c1e2b44",
       "kind": "LOYALTY",
       "title": "Maxi",
       "color": "#D32F2F",
-      "code": { "format": "EAN_13", "value": "2900000123456" },
+      "code": { "format": "EAN_13", "value": "2900000123458" },
       "displayNumber": null,
+      "holderName": null,
+      "documentNumber": null,
+      "securityCode": null,
+      "issuer": null,
       "note": null,
       "favorite": true,
       "locked": false,
       "expiry": null,
-      "reminders": null,
+      "reminders": { "mode": "DEFAULT", "own": [] },
+      "calendar": false,
+      "sortIndex": 0,
+      "useCount": 12,
+      "lastUsedAt": "2026-12-17T18:40:00Z",
       "createdAt": "2026-12-17T09:00:00Z",
       "updatedAt": "2026-12-17T09:00:00Z",
-      "images": []
+      "images": [
+        { "side": "FRONT", "width": 1200, "height": 760, "data": "…base64 JPEG…" }
+      ]
     }
   ]
 }
 ```
+
+- `expiry` je `{ "date": "2029-10-03", "time": null }` ili `null`; `reminders.mode` je `DEFAULT`, `CUSTOM` ili `NONE`, a `own` lista kao `defaultReminders`.
+- `calendar` kaže da je kartica bila u kalendaru; id-jevi događaja ne idu u fajl, jer pripadaju jednom telefonu (§14.4).
+- Boja je `#RRGGBB` ili `#AARRGGBB`. Strana slike je `FRONT`, `BACK` ili `PAGE` (pasoš).
 
 Šifrovan fajl ima isti omotač, a umesto `settings` i `cards` šifrovan sadržaj:
 
@@ -367,28 +396,46 @@ Nešifrovan fajl:
 {
   "format": "kodopocket-backup",
   "version": 1,
+  "exportedAt": "2026-12-17T10:15:00Z",
+  "appVersion": "1.0.0",
   "encrypted": true,
   "kdf": { "name": "PBKDF2-HMAC-SHA256", "iterations": 600000, "salt": "…" },
-  "cipher": { "name": "AES-256-GCM", "iv": "…" },
+  "cipher": { "name": "AES-256-GCM-STREAM", "segmentSize": 65536, "nonce": "…", "check": "…" },
   "payload": "…"
 }
 ```
 
 ### 14.3 Uvoz
 
-1. „Uvezi“ otvara sistemski izbor fajla (`ACTION_OPEN_DOCUMENT`); radi i sa Google Drive-a. Radi i „Otvori pomoću → KodoPocket“ za `.json` fajl.
+1. Fajl se bira na tri mesta: „Uvezi iz fajla“ na ekranu „Backup“ (`ACTION_OPEN_DOCUMENT`, radi i sa Google Drive-a), „Imaš backup fajl? Uvezi ga“ na praznom početnom ekranu (nov telefon) i „Otvori pomoću → KodoPocket“ za `.json` fajl (samo `content:` adrese).
 2. Provera fajla:
-   - da je JSON i da je `format` = `kodopocket-backup`;
-   - da `version` nije novija od one koju aplikacija zna („Fajl je iz novije verzije, ažuriraj KodoPocket“);
-   - šifrovan fajl traži lozinku; pogrešna lozinka ne prolazi GCM proveru → „Pogrešna lozinka“;
-   - svaka kartica: obavezna polja, poznata vrsta, kod ispravan za svoj format, slike mogu da se dekodiraju, jedinstven `id`. Neispravne kartice se preskaču i nabrajaju.
-3. Pregled pre uvoza: „U fajlu: 14 kartica, 3 dokumenta. Novo: 5 · Već postoji: 11 (u fajlu novije: 2) · Neispravno: 1“.
-4. Izbor:
-   - **Spoji:** nove se dodaju. Ista kartica (isti `id`, ili ista vrsta, format i vrednost koda) ostaje u novijoj verziji (`updatedAt`). Ništa se ne briše.
-   - **Zameni sve:** posle još jedne potvrde („Obrisaće se svih 17 kartica sa telefona“) telefon ima tačno ono što je u fajlu.
+   - da je JSON i da je `format` = `kodopocket-backup`, inače „Ovo nije KodoPocket backup“;
+   - da `version` nije novija od one koju aplikacija zna („Fajl je iz novije verzije. Ažuriraj KodoPocket, pa ga uvezi ponovo.“);
+   - šifrovan fajl traži lozinku; pogrešna lozinka → „Pogrešna lozinka“ (polje ostaje), izmenjen ili skraćen fajl → „Fajl je oštećen“;
+   - fajl koji telefon ne može da pročita (npr. nije preuzet sa mreže) i nedostatak mesta imaju svoje poruke i dugme „Izaberi drugi fajl“;
+   - svaka kartica: `id` (slova, cifre i crtice, do 64 znaka) i jedinstven u fajlu, poznata vrsta, naziv, kod ispravan za svoj format (uzima se normalizovan, npr. EAN-8 bez razmaka), ispravni datumi i podsetnici, slike koje se dekodiraju (do 20 MB i 8000 px po strani). Pasoš ima do 4 strane, ostale vrste najviše jednu prednju i jednu zadnju. Nepoznata boja postaje boja vrste. Bankovna kartica je uvek zaključana. Najviše 5000 kartica.
+   - Neispravne kartice se preskaču i nabrajaju sa razlogom, npr. „„Pogrešan EAN“ se preskače: EAN-13: Kontrolna cifra se ne slaže (očekivano 8). Proveri broj.“
+3. Slike iz fajla se odmah upisuju kao privremene, u `tmp/import/`. Uvoz živi samo u memoriji, pa se taj folder prazni pri svakom pokretanju aplikacije, pre prvog novog uvoza; napušten uvoz ne ostavlja slike dokumenata.
+4. Pregled pre uvoza: fajl (ime, veličina, datum izvoza, „lozinka prihvaćena“), „Provera fajla“ i tri broja: novih, već postoji (i koliko je u fajlu novijih), neispravnih.
+5. Izbor:
+   - **Spoji:** nove se dodaju na kraj ručnog redosleda. Ista kartica (isti `id`, ili ista vrsta, format i vrednost koda) ostaje u novijoj verziji (`updatedAt`) i zadržava `id` sa telefona; broj korišćenja je veći od dva. Ništa se ne briše.
+   - **Zameni sve** (crveno): posle još jedne potvrde („Obrisaće se sve kartice sa telefona (17), a ostaće samo one iz fajla (16). Ovo ne može da se poništi.“) telefon ima tačno ono što je u fajlu, u redosledu iz fajla.
    - **Otkaži.**
-5. Uvoz je sve ili ništa: prvo se upišu nove slike, pa se u jednoj transakciji promeni baza, pa se obrišu stare slike. Ako bilo šta pukne, ostaje stanje od pre uvoza.
-6. Posle uvoza se podsetnici ponovo zakažu.
+6. Uvoz je sve ili ništa: prvo se nove slike premeste iz `tmp/import/`, pa se u jednoj transakciji promeni baza, pa se obrišu stare slike. Ako bilo šta pukne pre promene baze, ostaje stanje od pre uvoza. Uvoz se završava i ako napustiš ekran.
+7. Podešavanja iz fajla (vreme i lista podsetnika, tema, redosled, puna svetlina) se uzimaju uz „Zameni sve“ i kada telefon nije imao nijednu karticu (nov telefon). Jezik nije u fajlu: on je sistemsko podešavanje aplikacije.
+8. Posle uvoza: podsetnici se ponovo zakažu, obaveštenja obrisanih kartica se uklone, događaji obrisanih kartica se brišu iz kalendara, a izmenjenih se ponovo upisuju. Kartice koje su u fajlu bile u kalendaru traže svoje događaje (§14.4).
+9. Kraj: „Uvezeno“ (nove: 5 · ažurirane: 2 · već bile tu: 9) ili „Zamenjeno“ (na telefonu su sada kartice iz fajla: 16), i „Gotovo“ vraća na listu.
+
+### 14.4 Kalendar posle vraćanja
+
+Id događaja važi samo na jednom telefonu: posle Auto Backup-a na drugom telefonu isti id može biti tuđi događaj. Zato:
+
+- Svaki događaj koji aplikacija upiše nosi oznaku aplikacije (`Events.CUSTOM_APP_PACKAGE` = `app.kodopocket`, `CUSTOM_APP_URI` = `kodopocket://card/<id>`). Aplikacija briše i menja **samo događaje sa svojom oznakom**.
+- Pri svakom pokretanju veze ka događajima koji ne postoje ili nisu njeni se brišu. Takva kartica, i svaka koja je u uvezenom fajlu bila u kalendaru, traži svoje događaje: isti naslov (na engleskom, srpskom latinicom ili ćirilicom), početak do 36 sati od očekivanog, bez oznake ili sa oznakom te kartice. Nađene označi kao svoje i poveže.
+- Google kalendar na novom telefonu može da stigne kasnije, pa se traženje ponavlja pri svakom pokretanju 7 dana. Bez dozvole za kalendar kartice čekaju na nju; posle dozvole traženje ide odmah.
+- „Dodaj u kalendar“ prvo preuzme takve događaje, pa ih zameni novim u izabranom kalendaru, da ne budu dva puta.
+- Izabrani kalendar se posle vraćanja nalazi po nalogu i imenu, ako mu se id promenio.
+- Događaji iz Faze 6 nemaju oznaku: pri prvom pokretanju nove verzije nađu se po naslovu i vremenu i dobiju je.
 
 ## 15. Model podataka (Room)
 
@@ -449,7 +496,7 @@ Kartica lojalnosti sačuvana kao slika (§7.2) ima jednu sliku, `FRONT`. Lista i
 - Puna svetlina pri prikazu koda (uključeno).
 - **Podsetnici:** podrazumevana lista (dodaj ili ukloni interval), vreme isteka (9:00), stanje obaveštenja (dodir uključuje), uputstvo za štednju baterije (Xiaomi, Samsung, Huawei).
 - **Kalendar:** izabrani kalendar, „Automatski dodaj u kalendar“.
-- **Backup:** stanje Auto Backup-a i zauzeće, Izvezi, Uvezi.
+- **Podaci:** „Backup, izvoz i uvoz“ sa zauzećem Auto Backup-a; vodi na ekran „Backup“ (§14).
 - O aplikaciji: verzija, licence biblioteka, „Bez reklama, bez naloga, bez interneta“.
 
 ## 17. Privatnost i Play pravila
@@ -467,7 +514,7 @@ Kartica lojalnosti sačuvana kao slika (§7.2) ima jednu sliku, `FRONT`. Lista i
 - **25 MB za Auto Backup** (§14.1): upozorenje u podešavanjima; ručni izvoz nema ograničenje.
 - **Podsetnici na Xiaomi i sličnim telefonima** mogu da kasne zbog štednje baterije (§11.3).
 - **Kase i ekrani:** neke starije kase sa laserskim čitačem ne čitaju kod sa ekrana telefona. Tada pomaže broj ispod koda.
-- **Veliki izvoz:** 20 dokumenata daje JSON od oko 25–30 MB. Zato streaming i provera slobodnog prostora.
+- **Veliki izvoz:** 20 dokumenata daje JSON od oko 25–30 MB (šifrovan oko 35–40 MB). Zato streaming, a nedostatak mesta ima svoju poruku.
 
 ## 19. Odluke i otvorena pitanja
 
@@ -498,3 +545,10 @@ Otvorenih pitanja nema.
 - 17. 12. 2026: kod sa slike i screenshota (Faza 4). „Sačuvaj kao sliku“ dobija sečenje odmah, a ne tek sa dokumentima, jer bi ceo screenshot na kasi bio sitan. Osnova `ImageStore`-a (JPEG 2000 px / 85, privremeni fajlovi, brisanje sa karticom) zato stiže u Fazi 4; više slika po kartici ostaje za Fazu 5. Deljena slika ne zatvara započetu formu. Release verzija je proverena čitanjem sa slike (ML Kit sa bitmape, `ImageDecoder`).
 - 17. 12. 2026: dokumenti, bankovne kartice i zaključavanje (Faza 5). Jedno otključavanje važi za sve zaključane kartice (inače bi svaka tražila otisak posebno). Na telefonu bez zaključanog ekrana zaključane kartice se otvaraju uz upozorenje, jer bi inače ostale zauvek nedostupne. Skener se otvara odmah posle izbora vrste. Pol i datum rođenja idu u belešku samo na dugme. Model za čitanje teksta preuzimaju Google Play usluge, pa aplikacija ostaje bez interneta. Na izmišljenim slikama ML Kit je čitao `<` kao `K` i `«` i delio duge redove, pa je čitanje MRZ-a otpornije na to (§7.5). Release verzija je proverena čitanjem MRZ-a.
 - 18. 12. 2026: podsetnici za istek i kalendar (Faza 6). Forma nema deo za podsetnike: nova kartica dobija podrazumevane, a menjaju se na ekranu „Podsetnici“, kao na odobrenom izgledu. Kada uključiš „Posebni“, lista počinje kao kopija podrazumevane. Obaveštenje „istekao/istekla“ bi zavisilo od roda naziva, pa piše „više ne važi“. Kalendar se upisuje kroz `CalendarContract` (dozvole `READ_CALENDAR` i `WRITE_CALENDAR`); događaji se pri izmeni brišu i pišu ponovo, i to samo kad se promene naziv, datum, vreme ili podsetnici. Prijemnik za restart i promenu vremena nije dostupan drugim aplikacijama (`exported="false"`), a sistem ga ipak budi: provereno restartom emulatora.
+- 18. 12. 2026: backup (Faza 7).
+  - Umesto kotlinx.serialization, sopstveni čitač i pisač JSON-a u toku: kotlinx čita string ceo, a slika je string od nekoliko MB. Format je proveren JVM testovima (čitanje, šifrovanje, preskakanje neispravnih kartica, „Spoji“ i „Zameni sve“).
+  - AES-GCM u delovima od 64 KiB, jer Android-ov GCM vraća dešifrovan sadržaj tek kad proveri ceo fajl, pa bi fajl od 30 MB bio ceo u memoriji. „Provera“ iz lozinke razlikuje pogrešnu lozinku od oštećenog fajla.
+  - Događaji u kalendaru dobijaju oznaku aplikacije, a aplikacija briše samo svoje (§14.4): posle Auto Backup-a na drugom telefonu stari id-jevi mogu biti tuđi događaji.
+  - Izvoz zaključanih kartica traži otključavanje. Prazan početni ekran ima „Uvezi“, za nov telefon.
+  - „Samo kartice“ znači kartice lojalnosti i ostale (bez dokumenata), jer i „Ostalo“ (članska, prevoz) nema osetljive podatke.
+  - Provereno na emulatoru: izvoz sa i bez lozinke, pogrešna lozinka, „Otvori pomoću“ iz Files, „Spoji“ i „Zameni sve“ sa neispravnim karticama, test u krug (izvoz, brisanje aplikacije, instalacija, uvoz daje isti fajl i iste događaje u kalendaru) i release verzija. Test Auto Backup-a traži lokalni transport na emulatoru.

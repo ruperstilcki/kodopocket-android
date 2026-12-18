@@ -2,6 +2,7 @@ package app.kodopocket.data
 
 import android.content.Context
 import androidx.core.content.edit
+import app.kodopocket.backup.BackupSettings
 import app.kodopocket.domain.CardOrder
 import app.kodopocket.domain.Reminder
 import app.kodopocket.domain.Reminders
@@ -92,8 +93,16 @@ class Settings(context: Context) {
      */
     val calendarId: StateFlow<Long?> = _calendarId.asStateFlow()
 
-    fun setCalendarId(id: Long?) {
-        prefs.edit { if (id == null) remove(KEY_CALENDAR) else putLong(KEY_CALENDAR, id) }
+    /** The chosen calendar's account and name: they find it again on another phone (SPEC §14.1). */
+    val calendarAccount: String? get() = prefs.getString(KEY_CALENDAR_ACCOUNT, null)
+    val calendarName: String? get() = prefs.getString(KEY_CALENDAR_NAME, null)
+
+    fun setCalendar(id: Long?, account: String?, name: String?) {
+        prefs.edit {
+            if (id == null) remove(KEY_CALENDAR) else putLong(KEY_CALENDAR, id)
+            if (id == null || account == null) remove(KEY_CALENDAR_ACCOUNT) else putString(KEY_CALENDAR_ACCOUNT, account)
+            if (id == null || name == null) remove(KEY_CALENDAR_NAME) else putString(KEY_CALENDAR_NAME, name)
+        }
         _calendarId.value = id
     }
 
@@ -107,6 +116,24 @@ class Settings(context: Context) {
         _autoCalendar.value = on
     }
 
+    /** The settings that go into an export (SPEC §14.2); the language and calendar belong to the phone. */
+    fun forBackup() = BackupSettings(
+        reminderTime = reminderTime.value,
+        defaultReminders = defaultReminders.value,
+        theme = theme.value.key,
+        cardOrder = cardOrder.value.key,
+        fullBrightness = fullBrightness.value,
+    )
+
+    /** Takes the settings of an imported file; ones it does not have stay as they are. */
+    fun restore(from: BackupSettings) {
+        from.reminderTime?.let(::setReminderTime)
+        from.defaultReminders?.let(::setDefaultReminders)
+        from.theme?.let { key -> ThemeMode.entries.firstOrNull { it.key == key } }?.let(::setTheme)
+        from.cardOrder?.let { key -> CardOrder.entries.firstOrNull { it.key == key } }?.let(::setCardOrder)
+        from.fullBrightness?.let(::setFullBrightness)
+    }
+
     /** The app asked once for notifications (Android 13+), when the first card with an expiry was saved. */
     var notificationsAsked: Boolean
         get() = prefs.getBoolean(KEY_NOTIFICATIONS_ASKED, false)
@@ -117,6 +144,8 @@ class Settings(context: Context) {
         private const val KEY_DEFAULT_REMINDERS = "defaultReminders"
         private const val KEY_REMINDER_TIME = "reminderTime"
         private const val KEY_CALENDAR = "calendarId"
+        private const val KEY_CALENDAR_ACCOUNT = "calendarAccount"
+        private const val KEY_CALENDAR_NAME = "calendarName"
         private const val KEY_AUTO_CALENDAR = "autoCalendar"
         private const val KEY_NOTIFICATIONS_ASKED = "notificationsAsked"
         private const val NO_CALENDAR = -1L

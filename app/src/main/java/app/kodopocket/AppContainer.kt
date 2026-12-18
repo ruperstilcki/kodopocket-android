@@ -2,6 +2,7 @@ package app.kodopocket
 
 import android.app.Application
 import androidx.room.Room
+import app.kodopocket.backup.Backups
 import app.kodopocket.data.CardRepository
 import app.kodopocket.data.ImageStore
 import app.kodopocket.data.Settings
@@ -16,7 +17,6 @@ import kotlinx.coroutines.SupervisorJob
 
 /**
  * Manual dependency container; one instance per process, owned by [KodoPocketApp] (SPEC §4.1).
- * Backup joins it in its phase.
  */
 class AppContainer(val application: Application) {
 
@@ -37,6 +37,9 @@ class AppContainer(val application: Application) {
     val cards by lazy { CardRepository(database, images, applicationScope, watcher = reminders) }
 
     val shortcuts by lazy { Shortcuts(application) }
+
+    /** Export and import (SPEC §14). */
+    val backups by lazy { Backups(application, database, images, settings, reminders) }
 
     /** Locked cards (SPEC §13): open for the app's visit and a minute after. */
     val lock = AppLock()
