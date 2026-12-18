@@ -29,6 +29,17 @@ object AppLocale {
         return base.createConfigurationContext(config)
     }
 
+    /**
+     * A context in the app's language, for texts made outside a screen: notifications and calendar
+     * events. The application's own context may still be in the phone's language.
+     */
+    fun localized(context: Context): Context {
+        val tag = current(context).ifEmpty { return context }
+        val config = Configuration(context.resources.configuration)
+        config.setLocales(LocaleList(Locale.forLanguageTag(tag)))
+        return context.createConfigurationContext(config)
+    }
+
     fun current(context: Context): String =
         if (Build.VERSION.SDK_INT >= 33) {
             context.getSystemService(LocaleManager::class.java).applicationLocales.toLanguageTags()

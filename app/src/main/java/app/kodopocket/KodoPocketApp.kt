@@ -13,5 +13,7 @@ class KodoPocketApp : Application() {
         container = AppContainer(this)
         AppLocale.applyFirstRunDefault(this, container.settings)
         container.applicationScope.launch { runCatching { container.cards.sweepPictures() } }
+        // What came due while the app was not running, and the next alarm (SPEC §11.3).
+        container.applicationScope.launch { runCatching { container.reminders.refresh() } }
     }
 }

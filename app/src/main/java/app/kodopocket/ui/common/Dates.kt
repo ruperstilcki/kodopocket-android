@@ -9,6 +9,8 @@ import androidx.compose.ui.res.stringResource
 import app.kodopocket.R
 import app.kodopocket.domain.Expiry
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -23,6 +25,22 @@ fun formatDate(date: LocalDate, locale: Locale): String =
 
 @Composable
 fun formatDate(date: LocalDate): String = formatDate(date, LocalConfiguration.current.locales[0])
+
+/** "9:00" in Serbian; the language's own short time otherwise ("9:00 AM"). */
+fun formatTime(time: LocalTime, locale: Locale): String =
+    if (locale.language == "sr") {
+        DateTimeFormatter.ofPattern("H:mm", locale).format(time)
+    } else {
+        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(time)
+    }
+
+@Composable
+fun formatTime(time: LocalTime): String = formatTime(time, LocalConfiguration.current.locales[0])
+
+/** "3. 8. 2029. u 9:00". */
+@Composable
+fun formatMoment(moment: ZonedDateTime): String =
+    stringResource(R.string.date_at_time, formatDate(moment.toLocalDate()), formatTime(moment.toLocalTime()))
 
 /** "još 2 god. i 9 mes.", "još 12 dana", "Isteklo", with the color it is shown in. */
 @Composable

@@ -59,10 +59,10 @@ import app.kodopocket.KodoPocketApp
 import app.kodopocket.R
 import app.kodopocket.data.ThemeMode
 
-/** Settings (SPEC §16). Reminders, calendar and backup join this screen in their phases. */
+/** Settings (SPEC §16). Backup joins this screen in its phase. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onDefaultReminders: () -> Unit) {
     val context = LocalContext.current
     val settings = (context.applicationContext as KodoPocketApp).container.settings
     val theme by settings.theme.collectAsStateWithLifecycle()
@@ -119,6 +119,9 @@ fun SettingsScreen(onBack: () -> Unit) {
                 )
             }
 
+            SectionTitle(R.string.section_reminders)
+            ReminderSettings(onDefaultReminders)
+
             SectionTitle(R.string.section_about)
             Group {
                 ListItem(
@@ -143,7 +146,7 @@ fun SettingsScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun SectionTitle(text: Int) {
+internal fun SectionTitle(text: Int) {
     Text(
         stringResource(text),
         style = MaterialTheme.typography.labelLarge,
@@ -153,7 +156,7 @@ private fun SectionTitle(text: Int) {
 }
 
 @Composable
-private fun Group(content: @Composable () -> Unit) {
+internal fun Group(content: @Composable () -> Unit) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,

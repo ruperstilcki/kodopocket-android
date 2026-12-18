@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 5 urađena i proverena na emulatoru; sledi Faza 6 (podsetnici za istek i kalendar). Ostaje provera faza 0–5 na telefonu: Faze 2 i 4 na kasi, Faze 3 sa tvojim pravim karticama, a Faze 5 otključavanje otiskom (emulator nema zaključan ekran).
+> **Trenutno:** Faza 6 urađena i proverena na emulatoru; sledi Faza 7 (backup). Ostaje provera faza 0–6 na telefonu: Faze 2 i 4 na kasi, Faze 3 sa tvojim pravim karticama, Faze 5 otključavanje otiskom (emulator nema zaključan ekran), a Faze 6 obaveštenja na tvom telefonu i događaj u tvom Google kalendaru.
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -12,7 +12,7 @@
 | 3 | Skeniranje kamerom | ✅ (emulator) |
 | 4 | Iz slike i screenshota | ✅ (emulator) |
 | 5 | Dokumenti, bankovne kartice i zaključavanje | ✅ (emulator, bez otiska) |
-| 6 | Podsetnici za istek i kalendar | ⏳ |
+| 6 | Podsetnici za istek i kalendar | ✅ (emulator) |
 | 7 | Backup (Auto Backup, izvoz, uvoz) | ⏳ |
 | 8 | Doterivanje i objava | ⏳ |
 
@@ -98,12 +98,14 @@
 
 ## Faza 6: Podsetnici za istek i kalendar
 
-- [ ] Računanje trenutaka podsetnika (sati, dani, nedelje, meseci; kraj meseca; letnje računanje vremena), JVM testovi
-- [ ] Podrazumevana lista u podešavanjima, lista po kartici, isključivanje
-- [ ] AlarmManager, obaveštenja bez brojeva, dozvola za obaveštenja tek pri prvoj kartici sa istekom
-- [ ] Ponovno zakazivanje: restart telefona, promena vremena i zone, ažuriranje aplikacije
-- [ ] Kalendar: dozvola, izbor kalendara, događaj isteka sa podsetnicima, posebni događaji za podsetnike ranije od 4 nedelje, izmena i brisanje događaja; rezerva bez dozvole
-- [ ] Uputstvo za štednju baterije (Xiaomi, Samsung, Huawei)
+- [x] Računanje trenutaka podsetnika (sati, dani, nedelje, meseci; kraj meseca; letnje računanje vremena), JVM testovi
+- [x] Podrazumevana lista u podešavanjima, lista po kartici, isključivanje, vreme isteka (u podešavanjima i po kartici); ekran „Podsetnici“ po odobrenom izgledu
+- [x] AlarmManager, obaveštenja bez brojeva, dozvola za obaveštenja tek pri prvoj kartici sa istekom
+- [x] Ponovno zakazivanje: restart telefona, promena vremena i zone, ažuriranje aplikacije
+- [x] Kalendar: dozvola, izbor kalendara, događaj isteka sa podsetnicima, posebni događaji za podsetnike ranije od 4 nedelje, izmena i brisanje događaja (i pitanje pri brisanju kartice); rezerva bez dozvole
+- [x] Uputstvo za štednju baterije (Xiaomi, Samsung, Huawei)
+- [x] Emulator (18. 12. 2026): obaveštenje stiglo 2 minuta posle zadatog vremena, i posle restarta; tap otvara karticu; događaji u probnom lokalnom kalendaru se menjaju i brišu; release build sa R8 radi; 71 JVM test
+- [ ] Provera na telefonu: obaveštenja u zadato vreme (i posle restarta), događaj u tvom Google kalendaru, uputstvo za bateriju na tvom telefonu
 
 **Gotovo kad:** probni dokument sa istekom za 2 dana daje obaveštenja u zadato vreme, i posle restarta telefona, a događaj se vidi u tvom Google kalendaru.
 

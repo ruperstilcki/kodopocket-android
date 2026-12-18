@@ -154,7 +154,7 @@ abstract class CyrillicStrings : DefaultTask() {
         val KEEP = setOf(
             "KodoPocket", "Google", "Play", "Drive", "Android", "Auto", "Backup", "English",
             "Code", "Codabar", "Aztec", "Data", "Matrix", "Visa", "Mastercard", "Maestro", "DinaCard",
-            "American", "Express", "Xiaomi", "Samsung", "Huawei",
+            "American", "Express", "Xiaomi", "Redmi", "Samsung", "Huawei", "Honor",
         )
         // Words where "nj", "lj" or "dž" are two letters, not one, and loanwords written as spoken.
         val EXCEPTIONS = mapOf("screenshot" to "скриншот", "clipboard" to "клипборд", "injekc" to "инјекц", "konjunk" to "конјунк", "nadživ" to "наджив", "podžup" to "поджуп")

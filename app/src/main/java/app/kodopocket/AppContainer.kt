@@ -6,6 +6,7 @@ import app.kodopocket.data.CardRepository
 import app.kodopocket.data.ImageStore
 import app.kodopocket.data.Settings
 import app.kodopocket.data.db.KodoDatabase
+import app.kodopocket.reminders.ExpiryReminders
 import app.kodopocket.security.AppLock
 import app.kodopocket.security.SensitiveClipboard
 import app.kodopocket.util.Shortcuts
@@ -15,7 +16,7 @@ import kotlinx.coroutines.SupervisorJob
 
 /**
  * Manual dependency container; one instance per process, owned by [KodoPocketApp] (SPEC §4.1).
- * Reminders and backup join it in their phases.
+ * Backup joins it in its phase.
  */
 class AppContainer(val application: Application) {
 
@@ -30,7 +31,10 @@ class AppContainer(val application: Application) {
 
     val images by lazy { ImageStore(application.filesDir) }
 
-    val cards by lazy { CardRepository(database, images, applicationScope) }
+    /** Expiry notifications and calendar events (SPEC §11); told of every card change. */
+    val reminders by lazy { ExpiryReminders(application, database, settings, applicationScope) }
+
+    val cards by lazy { CardRepository(database, images, applicationScope, watcher = reminders) }
 
     val shortcuts by lazy { Shortcuts(application) }
 

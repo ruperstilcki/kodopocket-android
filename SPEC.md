@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.8 · 17. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–5 urađene
+> Verzija 0.9 · 18. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–6 urađene
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -253,17 +253,23 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 - **Podsetnik** je broj i jedinica pre trenutka isteka: sati, dani, nedelje ili meseci. Može ih biti koliko hoćeš.
   - Primer za pasoš koji važi do 12. 3. 2029. sa podsetnicima „2 meseca, 1 nedelja, 1 sat“: 12. 1. u 9:00, 5. 3. u 9:00 i 12. 3. u 8:00.
 - **Podrazumevana lista** je u podešavanjima (predlog: 2 meseca, 1 nedelja, 1 dan) i važi za sve nove kartice sa datumom isteka. Svaka kartica može da ima svoju listu ili da podsetnike isključi.
-- Podsetnik koji je već prošao se ne zakazuje. Kada dokument istekne, stiže još jedno obaveštenje: „Pasoš je istekao“.
+- Podsetnik koji je već prošao se ne zakazuje. Kada dokument istekne (dan posle poslednjeg dana važenja, u isto vreme), stiže još jedno obaveštenje: „Pasoš više ne važi“.
+- Sati su prava vremena (i preko promene na letnje računanje vremena), a dani, nedelje i meseci zadržavaju doba dana. Mesec unazad od 31. pada na poslednji dan kraćeg meseca.
+- Podsetnici se menjaju na ekranu „Podsetnici“ (sa ekrana dokumenta ili reda „Važi do“ na ekranu za kasu), i odmah se čuvaju.
 
 ### 11.2 Obaveštenje
 
-- „Pasoš ističe za 7 dana (12. 3. 2029.)“. Tap otvara dokument (uz otisak, ako je zaključan).
+- „Pasoš ističe za 1 nedelju“, ispod „Važi do 12. 3. 2029.“. Tap otvara dokument (uz otisak, ako je zaključan).
+- Za zaključanu karticu na zaključanom ekranu piše samo „Podsetnik za istek“, bez naziva.
+- Jedno obaveštenje po kartici: novo zamenjuje staro.
 - Obaveštenje nikad ne sadrži broj dokumenta ili kartice, samo naziv i datum.
 - Dozvola za obaveštenja (Android 13+) se traži kad prvi put sačuvaš karticu sa datumom isteka.
 
 ### 11.3 Kako radi
 
-- AlarmManager (`setWindow`), bez posebne dozvole za tačne alarme: obaveštenje stiže u roku od nekoliko minuta od zadatog vremena.
+- AlarmManager (`setWindow`, prozor od 10 minuta), bez posebne dozvole za tačne alarme: obaveštenje stiže u roku od nekoliko minuta od zadatog vremena. Jedan alarm za celu aplikaciju, za najbliži podsetnik bilo koje kartice.
+- Kad alarm zazvoni, daje se sve što je dospelo od poslednje provere, najviše 24 sata unazad i samo najnovije po kartici. Isto se radi pri pokretanju aplikacije i pre svake izmene kartice (da izmena ne „pojede“ podsetnik koji je upravo dospeo).
+- Vreme poslednje provere pripada telefonu i ne ide u backup, pa vraćanje backup-a ne ponavlja stara obaveštenja.
 - Alarmi se ponovo zakazuju posle restarta telefona, promene vremena ili vremenske zone, ažuriranja aplikacije, uvoza i vraćanja backup-a.
 - Neki telefoni (Xiaomi, Huawei) zadržavaju alarme radi štednje baterije. Podešavanja imaju uputstvo kako to isključiti za KodoPocket.
 
@@ -276,6 +282,9 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 - Kad promeniš datum isteka ili podsetnike, aplikacija menja i događaje. Kad obrišeš karticu, pita da li da obriše i događaje.
 - Događaj sadrži samo naziv i datum, nikad broj dokumenta.
 - Ako odbiješ dozvolu za kalendar: aplikacija otvori kalendar sa popunjenim događajem, pa ga ti sačuvaš (bez naših podsetnika i bez kasnijeg menjanja).
+- Događaj traje 30 minuta i počinje u trenutak isteka. Poseban događaj za raniji podsetnik koji je već prošao se ne pravi.
+- Kartica je „u kalendaru“ dok ima zapisane događaje (`calendar_events`). Na ekranu „Podsetnici“ to je prekidač „Upiši u kalendar telefona“; isključivanje briše događaje.
+- Pri brisanju kartice događaji se brišu tek kad prođe vreme za „Poništi“.
 
 ## 12. Prikaz dokumenta
 
@@ -438,7 +447,7 @@ Kartica lojalnosti sačuvana kao slika (§7.2) ima jednu sliku, `FRONT`. Lista i
 - **Tema:** sistemska (prati telefon, podrazumevano), svetla, tamna. Menja se odmah, bez ponovnog pokretanja. Ekran sa kodom ostaje beo i u tamnoj temi (§6.3).
 - Jezik: sistemski, engleski, srpski latinica, srpski ćirilica.
 - Puna svetlina pri prikazu koda (uključeno).
-- **Podsetnici:** podrazumevana lista (dodaj ili ukloni interval), vreme isteka (9:00), uputstvo za štednju baterije.
+- **Podsetnici:** podrazumevana lista (dodaj ili ukloni interval), vreme isteka (9:00), stanje obaveštenja (dodir uključuje), uputstvo za štednju baterije (Xiaomi, Samsung, Huawei).
 - **Kalendar:** izabrani kalendar, „Automatski dodaj u kalendar“.
 - **Backup:** stanje Auto Backup-a i zauzeće, Izvezi, Uvezi.
 - O aplikaciji: verzija, licence biblioteka, „Bez reklama, bez naloga, bez interneta“.
@@ -488,3 +497,4 @@ Otvorenih pitanja nema.
 - 17. 12. 2026: skeniranje kamerom (Faza 3). Kod se ne uzima iz prvog kadra: mora da se ponovi i da bude sam u kadru 300 ms, jer kartica sa QR-om i bar kodom često prvo da QR, a drugi kod se pojavi tek posle. ML Kit-ov ugrađeni model je u samoj aplikaciji (oko 5 MB po procesoru; Play šalje telefonu samo njegov). R8 u release verziji briše konstruktore ML Kit delova koje ML Kit pravi po imenu, pa skener pada samo u release verziji; pravilo za to je u `proguard-rules.pro`. Release verzija se zato uvek proverava skeniranjem.
 - 17. 12. 2026: kod sa slike i screenshota (Faza 4). „Sačuvaj kao sliku“ dobija sečenje odmah, a ne tek sa dokumentima, jer bi ceo screenshot na kasi bio sitan. Osnova `ImageStore`-a (JPEG 2000 px / 85, privremeni fajlovi, brisanje sa karticom) zato stiže u Fazi 4; više slika po kartici ostaje za Fazu 5. Deljena slika ne zatvara započetu formu. Release verzija je proverena čitanjem sa slike (ML Kit sa bitmape, `ImageDecoder`).
 - 17. 12. 2026: dokumenti, bankovne kartice i zaključavanje (Faza 5). Jedno otključavanje važi za sve zaključane kartice (inače bi svaka tražila otisak posebno). Na telefonu bez zaključanog ekrana zaključane kartice se otvaraju uz upozorenje, jer bi inače ostale zauvek nedostupne. Skener se otvara odmah posle izbora vrste. Pol i datum rođenja idu u belešku samo na dugme. Model za čitanje teksta preuzimaju Google Play usluge, pa aplikacija ostaje bez interneta. Na izmišljenim slikama ML Kit je čitao `<` kao `K` i `«` i delio duge redove, pa je čitanje MRZ-a otpornije na to (§7.5). Release verzija je proverena čitanjem MRZ-a.
+- 18. 12. 2026: podsetnici za istek i kalendar (Faza 6). Forma nema deo za podsetnike: nova kartica dobija podrazumevane, a menjaju se na ekranu „Podsetnici“, kao na odobrenom izgledu. Kada uključiš „Posebni“, lista počinje kao kopija podrazumevane. Obaveštenje „istekao/istekla“ bi zavisilo od roda naziva, pa piše „više ne važi“. Kalendar se upisuje kroz `CalendarContract` (dozvole `READ_CALENDAR` i `WRITE_CALENDAR`); događaji se pri izmeni brišu i pišu ponovo, i to samo kad se promene naziv, datum, vreme ili podsetnici. Prijemnik za restart i promenu vremena nije dostupan drugim aplikacijama (`exported="false"`), a sistem ga ipak budi: provereno restartom emulatora.

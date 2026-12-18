@@ -10,6 +10,7 @@ import androidx.navigation.toRoute
 import app.kodopocket.ui.card.CardScreen
 import app.kodopocket.ui.edit.EditCardScreen
 import app.kodopocket.ui.home.HomeScreen
+import app.kodopocket.ui.reminders.RemindersScreen
 import app.kodopocket.ui.reorder.ReorderScreen
 import app.kodopocket.ui.scan.PictureScreen
 import app.kodopocket.ui.scan.ScanScreen
@@ -55,7 +56,11 @@ fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>) {
                 cardId = entry.toRoute<CardRoute>().id,
                 onBack = { nav.popBackStack() },
                 onEdit = { nav.navigate(EditCardRoute(it)) { launchSingleTop = true } },
+                onReminders = { nav.navigate(RemindersRoute(it)) { launchSingleTop = true } },
             )
+        }
+        composable<RemindersRoute> { entry ->
+            RemindersScreen(cardId = entry.toRoute<RemindersRoute>().id, onBack = { nav.popBackStack() })
         }
         composable<ScanRoute> {
             // The form takes the scanner's place: back from it goes to the list.
@@ -101,7 +106,10 @@ fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>) {
             ReorderScreen(onBack = { nav.popBackStack() })
         }
         composable<SettingsRoute> {
-            SettingsScreen(onBack = { nav.popBackStack() })
+            SettingsScreen(
+                onBack = { nav.popBackStack() },
+                onDefaultReminders = { nav.navigate(RemindersRoute()) { launchSingleTop = true } },
+            )
         }
     }
 }

@@ -1,9 +1,13 @@
 package app.kodopocket.ui.edit
 
+import android.Manifest
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -74,6 +78,7 @@ import app.kodopocket.domain.CodeCheck
 import app.kodopocket.domain.CodeFormat
 import app.kodopocket.domain.CodeRules
 import app.kodopocket.domain.PictureSide
+import app.kodopocket.domain.RemindersMode
 import app.kodopocket.domain.Stores
 import app.kodopocket.scan.CropBox
 import app.kodopocket.scan.DocumentRead
@@ -81,6 +86,7 @@ import app.kodopocket.scan.DocumentText
 import app.kodopocket.scan.PictureReader
 import app.kodopocket.security.AppLock
 import app.kodopocket.ui.common.BankCardFace
+import app.kodopocket.ui.common.DeleteCardDialog
 import app.kodopocket.ui.common.LockGate
 import app.kodopocket.ui.common.SecureWindow
 import app.kodopocket.ui.common.appContainer
@@ -132,6 +138,8 @@ fun EditCardScreen(
     val repository = container.cards
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    // Asked once, after the first card with an expiry date (SPEC §11.2); the form closes after the answer.
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onDone() }
 
     var original by remember { mutableStateOf<Card?>(null) }
     var originalSlots by remember { mutableStateOf<List<PictureSlot>?>(null) }
@@ -436,7 +444,15 @@ fun EditCardScreen(
         )
         scope.launch {
             repository.save(card, slots)
-            onDone()
+            val settings = container.settings
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && card.expiryDate != null &&
+                card.remindersMode != RemindersMode.OFF && !settings.notificationsAsked && !container.reminders.notifications.allowed
+            ) {
+                settings.notificationsAsked = true
+                askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                onDone()
+            }
         }
     }
 
@@ -771,26 +787,21 @@ fun EditCardScreen(
                 TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.keep_editing)) }
             },
         )
-        EditDialog.DELETE -> AlertDialog(
-            onDismissRequest = { dialog = null },
-            title = { Text(stringResource(R.string.delete_title, original?.title ?: title)) },
-            text = { Text(stringResource(R.string.delete_text)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        dialog = null
-                        if (cardId != null) {
-                            scope.launch {
-                                // The home screen offers "Undo".
-                                repository.delete(cardId)
-                                onDeleted()
-                            }
-                        }
-                    },
-                ) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.cancel)) } },
-        )
+        EditDialog.DELETE -> if (cardId != null) {
+            DeleteCardDialog(
+                cardId = cardId,
+                title = original?.title ?: title,
+                onConfirm = { removeEvents ->
+                    dialog = null
+                    scope.launch {
+                        // The home screen offers "Undo".
+                        repository.delete(cardId, removeEvents)
+                        onDeleted()
+                    }
+                },
+                onDismiss = { dialog = null },
+            )
+        }
         EditDialog.COLOR -> ColorPickerDialog(
             initial = color,
             onPick = {

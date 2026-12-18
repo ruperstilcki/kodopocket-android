@@ -97,6 +97,8 @@ data class DeletedCard(
     val images: List<CardImageEntity>,
     val reminders: List<CardReminderEntity>,
     val calendarEvents: List<CalendarEventEntity>,
+    /** Its calendar events go too once "Undo" is over (SPEC §11.4); asked when deleting. */
+    val removeEvents: Boolean = false,
 )
 
 /** A card and how many pictures it has, for the list and the till screen. */
@@ -146,6 +148,44 @@ interface CardDao {
 
     @Query("SELECT * FROM calendar_events WHERE cardId = :cardId")
     suspend fun calendarEvents(cardId: String): List<CalendarEventEntity>
+
+    /** Cards with an expiry date, for reminders. */
+    @Query("SELECT * FROM cards WHERE expiryDate IS NOT NULL")
+    suspend fun expiring(): List<CardEntity>
+
+    @Query("SELECT * FROM card_reminders")
+    suspend fun allReminders(): List<CardReminderEntity>
+
+    /** Cards that have events in the calendar. */
+    @Query("SELECT DISTINCT cardId FROM calendar_events")
+    suspend fun cardsInCalendar(): List<String>
+
+    @Query("SELECT COUNT(*) > 0 FROM calendar_events WHERE cardId = :cardId")
+    fun observeInCalendar(cardId: String): Flow<Boolean>
+
+    @Query("SELECT * FROM card_reminders WHERE cardId = :cardId")
+    fun observeReminders(cardId: String): Flow<List<CardReminderEntity>>
+
+    @Query("DELETE FROM card_reminders WHERE cardId = :cardId")
+    suspend fun deleteReminders(cardId: String)
+
+    @Query("DELETE FROM calendar_events WHERE cardId = :cardId")
+    suspend fun deleteCalendarEvents(cardId: String)
+
+    /** The card's reminder settings and own list, together. */
+    @Transaction
+    suspend fun saveReminders(card: CardEntity, reminders: List<CardReminderEntity>) {
+        upsert(card)
+        deleteReminders(card.id)
+        insertReminders(reminders)
+    }
+
+    /** The card's calendar events, in place of the old ones. */
+    @Transaction
+    suspend fun replaceCalendarEvents(cardId: String, events: List<CalendarEventEntity>) {
+        deleteCalendarEvents(cardId)
+        insertCalendarEvents(events)
+    }
 
     @Insert
     suspend fun insertImages(images: List<CardImageEntity>)

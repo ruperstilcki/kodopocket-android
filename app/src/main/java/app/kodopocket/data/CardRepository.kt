@@ -2,6 +2,7 @@ package app.kodopocket.data
 
 import app.kodopocket.data.db.CardEntity
 import app.kodopocket.data.db.CardImageEntity
+import app.kodopocket.data.db.CardReminderEntity
 import app.kodopocket.data.db.CardRow
 import app.kodopocket.data.db.DeletedCard
 import app.kodopocket.data.db.KodoDatabase
@@ -9,6 +10,9 @@ import app.kodopocket.domain.Card
 import app.kodopocket.domain.CardKind
 import app.kodopocket.domain.CodeFormat
 import app.kodopocket.domain.PictureSide
+import app.kodopocket.domain.Reminder
+import app.kodopocket.domain.ReminderUnit
+import app.kodopocket.domain.Reminders
 import app.kodopocket.domain.RemindersMode
 import java.io.File
 import java.time.LocalDate
@@ -23,12 +27,34 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * Told when cards change, for expiry reminders and calendar events (SPEC §11). Saving waits for
+ * [beforeChange]; the rest runs on its own.
+ */
+interface CardWatcher {
+    /** Before a card changes: what is due by now is given for the card as it was. */
+    suspend fun beforeChange()
+
+    /**
+     * A card was saved; [new] when it was just added. [eventsChanged] when its calendar events would
+     * read differently: name, expiry date, time or reminders.
+     */
+    fun saved(cardId: String, new: Boolean, eventsChanged: Boolean)
+
+    /** A card was deleted, or came back with "Undo". */
+    fun listChanged(cardId: String)
+
+    /** The delete is final: the card's calendar events go if [DeletedCard.removeEvents]. */
+    fun deleteFinished(deleted: DeletedCard)
+}
+
 /** Cards in the database (SPEC §15). */
 class CardRepository(
     database: KodoDatabase,
     private val images: ImageStore,
     /** For removing files once "Undo" is over, which must not wait for the home screen. */
     private val scope: CoroutineScope,
+    private val watcher: CardWatcher? = null,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val dao = database.cards()
@@ -73,6 +99,7 @@ class CardRepository(
      * are left out are deleted, all with the card in one transaction.
      */
     suspend fun save(card: Card, pictures: List<PictureSlot>? = null): Card {
+        watcher?.beforeChange()
         val now = clock()
         val existing = dao.get(card.id)
         val saved = if (existing == null) {
@@ -86,8 +113,12 @@ class CardRepository(
                 updatedAt = now,
             )
         }
+        val eventsChanged = existing == null || existing.title != saved.title ||
+            existing.expiryDate != saved.expiryDate?.toString() || existing.expiryTime != saved.expiryTime?.toString() ||
+            existing.remindersMode != saved.remindersMode.name
         if (pictures == null) {
             dao.upsert(saved.toEntity())
+            watcher?.saved(saved.id, new = existing == null, eventsChanged)
             return saved
         }
         val old = dao.images(card.id)
@@ -109,6 +140,7 @@ class CardRepository(
             withContext(Dispatchers.IO) { images.delete(adopted) }
             throw e
         }
+        watcher?.saved(saved.id, new = existing == null, eventsChanged)
         val kept = rows.map { it.fileName }.toSet()
         withContext(Dispatchers.IO) { images.delete(old.map { it.fileName }.filter { it !in kept }) }
         return saved.copy(pictures = rows.size)
@@ -119,20 +151,53 @@ class CardRepository(
     /** The manual order, first to last (SPEC §9). */
     suspend fun reorder(ids: List<String>) = dao.reorder(ids)
 
-    /** Deletes the card and offers "Undo" on the home screen. */
-    suspend fun delete(id: String) {
-        dao.deleteAndKeep(id)?.let { deletions.send(it) }
+    /**
+     * Deletes the card and offers "Undo" on the home screen. With [removeEvents] its calendar events
+     * go too, once "Undo" is over.
+     */
+    suspend fun delete(id: String, removeEvents: Boolean = false) {
+        dao.deleteAndKeep(id)?.let {
+            watcher?.listChanged(id)
+            deletions.send(it.copy(removeEvents = removeEvents))
+        }
     }
 
-    suspend fun restore(deleted: DeletedCard) = dao.restore(deleted)
+    suspend fun restore(deleted: DeletedCard) {
+        watcher?.beforeChange()
+        dao.restore(deleted)
+        watcher?.listChanged(deleted.card.id)
+    }
 
     /**
-     * The undo time is over: the card's pictures go too (alarms in Phase 6). Shortcuts follow the
-     * list on their own (`SyncShortcuts`), so "Undo" brings a pinned one back.
+     * The undo time is over: the card's pictures go too, and its calendar events if asked.
+     * Shortcuts follow the list on their own (`SyncShortcuts`), so "Undo" brings a pinned one back.
      */
     fun finishDelete(deleted: DeletedCard) {
+        watcher?.deleteFinished(deleted)
         if (deleted.images.isEmpty()) return
         scope.launch(Dispatchers.IO) { images.delete(deleted.images.map { it.fileName }) }
+    }
+
+    /** True while the card has events in the phone's calendar. */
+    fun observeInCalendar(id: String): Flow<Boolean> = dao.observeInCalendar(id)
+
+    suspend fun inCalendar(id: String): Boolean = dao.calendarEvents(id).isNotEmpty()
+
+    /** The card's own reminders (used when its mode is CUSTOM), the earliest first. */
+    fun observeReminders(id: String): Flow<List<Reminder>> = dao.observeReminders(id).map { it.toReminders() }
+
+    suspend fun reminders(id: String): List<Reminder> = dao.reminders(id).toReminders()
+
+    /**
+     * Sets how the card is reminded (SPEC §11.1): [mode], its own list (kept for later also when the
+     * mode is not CUSTOM) and its own [time] of day, or null for the one from settings.
+     */
+    suspend fun setReminders(id: String, mode: RemindersMode, own: List<Reminder>, time: LocalTime?) {
+        watcher?.beforeChange()
+        val card = dao.get(id) ?: return
+        val updated = card.copy(remindersMode = mode.name, expiryTime = time?.toString(), updatedAt = clock())
+        dao.saveReminders(updated, Reminders.sorted(own).map { CardReminderEntity(id, it.amount, it.unit.name) })
+        watcher?.saved(id, new = false, eventsChanged = true)
     }
 
     /** At start: pictures that no card has any more, and waiting ones left behind (ImageStore.sweep). */
@@ -141,6 +206,13 @@ class CardRepository(
         withContext(Dispatchers.IO) { images.sweep(kept) }
     }
 }
+
+internal fun List<CardReminderEntity>.toReminders(): List<Reminder> = Reminders.sorted(
+    mapNotNull { row ->
+        val unit = ReminderUnit.fromName(row.unit) ?: return@mapNotNull null
+        row.amount.takeIf { it in 1..Reminder.MAX_AMOUNT }?.let { Reminder(it, unit) }
+    },
+)
 
 /** A stored picture of a card: a side, or a passport page. */
 data class CardPicture(val side: PictureSide, val fileName: String, val width: Int, val height: Int)

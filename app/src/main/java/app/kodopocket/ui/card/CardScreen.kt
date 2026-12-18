@@ -30,6 +30,8 @@ import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.ScreenRotation
@@ -93,10 +95,13 @@ import app.kodopocket.ui.common.SystemBarIcons
 import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.barcodeSize
 import app.kodopocket.ui.common.cardColors
+import app.kodopocket.ui.common.expiryText
+import app.kodopocket.ui.common.formatDate
 import app.kodopocket.ui.common.rememberBarcode
 import app.kodopocket.ui.document.DocumentScreen
 import app.kodopocket.ui.document.PictureViewer
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -129,7 +134,7 @@ private class Loaded(val card: Card?)
  * code. Every visit counts once for the "most used" order (SPEC §9).
  */
 @Composable
-fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
+fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit, onReminders: (String) -> Unit) {
     val container = appContainer()
     val repository = container.cards
     val state by remember(cardId) { repository.observe(cardId).map(::Loaded) }
@@ -156,13 +161,20 @@ fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     LockGate(locked = card.locked, title = card.title, onBack = onBack) {
         if (card.kind.opensAtTill) {
-            TillScreen(card, usage = if (counted) usageText(card.useCount, usedBefore) else null, onBack = onBack, onEdit = onEdit)
+            TillScreen(
+                card,
+                usage = if (counted) usageText(card.useCount, usedBefore) else null,
+                onBack = onBack,
+                onEdit = onEdit,
+                onReminders = { onReminders(card.id) },
+            )
         } else {
             DocumentScreen(
                 card = card,
                 onBack = onBack,
                 onEdit = { onEdit(card.id) },
                 onFavorite = { scope.launch { repository.setFavorite(card.id, !card.favorite) } },
+                onReminders = { onReminders(card.id) },
             )
         }
     }
@@ -173,7 +185,7 @@ fun CardScreen(cardId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
  * on, and turning it sideways for long codes.
  */
 @Composable
-private fun TillScreen(card: Card, usage: String?, onBack: () -> Unit, onEdit: (String) -> Unit) {
+private fun TillScreen(card: Card, usage: String?, onBack: () -> Unit, onEdit: (String) -> Unit, onReminders: () -> Unit) {
     val container = appContainer()
     val repository = container.cards
     val fullBrightness by container.settings.fullBrightness.collectAsStateWithLifecycle()
@@ -242,6 +254,7 @@ private fun TillScreen(card: Card, usage: String?, onBack: () -> Unit, onEdit: (
                         if (!shortcuts.pin(card)) scope.launch { snackbar.showSnackbar(pinFailed) }
                     }) else null,
                     onPictures = if (pictures.isNotEmpty()) ({ zoomed = true }) else null,
+                    onReminders = if (card.expiryDate != null) onReminders else null,
                 )
             }
         }
@@ -296,6 +309,7 @@ private fun Upright(
     onCopy: (() -> Unit)?,
     onPin: (() -> Unit)?,
     onPictures: (() -> Unit)?,
+    onReminders: (() -> Unit)?,
 ) {
     val tile = tileColor(card.color)
     Column(
@@ -380,6 +394,8 @@ private fun Upright(
                     onPin?.let { Tile(Icons.AutoMirrored.Rounded.AddToHomeScreen, R.string.pin_short, tile, it) }
                 }
             }
+
+            if (onReminders != null) card.expiryDate?.let { lastDay -> ExpiryRow(lastDay, tile, onReminders) }
 
             card.note?.let { note ->
                 Text(
@@ -535,6 +551,32 @@ private fun RowScope.Tile(icon: ImageVector, label: Int, color: Color, onClick: 
                 textAlign = TextAlign.Center,
                 maxLines = 2,
             )
+        }
+    }
+}
+
+/** "Valid until 3. 10. 2029. · 2 years left", opening the card's reminders (SPEC §11). */
+@Composable
+private fun ExpiryRow(lastDay: LocalDate, color: Color, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = color,
+        contentColor = LocalContentColor.current,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(Icons.Outlined.Notifications, contentDescription = null, modifier = Modifier.size(22.dp))
+            Column(Modifier.weight(1f)) {
+                Text("${stringResource(R.string.field_valid_until)} ${formatDate(lastDay)}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(expiryText(lastDay).first, fontSize = 13.sp)
+            }
+            Text(stringResource(R.string.reminders_title), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(20.dp))
         }
     }
 }

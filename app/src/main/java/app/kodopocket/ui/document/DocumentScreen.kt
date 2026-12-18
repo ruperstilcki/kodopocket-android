@@ -74,6 +74,7 @@ import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.barcodeSize
 import app.kodopocket.ui.common.cardColors
 import app.kodopocket.ui.common.expiryText
+import app.kodopocket.ui.reminders.RemindersPanel
 import app.kodopocket.ui.common.formatDate
 import app.kodopocket.ui.common.kindLabel
 import app.kodopocket.ui.common.rememberBarcode
@@ -84,12 +85,12 @@ private val Ink = Color(0xFF111418)
 
 /**
  * A document (SPEC §12) or a bank card (SPEC §5.1): its pictures to turn over and zoom, the fields
- * with "Copy", the expiry date in orange when close and in red when past, and its code if it has
- * one. A bank card shows its number and CVV masked until "Show"; copies are cleared after a minute.
+ * with "Copy", the expiry date in orange when close and in red when past, its reminders and
+ * "Add to calendar" (SPEC §11), and its code if it has one. A bank card shows its number and CVV masked until "Show"; copies are cleared after a minute.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DocumentScreen(card: Card, onBack: () -> Unit, onEdit: () -> Unit, onFavorite: () -> Unit) {
+fun DocumentScreen(card: Card, onBack: () -> Unit, onEdit: () -> Unit, onFavorite: () -> Unit, onReminders: () -> Unit) {
     val container = appContainer()
     val context = LocalContext.current
     val pictures by produceState(emptyList<CardPicture>(), card.id, card.updatedAt) {
@@ -155,6 +156,7 @@ fun DocumentScreen(card: Card, onBack: () -> Unit, onEdit: () -> Unit, onFavorit
                     }
                     DocumentFields(card, onCopy = copy)
                 }
+                RemindersPanel(card, snackbar, onEdit = onReminders)
                 card.code?.let { code ->
                     val matrix = rememberBarcode(code)
                     if (matrix != null) {

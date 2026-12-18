@@ -12,6 +12,17 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
+    <!-- Expiry reminders (SPEC §11): notifications, asked for when the first card with an expiry
+         date is saved (Android 13+), and the alarm set again after the phone restarts. No exact
+         alarms: an inexact one with a 10-minute window needs no permission. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Calendar events for expiry dates (SPEC §11.4), asked for on the first "Add to calendar".
+         Without it the calendar app opens with the event filled in. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+
     <!-- Auto Backup (SPEC §14.1): database, images and settings, only end-to-end encrypted. -->
     <application
         android:name=".KodoPocketApp"
@@ -42,6 +53,19 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
+
+        <!-- The reminder alarm, and setting it again after a restart, a clock or time zone change
+             and an update (SPEC §11.3). Only the system and the app itself can reach it. -->
+        <receiver
+            android:name=".reminders.ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

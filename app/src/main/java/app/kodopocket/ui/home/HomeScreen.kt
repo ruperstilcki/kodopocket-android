@@ -100,6 +100,7 @@ import app.kodopocket.domain.CardList
 import app.kodopocket.domain.CardOrder
 import app.kodopocket.security.AppLock
 import app.kodopocket.ui.common.CardTile
+import app.kodopocket.ui.common.DeleteCardDialog
 import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.cardSubtitle
 import app.kodopocket.ui.common.rememberPicturePicker
@@ -285,11 +286,12 @@ fun HomeScreen(
     }
 
     cards?.firstOrNull { it.id == deleteId }?.let { card ->
-        DeleteDialog(
+        DeleteCardDialog(
+            cardId = card.id,
             title = card.title,
-            onConfirm = {
+            onConfirm = { removeEvents ->
                 deleteId = null
-                scope.launch { repository.delete(card.id) }
+                scope.launch { repository.delete(card.id, removeEvents) }
             },
             onDismiss = { deleteId = null },
         )
@@ -624,21 +626,6 @@ private fun CardActionsSheet(
             )
         }
     }
-}
-
-@Composable
-private fun DeleteDialog(title: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.delete_title, title)) },
-        text = { Text(stringResource(R.string.delete_text)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
 }
 
 @Composable

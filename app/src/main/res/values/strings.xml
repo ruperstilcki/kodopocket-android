@@ -303,4 +303,112 @@
         <item quantity="one">%d month</item>
         <item quantity="other">%d months</item>
     </plurals>
+
+    <!-- Podsetnici za istek i kalendar (SPEC §11) -->
+    <plurals name="reminder_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="reminder_hours_in">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="reminder_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="reminder_days_in">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="reminder_weeks">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+    <plurals name="reminder_weeks_in">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+    <plurals name="reminder_months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="reminder_months_in">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <string name="reminder_before">%s before</string>
+    <string name="reminders_none">No reminders</string>
+    <string name="list_last">%1$s and %2$s</string>
+    <string name="quoted">“%s”</string>
+    <string name="date_at_time">%1$s at %2$s</string>
+    <string name="channel_expiry">Expiry reminders</string>
+    <string name="channel_expiry_hint">When a document or card is about to expire</string>
+    <string name="notify_expires_in">%1$s expires in %2$s</string>
+    <string name="notify_expired">%s is no longer valid</string>
+    <string name="notify_valid_until">Valid until %s</string>
+    <string name="notify_last_day">Last valid day: %s</string>
+    <string name="notify_public">Expiry reminder</string>
+    <string name="event_expiry">Expires: %s</string>
+    <string name="event_early">Expires in %1$s: %2$s</string>
+    <string name="reminders_title">Reminders</string>
+    <string name="reminders_subtitle">%1$s · valid until %2$s</string>
+    <string name="reminders_mode_default">Default</string>
+    <string name="reminders_mode_default_hint">%s (settings)</string>
+    <string name="reminders_mode_custom_document">Just for this document</string>
+    <string name="reminders_mode_custom_card">Just for this card</string>
+    <string name="reminders_mode_custom_hint">You choose how many and when</string>
+    <string name="reminders_mode_off">Off</string>
+    <string name="reminders_mode_off_hint">No expiry notifications</string>
+    <string name="reminders_off_text">No notifications come for it, and the calendar event has no reminders.</string>
+    <string name="reminders_empty">No reminders yet. Add one below; “no longer valid” comes anyway.</string>
+    <string name="reminder_remove">Remove reminder</string>
+    <string name="reminder_amount">How many</string>
+    <string name="reminder_unit">Unit</string>
+    <string name="unit_hours_before">hours before</string>
+    <string name="unit_days_before">days before</string>
+    <string name="unit_weeks_before">weeks before</string>
+    <string name="unit_months_before">months before</string>
+    <string name="reminder_add">Add</string>
+    <string name="reminder_passed">passed</string>
+    <string name="reminder_expired_row">No longer valid</string>
+    <string name="expiry_time">Expiry time</string>
+    <string name="expiry_time_hint">Reminders count back from it</string>
+    <string name="expiry_time_default">As in settings</string>
+    <string name="calendar_switch">Add to the phone’s calendar</string>
+    <string name="calendar_choose">Choose a calendar</string>
+    <string name="calendar_long_one">Google Calendar allows reminders at most 4 weeks ahead. So %s becomes an event of its own on that day.</string>
+    <string name="calendar_long_many">Google Calendar allows reminders at most 4 weeks ahead. So %s become events of their own on those days.</string>
+    <string name="calendar_add">Add to calendar</string>
+    <string name="calendar_in">In the calendar</string>
+    <string name="calendar_added">Added to calendar %s</string>
+    <string name="calendar_failed">The calendar did not take the event</string>
+    <string name="calendar_none_title">No calendar to write to</string>
+    <string name="calendar_none">The phone has no calendar that takes new events. You can add the event in the calendar app yourself, without the app’s reminders.</string>
+    <string name="calendar_open_app">Open calendar app</string>
+    <string name="calendar_no_app">There is no calendar app on the phone</string>
+    <string name="calendar_pick_title">Which calendar?</string>
+    <string name="calendar_pick_hint">The events go there; a Google account’s calendar shows them on your computer too.</string>
+    <string name="default_reminders_title">Default reminders</string>
+    <string name="default_reminders_hint">For every card with an expiry date that has no list of its own.</string>
+    <string name="upcoming_none">No reminders ahead</string>
+    <string name="delete_events">Also delete its calendar events</string>
+    <string name="section_reminders">Reminders</string>
+    <string name="settings_calendar">Calendar</string>
+    <string name="settings_calendar_none">Not chosen</string>
+    <string name="settings_auto_calendar">Add to calendar on its own</string>
+    <string name="settings_auto_calendar_hint">New cards with an expiry date</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_on">On</string>
+    <string name="settings_notifications_off">Off · tap to turn on</string>
+    <string name="settings_battery">Battery saving</string>
+    <string name="settings_battery_hint">So notifications come on time</string>
+    <string name="battery_title">So reminders come on time</string>
+    <string name="battery_text">Some phones stop apps in the background to save battery, so a reminder comes late or not at all. Turn off battery limits for KodoPocket:</string>
+    <string name="battery_general">Most phones: Settings → Apps → KodoPocket → Battery → “Unrestricted”.</string>
+    <string name="battery_xiaomi">Xiaomi, Redmi, POCO: Settings → Apps → Manage apps → KodoPocket → Battery saver → “No restrictions”, and turn on “Autostart”.</string>
+    <string name="battery_samsung">Samsung: Settings → Battery → Background usage limits → make sure KodoPocket is not among sleeping or deep sleeping apps.</string>
+    <string name="battery_huawei">Huawei, Honor: Settings → Battery → App launch → KodoPocket → turn off “Manage automatically” and leave all three switches on.</string>
+    <string name="battery_note">Menu names differ between models and system versions.</string>
+    <string name="battery_open">Open app settings</string>
 </resources>

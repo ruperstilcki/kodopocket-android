@@ -42,5 +42,8 @@ import kotlinx.serialization.Serializable
 /** A code from a picture (SPEC §7.2); [uri] is the picture's `content:` address. */
 @Serializable data class PictureRoute(val uri: String)
 
+/** Expiry reminders (SPEC §11.1): of a card, or the default list from settings when [id] is null. */
+@Serializable data class RemindersRoute(val id: String? = null)
+
 /** Manual order of the list (SPEC §9). */
 @Serializable data object ReorderRoute

@@ -3,6 +3,9 @@ package app.kodopocket.data
 import android.content.Context
 import androidx.core.content.edit
 import app.kodopocket.domain.CardOrder
+import app.kodopocket.domain.Reminder
+import app.kodopocket.domain.Reminders
+import java.time.LocalTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -56,8 +59,67 @@ class Settings(context: Context) {
         _fullBrightness.value = on
     }
 
+    private val _defaultReminders = MutableStateFlow(
+        Reminders.decode(prefs.getString(KEY_DEFAULT_REMINDERS, null)) ?: Reminders.DEFAULT_LIST,
+    )
+
+    /** The reminders of every card that has no list of its own (SPEC §11.1). */
+    val defaultReminders: StateFlow<List<Reminder>> = _defaultReminders.asStateFlow()
+
+    fun setDefaultReminders(list: List<Reminder>) {
+        val sorted = Reminders.sorted(list)
+        prefs.edit { putString(KEY_DEFAULT_REMINDERS, Reminders.encode(sorted)) }
+        _defaultReminders.value = sorted
+    }
+
+    private val _reminderTime = MutableStateFlow(
+        prefs.getString(KEY_REMINDER_TIME, null)?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: Reminders.DEFAULT_TIME,
+    )
+
+    /** The time of day of the expiry moment, unless a card has its own (SPEC §11.1). */
+    val reminderTime: StateFlow<LocalTime> = _reminderTime.asStateFlow()
+
+    fun setReminderTime(time: LocalTime) {
+        prefs.edit { putString(KEY_REMINDER_TIME, time.toString()) }
+        _reminderTime.value = time
+    }
+
+    private val _calendarId = MutableStateFlow(prefs.getLong(KEY_CALENDAR, NO_CALENDAR).takeIf { it != NO_CALENDAR })
+
+    /**
+     * The phone calendar the events go to (SPEC §11.4), or null before one is chosen. Its id belongs
+     * to this phone: after a restore it may point to nothing, which counts as none.
+     */
+    val calendarId: StateFlow<Long?> = _calendarId.asStateFlow()
+
+    fun setCalendarId(id: Long?) {
+        prefs.edit { if (id == null) remove(KEY_CALENDAR) else putLong(KEY_CALENDAR, id) }
+        _calendarId.value = id
+    }
+
+    private val _autoCalendar = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CALENDAR, false))
+
+    /** New cards with an expiry date go into the calendar on their own. */
+    val autoCalendar: StateFlow<Boolean> = _autoCalendar.asStateFlow()
+
+    fun setAutoCalendar(on: Boolean) {
+        prefs.edit { putBoolean(KEY_AUTO_CALENDAR, on) }
+        _autoCalendar.value = on
+    }
+
+    /** The app asked once for notifications (Android 13+), when the first card with an expiry was saved. */
+    var notificationsAsked: Boolean
+        get() = prefs.getBoolean(KEY_NOTIFICATIONS_ASKED, false)
+        set(value) = prefs.edit { putBoolean(KEY_NOTIFICATIONS_ASKED, value) }
+
     companion object {
         private const val FILE = "settings"
+        private const val KEY_DEFAULT_REMINDERS = "defaultReminders"
+        private const val KEY_REMINDER_TIME = "reminderTime"
+        private const val KEY_CALENDAR = "calendarId"
+        private const val KEY_AUTO_CALENDAR = "autoCalendar"
+        private const val KEY_NOTIFICATIONS_ASKED = "notificationsAsked"
+        private const val NO_CALENDAR = -1L
         private const val KEY_LANGUAGE = "language"
         private const val KEY_LANGUAGE_CHOSEN = "languageChosen"
         private const val KEY_THEME = "theme"

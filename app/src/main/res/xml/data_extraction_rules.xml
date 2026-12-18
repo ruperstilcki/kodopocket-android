@@ -2,7 +2,8 @@
 <!--
     Android 12+ (SPEC §14.1). Cloud backups only when they are end-to-end encrypted (the phone has
     a screen lock); device-to-device transfer carries the same. Cache and no_backup are never
-    included; tmp/ holds scanner and import files that are deleted anyway.
+    included; tmp/ holds scanner and import files that are deleted anyway. alarms.xml is when
+    reminders were last given, which belongs to this phone only.
 -->
 <data-extraction-rules>
     <cloud-backup disableIfNoEncryptionCapabilities="true">
@@ -10,11 +11,13 @@
         <include domain="file" path="." />
         <include domain="sharedpref" path="." />
         <exclude domain="file" path="tmp/" />
+        <exclude domain="sharedpref" path="alarms.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="." />
         <include domain="file" path="." />
         <include domain="sharedpref" path="." />
         <exclude domain="file" path="tmp/" />
+        <exclude domain="sharedpref" path="alarms.xml" />
     </device-transfer>
 </data-extraction-rules>

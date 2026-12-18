@@ -304,4 +304,120 @@
         <item quantity="few">%d mes.</item>
         <item quantity="other">%d mes.</item>
     </plurals>
+
+    <!-- Podsetnici za istek i kalendar (SPEC §11) -->
+    <plurals name="reminder_hours">
+        <item quantity="one">%d sat</item>
+        <item quantity="few">%d sata</item>
+        <item quantity="other">%d sati</item>
+    </plurals>
+    <plurals name="reminder_hours_in">
+        <item quantity="one">%d sat</item>
+        <item quantity="few">%d sata</item>
+        <item quantity="other">%d sati</item>
+    </plurals>
+    <plurals name="reminder_days">
+        <item quantity="one">%d dan</item>
+        <item quantity="few">%d dana</item>
+        <item quantity="other">%d dana</item>
+    </plurals>
+    <plurals name="reminder_days_in">
+        <item quantity="one">%d dan</item>
+        <item quantity="few">%d dana</item>
+        <item quantity="other">%d dana</item>
+    </plurals>
+    <plurals name="reminder_weeks">
+        <item quantity="one">%d nedelja</item>
+        <item quantity="few">%d nedelje</item>
+        <item quantity="other">%d nedelja</item>
+    </plurals>
+    <plurals name="reminder_weeks_in">
+        <item quantity="one">%d nedelju</item>
+        <item quantity="few">%d nedelje</item>
+        <item quantity="other">%d nedelja</item>
+    </plurals>
+    <plurals name="reminder_months">
+        <item quantity="one">%d mesec</item>
+        <item quantity="few">%d meseca</item>
+        <item quantity="other">%d meseci</item>
+    </plurals>
+    <plurals name="reminder_months_in">
+        <item quantity="one">%d mesec</item>
+        <item quantity="few">%d meseca</item>
+        <item quantity="other">%d meseci</item>
+    </plurals>
+    <string name="reminder_before">%s pre</string>
+    <string name="reminders_none">Bez podsetnika</string>
+    <string name="list_last">%1$s i %2$s</string>
+    <string name="quoted">„%s“</string>
+    <string name="date_at_time">%1$s u %2$s</string>
+    <string name="channel_expiry">Podsetnici za istek</string>
+    <string name="channel_expiry_hint">Kada dokument ili kartica uskoro ističe</string>
+    <string name="notify_expires_in">%1$s ističe za %2$s</string>
+    <string name="notify_expired">%s više ne važi</string>
+    <string name="notify_valid_until">Važi do %s</string>
+    <string name="notify_last_day">Poslednji dan važenja: %s</string>
+    <string name="notify_public">Podsetnik za istek</string>
+    <string name="event_expiry">Ističe: %s</string>
+    <string name="event_early">Za %1$s ističe: %2$s</string>
+    <string name="reminders_title">Podsetnici</string>
+    <string name="reminders_subtitle">%1$s · važi do %2$s</string>
+    <string name="reminders_mode_default">Podrazumevani</string>
+    <string name="reminders_mode_default_hint">%s (podešavanja)</string>
+    <string name="reminders_mode_custom_document">Posebni za ovaj dokument</string>
+    <string name="reminders_mode_custom_card">Posebni za ovu karticu</string>
+    <string name="reminders_mode_custom_hint">Biraš koliko i kada</string>
+    <string name="reminders_mode_off">Isključeni</string>
+    <string name="reminders_mode_off_hint">Bez obaveštenja o isteku</string>
+    <string name="reminders_off_text">Za nju ne stižu obaveštenja, a događaj u kalendaru nema podsetnike.</string>
+    <string name="reminders_empty">Još nema podsetnika. Dodaj ih ispod; „više ne važi“ stiže u svakom slučaju.</string>
+    <string name="reminder_remove">Ukloni podsetnik</string>
+    <string name="reminder_amount">Koliko</string>
+    <string name="reminder_unit">Jedinica</string>
+    <string name="unit_hours_before">sati pre</string>
+    <string name="unit_days_before">dana pre</string>
+    <string name="unit_weeks_before">nedelja pre</string>
+    <string name="unit_months_before">meseci pre</string>
+    <string name="reminder_add">Dodaj</string>
+    <string name="reminder_passed">prošao</string>
+    <string name="reminder_expired_row">Više ne važi</string>
+    <string name="expiry_time">Vreme isteka</string>
+    <string name="expiry_time_hint">Od njega se računaju podsetnici</string>
+    <string name="expiry_time_default">Kao u podešavanjima</string>
+    <string name="calendar_switch">Upiši u kalendar telefona</string>
+    <string name="calendar_choose">Izaberi kalendar</string>
+    <string name="calendar_long_one">Google kalendar dozvoljava podsetnik najviše 4 nedelje unapred. Zato %s postaje poseban događaj tog dana.</string>
+    <string name="calendar_long_many">Google kalendar dozvoljava podsetnik najviše 4 nedelje unapred. Zato %s postaju posebni događaji tih dana.</string>
+    <string name="calendar_add">Dodaj u kalendar</string>
+    <string name="calendar_in">U kalendaru</string>
+    <string name="calendar_added">Dodato u kalendar %s</string>
+    <string name="calendar_failed">Kalendar nije primio događaj</string>
+    <string name="calendar_none_title">Nema kalendara za upis</string>
+    <string name="calendar_none">Na telefonu nema kalendara u koji može da se upiše događaj. Možeš sam da ga dodaš u aplikaciji za kalendar, bez podsetnika iz aplikacije.</string>
+    <string name="calendar_open_app">Otvori kalendar</string>
+    <string name="calendar_no_app">Na telefonu nema aplikacije za kalendar</string>
+    <string name="calendar_pick_title">U koji kalendar?</string>
+    <string name="calendar_pick_hint">Tamo idu događaji; kalendar sa Google naloga ih pokazuje i na računaru.</string>
+    <string name="default_reminders_title">Podrazumevani podsetnici</string>
+    <string name="default_reminders_hint">Za sve kartice sa datumom isteka koje nemaju svoju listu.</string>
+    <string name="upcoming_none">Nema predstojećih podsetnika</string>
+    <string name="delete_events">Obriši i događaje iz kalendara</string>
+    <string name="section_reminders">Podsetnici</string>
+    <string name="settings_calendar">Kalendar</string>
+    <string name="settings_calendar_none">Nije izabran</string>
+    <string name="settings_auto_calendar">Automatski dodaj u kalendar</string>
+    <string name="settings_auto_calendar_hint">Nove kartice sa datumom isteka</string>
+    <string name="settings_notifications">Obaveštenja</string>
+    <string name="settings_notifications_on">Uključena</string>
+    <string name="settings_notifications_off">Isključena · dodirni da uključiš</string>
+    <string name="settings_battery">Štednja baterije</string>
+    <string name="settings_battery_hint">Da obaveštenja stižu na vreme</string>
+    <string name="battery_title">Da podsetnici stižu na vreme</string>
+    <string name="battery_text">Neki telefoni zaustavljaju aplikacije u pozadini da bi štedeli bateriju, pa podsetnik stigne kasnije ili ne stigne. Za KodoPocket isključi ograničenje baterije:</string>
+    <string name="battery_general">Većina telefona: Podešavanja → Aplikacije → KodoPocket → Baterija → „Bez ograničenja“.</string>
+    <string name="battery_xiaomi">Xiaomi, Redmi, POCO: Podešavanja → Aplikacije → Upravljanje aplikacijama → KodoPocket → Ušteda baterije → „Bez ograničenja“, i uključi „Automatsko pokretanje“.</string>
+    <string name="battery_samsung">Samsung: Podešavanja → Baterija → Ograničenja upotrebe u pozadini → proveri da KodoPocket nije među aplikacijama u mirovanju ili dubokom mirovanju.</string>
+    <string name="battery_huawei">Huawei, Honor: Podešavanja → Baterija → Pokretanje aplikacija → KodoPocket → isključi „Upravljaj automatski“ i ostavi uključena sva tri prekidača.</string>
+    <string name="battery_note">Nazivi menija se razlikuju po modelu i verziji sistema.</string>
+    <string name="battery_open">Otvori podešavanja aplikacije</string>
 </resources>
