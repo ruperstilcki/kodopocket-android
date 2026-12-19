@@ -48,6 +48,7 @@ import app.kodopocket.ui.common.CardBadge
 import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.cardColors
 import app.kodopocket.ui.common.cardSubtitle
+import app.kodopocket.ui.common.readingSidePadding
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
@@ -110,8 +111,8 @@ fun ReorderScreen(onBack: () -> Unit) {
         LazyColumn(
             state = listState,
             contentPadding = PaddingValues(
-                start = 20.dp,
-                end = 20.dp,
+                start = readingSidePadding(),
+                end = readingSidePadding(),
                 top = padding.calculateTopPadding() + 4.dp,
                 bottom = padding.calculateBottomPadding() + 24.dp,
             ),

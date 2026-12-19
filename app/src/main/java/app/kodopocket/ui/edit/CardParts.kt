@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -228,7 +229,8 @@ internal fun ColorChoice(color: Int, onPick: (Int) -> Unit, onOther: () -> Unit,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         CardLook.palette.withIndex().chunked(8).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // As wide as the screen on a phone; on a wider one the circles stop growing at 52 dp.
+            Row(Modifier.widthIn(max = 458.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 row.forEach { (index, swatch) ->
                     Swatch(
                         color = swatch,

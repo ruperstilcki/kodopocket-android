@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -83,7 +84,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -205,8 +208,13 @@ fun HomeScreen(
                 return@Column
             }
 
-            SearchField(query, onChange = { query = it })
-            FilterChips(filter, onPick = { filter = it })
+            // A phone on its side has little height: search and filters share a row and scroll away
+            // with the cards, so more than a strip of them shows.
+            val short = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < SHORT_SCREEN.dp
+            if (!short) {
+                SearchField(query, onChange = { query = it })
+                FilterChips(filter, onPick = { filter = it })
+            }
             CardGrid(
                 cards = all,
                 filter = filter,
@@ -218,6 +226,12 @@ fun HomeScreen(
                 },
                 onOpen = onOpenCard,
                 onActions = { actionsId = it },
+                header = if (short) ({
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { SearchField(query, onChange = { query = it }) }
+                        Box(Modifier.weight(1f)) { FilterChips(filter, onPick = { filter = it }) }
+                    }
+                }) else null,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
@@ -388,8 +402,9 @@ private fun orderLabel(order: CardOrder): Int = when (order) {
 
 /**
  * The favorites strip and the grid. With no search and no filter, favorites are in the strip and
- * the grid holds the rest; otherwise the grid holds every match. Two columns on phones, three from
- * 600 dp (tablets, landscape).
+ * the grid holds the rest; otherwise the grid holds every match. A column for every 190 dp of
+ * width: two on phones, four on a phone on its side or a tablet, up to six. [header] scrolls with
+ * the cards.
  */
 @Composable
 private fun CardGrid(
@@ -401,6 +416,7 @@ private fun CardGrid(
     onOpen: (String) -> Unit,
     onActions: (String) -> Unit,
     modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val names = remember(locale) { Collator.getInstance(locale) }
@@ -429,7 +445,7 @@ private fun CardGrid(
     }
 
     BoxWithConstraints(modifier) {
-        val columns = if (maxWidth >= 600.dp) 3 else 2
+        val columns = (maxWidth / COLUMN_DP.dp).toInt().coerceIn(2, 6)
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
             state = gridState,
@@ -438,6 +454,9 @@ private fun CardGrid(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
+            if (header != null) {
+                fullWidthItem("search") { Box(Modifier.bleed(20.dp)) { header() } }
+            }
             if (showStrip) {
                 fullWidthItem("favorites-header") {
                     SectionHeader(
@@ -501,6 +520,12 @@ private fun CardGrid(
     }
 }
 
+/** Below this height (a phone on its side) search and filters scroll away with the cards. */
+private const val SHORT_SCREEN = 480
+
+/** Width per column of cards. */
+private const val COLUMN_DP = 190
+
 private fun LazyGridScope.fullWidthItem(key: String, content: @Composable LazyGridItemScope.() -> Unit) =
     item(key = key, span = { GridItemSpan(maxLineSpan) }, content = content)
 
@@ -523,7 +548,7 @@ private fun SectionHeader(
     Row(
         Modifier
             .fillMaxWidth()
-            .height(40.dp),
+            .heightIn(min = 40.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (star) {

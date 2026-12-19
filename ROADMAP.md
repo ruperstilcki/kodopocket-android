@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** faze 0–7 urađene; provera na telefonu (Xiaomi 13, Android 16) 19. 12. 2026 našla i ispravila 5 grešaka (SPEC §20). Ostaje na telefonu: kasa (Faze 2 i 4), skeniranje kamerom sa pravim karticama (Faza 3), otključavanje otiskom (Faza 5), obaveštenje posle restarta (Faza 6) i izvoz na Google Drive pa uvoz (Faza 7). Sledi Faza 8.
+> **Trenutno:** faze 0–7 urađene; provera na telefonu (Xiaomi 13, Android 16) 19. 12. 2026 našla i ispravila 5 grešaka (SPEC §20). Ostaje na telefonu: kasa (Faze 2 i 4), skeniranje kamerom sa pravim karticama (Faza 3), otključavanje otiskom (Faza 5), obaveštenje posle restarta (Faza 6) i brisanje aplikacije pa uvoz (Faza 7). Faza 8 u toku: pristupačnost, veliki ekrani, pomoć i licence urađeni; sledi Play listing.
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -131,8 +131,8 @@
 
 ## Faza 8: Doterivanje i objava
 
-- [ ] Pristupačnost (TalkBack opisi, kontrast), tablet i horizontalni prikaz
-- [ ] Pomoć: kratki saveti, npr. da screenshot koda koji se menja ne radi na kasi (SPEC §7.2)
+- [x] Pristupačnost (TalkBack opisi, kontrast, tekst od 200 %), tablet i horizontalni prikaz
+- [x] Pomoć: kratki saveti, npr. da screenshot koda koji se menja ne radi na kasi (SPEC §7.2); licence biblioteka (SPEC §16)
 - [ ] Play listing, politika privatnosti, Data safety (SPEC §17)
 - [ ] GitHub repozitorijum `kodopocket-android` (javni, kao ostali), CI
 - [ ] Upload ključ, release na Play (interni test)

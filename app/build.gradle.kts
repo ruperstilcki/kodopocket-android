@@ -1,5 +1,6 @@
 import com.android.build.api.artifact.SingleArtifact
 import java.util.Properties
+import java.util.zip.ZipFile
 
 plugins {
     alias(libs.plugins.android.application)
@@ -154,10 +155,10 @@ abstract class CyrillicStrings : DefaultTask() {
         val KEEP = setOf(
             "KodoPocket", "Google", "Play", "Drive", "Android", "Auto", "Backup", "English",
             "Code", "Codabar", "Aztec", "Data", "Matrix", "Visa", "Mastercard", "Maestro", "DinaCard",
-            "American", "Express", "Xiaomi", "Redmi", "Samsung", "Huawei", "Honor",
+            "American", "Express", "Xiaomi", "Redmi", "Samsung", "Huawei", "Honor", "Kit", "Wi", "Fi", "Downloads",
         )
         // Words where "nj", "lj" or "dž" are two letters, not one, and loanwords written as spoken.
-        val EXCEPTIONS = mapOf("screenshot" to "скриншот", "clipboard" to "клипборд", "injekc" to "инјекц", "konjunk" to "конјунк", "nadživ" to "наджив", "podžup" to "поджуп")
+        val EXCEPTIONS = mapOf("screenshot" to "скриншот", "backup" to "бекап", "clipboard" to "клипборд", "injekc" to "инјекц", "konjunk" to "конјунк", "nadživ" to "наджив", "podžup" to "поджуп")
         val DIGRAPHS = mapOf(
             "Lj" to "Љ", "LJ" to "Љ", "lj" to "љ", "Nj" to "Њ", "NJ" to "Њ", "nj" to "њ",
             "Dž" to "Џ", "DŽ" to "Џ", "dž" to "џ",
@@ -188,6 +189,142 @@ abstract class CheckNoInternet : DefaultTask() {
     }
 }
 
+/**
+ * The licenses of every library in the app, for the "Licenses" screen (SPEC §16), as
+ * `assets/licenses.json`: each library group with its license, and the notices that Google's ML Kit
+ * and Play services AARs carry for what they contain inside. A library whose group is not in
+ * [LICENSES] fails the build, so a new one cannot ship without its license.
+ */
+abstract class Licenses : DefaultTask() {
+    /** "group:name<TAB>path" of each library's AAR, or its JAR when it has no AAR. */
+    @get:Input
+    abstract val artifacts: ListProperty<String>
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val files: ConfigurableFileCollection
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val apache: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val texts = mutableListOf(apache.get().asFile.readText())
+        val textIndex = mutableMapOf(normal(texts[0]) to 0)
+        fun textOf(text: String): Int =
+            if (isApache(text)) 0 else textIndex.getOrPut(normal(text)) { texts.add(text.trim()); texts.lastIndex }
+
+        val byModule = artifacts.get().map { it.split('\t') }.associate { (module, path) -> module to File(path) }
+        // One group can have two licenses (Play services: the SDK license, and ML Kit's terms).
+        val groups = sortedMapOf<String, MutableList<String>>()
+        val licenseOfGroup = mutableMapOf<String, License>()
+        val notices = sortedMapOf<String, Int>(String.CASE_INSENSITIVE_ORDER)
+        val unknown = mutableListOf<String>()
+
+        for ((module, file) in byModule.toSortedMap()) {
+            val (group, name) = module.split(':')
+            val license = LICENSES.firstOrNull { (key, _) ->
+                if (':' in key) module.startsWith(key) else group == key || group.startsWith("$key.")
+            }?.second ?: run { unknown += module; continue }
+            val key = "$group\t${license.name}"
+            groups.getOrPut(key) { mutableListOf() } += name.removeSuffix("-android")
+            licenseOfGroup[key] = license
+            ZipFile(file).use { zip ->
+                if (license.fromJar) {
+                    val entry = zip.entries().asSequence().firstOrNull { it.name.matches(Regex("META-INF/LICENSE(\\.txt)?")) }
+                        ?: error("$module: no META-INF/LICENSE in ${file.name} for its ${license.name}")
+                    license.text = textOf(zip.getInputStream(entry).reader().readText())
+                }
+                val index = zip.getEntry("third_party_licenses.json") ?: return@use
+                val all = zip.getInputStream(zip.getEntry("third_party_licenses.txt")).readBytes()
+                @Suppress("UNCHECKED_CAST")
+                val parts = groovy.json.JsonSlurper().parse(zip.getInputStream(index).reader()) as Map<String, Map<String, Int>>
+                for ((library, at) in parts) {
+                    val start = at.getValue("start")
+                    notices.putIfAbsent(library, textOf(String(all, start, at.getValue("length"), Charsets.UTF_8)))
+                }
+            }
+        }
+        check(unknown.isEmpty()) { "No license known for $unknown: add their group to LICENSES in app/build.gradle.kts." }
+
+        val json = buildString {
+            append("{\"texts\":[").append(texts.joinToString(",") { quote(it) }).append("],")
+            append("\"groups\":[")
+            append(groups.entries.joinToString(",") { (key, names) ->
+                val license = licenseOfGroup.getValue(key)
+                "{\"group\":${quote(key.substringBefore('\t'))},\"modules\":[${names.distinct().joinToString(",") { quote(it) }}]," +
+                    "\"license\":${quote(license.name)}," +
+                    (license.text?.let { "\"text\":$it" } ?: "\"url\":${quote(license.url!!)}") + "}"
+            })
+            append("],\"notices\":[")
+            append(notices.entries.joinToString(",") { (name, text) -> "{\"name\":${quote(name)},\"text\":$text}" })
+            append("]}")
+        }
+        val dir = outputDir.get().asFile
+        dir.mkdirs()
+        dir.resolve("licenses.json").writeText(json)
+    }
+
+    private fun normal(text: String) = text.split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
+
+    private fun isApache(text: String): Boolean {
+        val t = normal(text)
+        return ("Apache License" in t && "Version 2.0, January 2004" in t) ||
+            t.matches(Regex("https?://www\\.apache\\.org/licenses/LICENSE-2\\.0(\\.txt|\\.html)?"))
+    }
+
+    private fun quote(text: String) = buildString {
+        append('"')
+        for (c in text) when {
+            c == '"' -> append("\\\"")
+            c == '\\' -> append("\\\\")
+            c == '\n' -> append("\\n")
+            c < ' ' -> append("\\u%04x".format(c.code))
+            else -> append(c)
+        }
+        append('"')
+    }
+
+    /** A license: its full text (index in "texts"), or a link for Google's terms, which are not open source. */
+    class License(val name: String, val url: String? = null, val fromJar: Boolean = false, var text: Int? = null)
+
+    private companion object {
+        val APACHE get() = License("Apache License 2.0", text = 0)
+        val ANDROID_SDK get() = License("Android Software Development Kit License", url = "https://developer.android.com/studio/terms")
+
+        /**
+         * Group (or its prefix), or "group:name" prefix, to license, checked in each library's POM
+         * when it was added. The first match counts.
+         */
+        val LICENSES = listOf(
+            "androidx" to APACHE,
+            "org.jetbrains" to APACHE,
+            "org.jspecify" to APACHE,
+            "com.google.guava" to APACHE,
+            "com.google.dagger" to APACHE,
+            "com.google.errorprone" to APACHE,
+            "com.google.j2objc" to APACHE,
+            "com.google.auto.value" to APACHE,
+            "com.google.code.findbugs" to APACHE,
+            "com.google.firebase" to APACHE,
+            "com.google.android.datatransport" to APACHE,
+            "com.google.zxing" to APACHE,
+            "javax.inject" to APACHE,
+            "jakarta.inject" to APACHE,
+            "sh.calvin.reorderable" to APACHE,
+            "org.checkerframework" to License("MIT License", fromJar = true),
+            "com.google.mlkit" to License("ML Kit Terms of Service", url = "https://developers.google.com/ml-kit/terms"),
+            "com.google.android.gms:play-services-mlkit" to License("ML Kit Terms of Service", url = "https://developers.google.com/ml-kit/terms"),
+            "com.google.android.gms" to ANDROID_SDK,
+            "com.google.android.odml" to ANDROID_SDK,
+        )
+    }
+}
+
 androidComponents {
     onVariants { variant ->
         val name = variant.name.replaceFirstChar { it.uppercase() }
@@ -201,6 +338,27 @@ androidComponents {
         }
         tasks.matching { it.name == "assemble$name" || it.name == "bundle$name" || it.name == "check" }
             .configureEach { dependsOn(offline) }
+
+        val licenses = tasks.register<Licenses>("generate${name}Licenses") {
+            val type = Attribute.of("artifactType", String::class.java)
+            fun view(kind: String) = variant.runtimeConfiguration.incoming.artifactView {
+                lenient(true)
+                attributes { attribute(type, kind) }
+            }.artifacts
+            val aars = view("aar")
+            val jars = view("jar")
+            // A library's own AAR (with Google's notices inside), or its JAR when it is a plain JAR.
+            artifacts.set(aars.resolvedArtifacts.zip(jars.resolvedArtifacts) { aar, jar ->
+                val withAar = aar.map { it.id.componentIdentifier }.toSet()
+                (aar + jar.filter { it.id.componentIdentifier !in withAar })
+                    .mapNotNull { a ->
+                        (a.id.componentIdentifier as? ModuleComponentIdentifier)?.let { "${it.group}:${it.module}\t${a.file.path}" }
+                    }
+            })
+            files.from(aars.artifactFiles, jars.artifactFiles)
+            apache.set(layout.projectDirectory.file("licenses/apache-2.0.txt"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(licenses, Licenses::outputDir)
     }
 }
 

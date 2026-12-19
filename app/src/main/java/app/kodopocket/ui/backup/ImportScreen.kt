@@ -88,6 +88,7 @@ import app.kodopocket.backup.SkippedCard
 import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.formatDate
 import app.kodopocket.ui.common.formatSize
+import app.kodopocket.ui.common.readingWidth
 import app.kodopocket.ui.edit.codeErrorText
 import java.io.IOException
 import java.time.ZoneId
@@ -326,6 +327,7 @@ private fun Message(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .readingWidth()
             .padding(horizontal = 32.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
@@ -349,6 +351,7 @@ private fun PasswordStep(step: Step.Password, info: Backups.FileInfo?, onOpen: (
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .readingWidth()
             .padding(horizontal = 24.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -433,6 +436,7 @@ private fun PreviewStep(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
+                .readingWidth()
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

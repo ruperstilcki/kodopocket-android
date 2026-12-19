@@ -558,4 +558,33 @@
     <string name="import_pick_other">Choose another file</string>
     <string name="import_backup">Have a backup file? Import it</string>
     <string name="done">Done</string>
+
+    <!-- Help and licenses (SPEC §16) -->
+    <string name="help_title">Help and tips</string>
+    <string name="help_row_sub">At the till, adding, documents, backup</string>
+    <string name="help_till_title">At the till</string>
+    <string name="help_till_1">Tapping a card shows its code at once, at full brightness. Favorites are at the top of the list, and they also open from a long press on the app icon.</string>
+    <string name="help_till_2">If the scanner doesn\'t read a long barcode, tap “Turn”: the code is drawn across the whole screen.</string>
+    <string name="help_till_3">Some till scanners read only paper, not screens. Then the cashier can type the number under the code.</string>
+    <string name="help_add_title">Adding cards</string>
+    <string name="help_add_1">Scanning the card with the camera is quickest. For a card in a store\'s app, take a screenshot and choose Share → KodoPocket.</string>
+    <string name="help_add_2">A code that changes (coupons with a countdown, codes that refresh themselves) doesn\'t work from a screenshot: the till rejects it as soon as it expires. For those, open the store\'s app.</string>
+    <string name="help_add_3">If the app finds no code in a picture, choose “Keep as a picture”: that part of the picture is shown at the till.</string>
+    <string name="help_documents_title">Documents and locking</string>
+    <string name="help_documents_1">For ID cards and passports the app reads the number and expiry date from the lines at the bottom (MRZ) by itself. Check them before saving.</string>
+    <string name="help_documents_2">A locked card opens with your fingerprint or the phone\'s PIN. One unlock lasts while the app is open and for a minute after you leave it.</string>
+    <string name="help_documents_3">Locked cards don\'t show in screenshots or in recent apps. Document pictures stay in the app, never in the gallery.</string>
+    <string name="help_reminders_title">Reminders</string>
+    <string name="help_reminders_1">Items with an expiry date get a notification. How early is up to you, in settings or for each card.</string>
+    <string name="help_reminders_2">If notifications come late or not at all, see Settings → Battery saving.</string>
+    <string name="help_backup_title">Backup and a new phone</string>
+    <string name="help_backup_1">If the phone has a screen lock and Google backup is on, Android keeps a copy by itself and restores it on a new phone.</string>
+    <string name="help_backup_2">A copy you keep yourself is made in Settings → Backup, export and import, with a password if you like. A forgotten password can\'t be recovered.</string>
+    <string name="help_backup_3">On a new phone, open that file with KodoPocket, or tap “Have a backup file? Import it” on the empty home screen.</string>
+    <string name="licenses_title">Open source licenses</string>
+    <string name="licenses_intro">KodoPocket uses these libraries. Thanks to their authors.</string>
+    <string name="licenses_text">License text</string>
+    <string name="licenses_terms">Terms</string>
+    <string name="licenses_notices">Parts inside Google libraries</string>
+    <string name="licenses_notices_sub">ML Kit and Google Play services also contain these libraries</string>
 </resources>

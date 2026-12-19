@@ -54,5 +54,11 @@ import kotlinx.serialization.Serializable
 /** Export, Auto Backup and import (SPEC §14). */
 @Serializable data object BackupRoute
 
+/** Short tips (SPEC §16). */
+@Serializable data object HelpRoute
+
+/** Libraries and their licenses (SPEC §16). */
+@Serializable data object LicensesRoute
+
 /** Import of a file (SPEC §14.3); [uri] is its `content:` address. */
 @Serializable data class ImportRoute(val uri: String)

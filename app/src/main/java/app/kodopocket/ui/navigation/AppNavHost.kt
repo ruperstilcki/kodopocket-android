@@ -17,6 +17,8 @@ import app.kodopocket.ui.reminders.RemindersScreen
 import app.kodopocket.ui.reorder.ReorderScreen
 import app.kodopocket.ui.scan.PictureScreen
 import app.kodopocket.ui.scan.ScanScreen
+import app.kodopocket.ui.settings.HelpScreen
+import app.kodopocket.ui.settings.LicensesScreen
 import app.kodopocket.ui.settings.SettingsScreen
 import kotlinx.coroutines.flow.Flow
 
@@ -119,7 +121,15 @@ fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>, import
                 onDefaultReminders = { nav.navigate(RemindersRoute()) { launchSingleTop = true } },
                 onCalendarEvents = { nav.navigate(CalendarEventsRoute) { launchSingleTop = true } },
                 onBackup = { nav.navigate(BackupRoute) { launchSingleTop = true } },
+                onHelp = { nav.navigate(HelpRoute) { launchSingleTop = true } },
+                onLicenses = { nav.navigate(LicensesRoute) { launchSingleTop = true } },
             )
+        }
+        composable<HelpRoute> {
+            HelpScreen(onBack = { nav.popBackStack() })
+        }
+        composable<LicensesRoute> {
+            LicensesScreen(onBack = { nav.popBackStack() })
         }
         composable<CalendarEventsRoute> {
             CalendarEventsScreen(onBack = { nav.popBackStack() })

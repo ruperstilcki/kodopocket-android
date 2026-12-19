@@ -577,4 +577,33 @@
     <string name="import_pick_other">Izaberi drugi fajl</string>
     <string name="import_backup">Imaš backup fajl? Uvezi ga</string>
     <string name="done">Gotovo</string>
+
+    <!-- Help and licenses (SPEC §16) -->
+    <string name="help_title">Pomoć i saveti</string>
+    <string name="help_row_sub">Kasa, dodavanje, dokumenti, backup</string>
+    <string name="help_till_title">Na kasi</string>
+    <string name="help_till_1">Dodir na karticu odmah pokazuje kod, uz punu svetlinu. Omiljene su na vrhu liste, a otvaraju se i dugim držanjem ikonice aplikacije.</string>
+    <string name="help_till_2">Ako čitač ne prepozna dugačak bar kod, dodirni „Okreni“: kod se crta preko celog ekrana.</string>
+    <string name="help_till_3">Neki čitači na kasi čitaju samo papir, ne ekran. Tada kasir može da ukuca broj ispod koda.</string>
+    <string name="help_add_title">Dodavanje kartica</string>
+    <string name="help_add_1">Najbrže je skenirati karticu kamerom. Za karticu u aplikaciji prodavnice napravi screenshot i izaberi Podeli → KodoPocket.</string>
+    <string name="help_add_2">Kod koji se menja (kuponi sa odbrojavanjem, kodovi koji se sami osvežavaju) ne radi sa screenshota: kasa ga odbije čim istekne. Za takve kodove otvori aplikaciju prodavnice.</string>
+    <string name="help_add_3">Ako aplikacija na slici ne nađe kod, izaberi „Sačuvaj kao sliku“: na kasi se pokazuje taj isečak.</string>
+    <string name="help_documents_title">Dokumenti i zaključavanje</string>
+    <string name="help_documents_1">Kod lične karte i pasoša aplikacija sama pročita broj i datum važenja iz redova na dnu (MRZ). Proveri ih pre čuvanja.</string>
+    <string name="help_documents_2">Zaključana kartica se otvara otiskom ili PIN-om telefona. Jedno otključavanje važi dok je aplikacija otvorena i još minut posle izlaska.</string>
+    <string name="help_documents_3">Zaključane kartice se ne vide na snimku ekrana ni u skorašnjim aplikacijama. Slike dokumenata su samo u aplikaciji, ne u galeriji.</string>
+    <string name="help_reminders_title">Podsetnici</string>
+    <string name="help_reminders_1">Za stavke sa datumom isteka stiže obaveštenje. Koliko ranije, biraš u podešavanjima ili za svaku karticu posebno.</string>
+    <string name="help_reminders_2">Ako obaveštenja kasne ili ne stižu, pogledaj Podešavanja → Štednja baterije.</string>
+    <string name="help_backup_title">Backup i nov telefon</string>
+    <string name="help_backup_1">Ako telefon ima zaključan ekran i uključen Google backup, Android sam čuva kopiju i vraća je na novom telefonu.</string>
+    <string name="help_backup_2">Kopiju koju čuvaš sam praviš u Podešavanja → Backup, izvoz i uvoz, po želji sa lozinkom. Zaboravljena lozinka ne može da se povrati.</string>
+    <string name="help_backup_3">Na novom telefonu otvori taj fajl pomoću KodoPocket-a ili na praznom početnom ekranu dodirni „Imaš backup fajl? Uvezi ga“.</string>
+    <string name="licenses_title">Licence otvorenog koda</string>
+    <string name="licenses_intro">KodoPocket koristi ove biblioteke. Hvala njihovim autorima.</string>
+    <string name="licenses_text">Tekst licence</string>
+    <string name="licenses_terms">Uslovi</string>
+    <string name="licenses_notices">Delovi unutar Google biblioteka</string>
+    <string name="licenses_notices_sub">ML Kit i Google Play usluge sadrže i ove biblioteke</string>
 </resources>

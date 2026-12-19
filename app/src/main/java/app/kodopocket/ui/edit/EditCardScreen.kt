@@ -92,6 +92,7 @@ import app.kodopocket.ui.common.SecureWindow
 import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.formatDate
 import app.kodopocket.ui.common.kindLabel
+import app.kodopocket.ui.common.readingWidth
 import app.kodopocket.ui.common.rememberBarcode
 import app.kodopocket.ui.common.rememberPicture
 import app.kodopocket.ui.common.rememberPicturePicker
@@ -502,6 +503,7 @@ fun EditCardScreen(
                     .consumeWindowInsets(padding)
                     .imePadding()
                     .verticalScroll(rememberScrollState())
+                    .readingWidth()
                     .padding(top = 8.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {

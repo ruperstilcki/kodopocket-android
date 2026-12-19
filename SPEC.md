@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.12 · 19. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–7 urađene, provera na telefonu u toku
+> Verzija 0.13 · 20. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–7 urađene i proverene na telefonu, Faza 8 u toku
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -24,6 +24,7 @@
 3. **Sve lokalno.** Bez interneta, naloga, analitike i reklama. Slike nikad ne idu u galeriju.
 4. **Podaci su tvoji.** Izvoz u otvoren JSON format i uvoz nazad bez gubitka.
 5. **Malo dozvola, i tek kad zatrebaju.** Kamera pri prvom skeniranju, obaveštenja pri prvom podsetniku, kalendar pri prvom „Dodaj u kalendar“.
+6. **Za svakoga.** Svako dugme ima naziv za čitač ekrana (TalkBack) i najmanje 48 dp za dodir. Tekst ima kontrast najmanje 4,5 : 1, a okviri polja i prekidača 3 : 1, u obe teme. Uz najveći tekst u podešavanjima telefona (200 %) ništa se ne seče. Radi uspravno, horizontalno i na tabletu: forme, podešavanja i liste nisu šire od 640 dp.
 
 ## 3. Identitet
 
@@ -228,9 +229,9 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 ## 9. Lista (početni ekran)
 
 - **Omiljene** su gore, u traci koja se prevlači levo-desno, sa većim karticama. Tap na omiljenu odmah otvara kod ili dokument.
-- Ispod je mreža ostalih kartica (omiljene se ne ponavljaju) u razmeri prave kartice (85,6 × 54 mm): 2 kolone, 3 na tabletu ili horizontalno. Uz pretragu ili filter mreža prikazuje sve što odgovara, a traka se skriva.
+- Ispod je mreža ostalih kartica (omiljene se ne ponavljaju) u razmeri prave kartice (85,6 × 54 mm): kolona na svakih 190 dp širine, pa 2 na telefonu, 4 horizontalno, do 6 na tabletu. Uz veliki tekst kartica je viša, da naziv i format ne budu odsečeni. Uz pretragu ili filter mreža prikazuje sve što odgovara, a traka se skriva.
 - Kartica: boja, naziv, inicijali, ikonica vrste. Zaključane imaju katanac. Dokumenti koji su istekli ili uskoro ističu imaju oznaku.
-- Gore pretraga i filteri: Sve · Kartice · Dokumenti · Omiljene.
+- Gore pretraga i filteri: Sve · Kartice · Dokumenti · Omiljene. Na telefonu okrenutom horizontalno su u istom redu i odlaze gore sa karticama, da ostane mesta za kartice.
 - Redosled: najčešće korišćene (podrazumevano), po nazivu (srpska abeceda) ili ručno. Ručno se slaže na ekranu „Raspored kartica“ prevlačenjem za ručicu; čitač ekrana dobija „Pomeri gore“ i „Pomeri dole“.
 - Tap otvara karticu. Dugo držanje: omiljena, izmeni, dodaj na početni ekran, obriši.
 - Prazno stanje sa dugmetom „Dodaj prvu karticu“.
@@ -500,7 +501,9 @@ Kartica lojalnosti sačuvana kao slika (§7.2) ima jednu sliku, `FRONT`. Lista i
 - **Podsetnici:** podrazumevana lista (dodaj ili ukloni interval), vreme isteka (9:00), stanje obaveštenja (dodir uključuje), uputstvo za štednju baterije (Xiaomi, Samsung, Huawei).
 - **Kalendar:** izabrani kalendar, „Automatski dodaj u kalendar“, „Događaji u kalendaru“ sa brojem stavki u kalendaru („U kalendaru: 2 od 4 stavke“) (§11.4).
 - **Podaci:** „Backup, izvoz i uvoz“ sa zauzećem Auto Backup-a; vodi na ekran „Backup“ (§14).
-- O aplikaciji: verzija, licence biblioteka, „Bez reklama, bez naloga, bez interneta“.
+- **O aplikaciji:** „Pomoć i saveti“, „Licence otvorenog koda“ i verzija, uz „Bez reklama, bez naloga, bez interneta“.
+  - Pomoć: kratki saveti u pet celina (na kasi, dodavanje, dokumenti i zaključavanje, podsetnici, backup i nov telefon). Među njima je i da screenshot koda koji se menja ne radi na kasi (§7.2) i da neki čitači na kasi čitaju samo papir, pa kasir kuca broj.
+  - Licence: spisak pravi build iz biblioteka koje su stvarno u aplikaciji (zadatak `generate<Variant>Licenses`, fajl `assets/licenses.json`): grupe biblioteka po licenci, pun tekst licence otvorenog koda (Apache 2.0, MIT), link na Google-ove uslove (ML Kit, Android SDK) i obaveštenja koja ML Kit i Play usluge nose za delove unutar sebe. Biblioteka iz grupe za koju licenca nije upisana u `app/build.gradle.kts` ruši build, pa nova biblioteka ne može da prođe bez licence.
 
 ## 17. Privatnost i Play pravila
 
@@ -561,3 +564,9 @@ Otvorenih pitanja nema.
 - 19. 12. 2026: provera na telefonu (Xiaomi 13, HyperOS, Android 16), uz tvoje slike kartica iz galerije.
   - Radi: jezici i teme, puna svetlina i ekran koji se ne gasi na kasi, 9 kartica lojalnosti sa fotografija (EAN-13, Code 128, QR), „Podeli → KodoPocket“ iz Galerije, prečica omiljene na ikonici i na početnom ekranu, MRZ prave lične karte i pasoša (polja tačna), crn screenshot forme bankovne kartice, upit za otisak (otkazivanje ostavlja karticu zaključanu), događaj u Google kalendaru (sinhronizovan) sa uklanjanjem i „Poništi“.
   - Ispravljeno: kod sa fotografije kamere u punoj veličini nije bio pronađen (§7.2); datum bankovne kartice „1230“ je postajao „12/03“ (§5.1); „Na početni ekran“ na Xiaomi telefonu nije radio ništa bez Xiaomi dozvole, sada objašnjava gde je (§10); uputstvo za bateriju za HyperOS (§11.3); naziv Xiaomi kalendara na telefonu (§11.4).
+- 20. 12. 2026: pristupačnost i veliki ekrani (Faza 8).
+  - Provereno na telefonu i emulatoru: na svim ekranima svako dugme ima naziv za čitač ekrana i najmanje 48 dp (jedino je ručica donjeg panela uža, a to je Material-ov deo koji čitač ekrana preskače). Inicijali na kartici se ne čitaju, jer samo ponavljaju naziv.
+  - Kontrast: tekst na svih 16 boja kartica i u obe teme ima najmanje 4,5 : 1. Boja okvira (`outline`) je bila 1,3 : 1 u svetloj i 1,8 : 1 u tamnoj temi, pa se isključen prekidač i okvir polja jedva videli; sada je 3,1 : 1 i više.
+  - Tekst od 200 %: kartice u listi postaju više, inicijali ostaju iste veličine, dugmad ispod koda idu po dva u red, nazivi tema se smanjuju koliko treba da stanu u jedan red.
+  - Horizontalno i tablet: vidi §9; krugovi boja ne rastu preko 52 dp.
+- 20. 12. 2026: pomoć i licence (Faza 8), §16. Licence se ne pišu ručno, jer aplikacija preko ML Kit-a i CameraX-a ima oko 140 biblioteka. Tekst licence se na ekranu prelama po pasusima, jer su fajlovi licenci prelomljeni na 80 znakova. Ćirilica: malo „backup“ je postajalo „бацкуп“ (sada „бекап“), a „Wi-Fi“, „Downloads“ i „ML Kit“ su bili napola preslovljeni; sada ostaju latinicom.

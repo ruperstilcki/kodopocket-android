@@ -74,6 +74,7 @@ import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.barcodeSize
 import app.kodopocket.ui.common.cardColors
 import app.kodopocket.ui.common.expiryText
+import app.kodopocket.ui.common.readingWidth
 import app.kodopocket.ui.reminders.RemindersPanel
 import app.kodopocket.ui.common.formatDate
 import app.kodopocket.ui.common.kindLabel
@@ -142,6 +143,7 @@ fun DocumentScreen(card: Card, onBack: () -> Unit, onEdit: () -> Unit, onFavorit
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
+                    .readingWidth()
                     .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {

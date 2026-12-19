@@ -11,9 +11,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -384,12 +386,23 @@ private fun Upright(
 
             CodePanel(card, matrix, number, picture)
 
-            if (onTurn != null || onCopy != null || onPin != null || onPictures != null) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    onTurn?.let { Tile(Icons.Rounded.ScreenRotation, R.string.rotate, tile, it) }
-                    onCopy?.let { Tile(Icons.Rounded.ContentCopy, R.string.copy_number, tile, it) }
-                    onPictures?.let { Tile(Icons.Outlined.Image, R.string.card_pictures, tile, it) }
-                    onPin?.let { Tile(Icons.AutoMirrored.Rounded.AddToHomeScreen, R.string.pin_short, tile, it) }
+            val actions = listOfNotNull(
+                onTurn?.let { Triple(Icons.Rounded.ScreenRotation, R.string.rotate, it) },
+                onCopy?.let { Triple(Icons.Rounded.ContentCopy, R.string.copy_number, it) },
+                onPictures?.let { Triple(Icons.Outlined.Image, R.string.card_pictures, it) },
+                onPin?.let { Triple(Icons.AutoMirrored.Rounded.AddToHomeScreen, R.string.pin_short, it) },
+            )
+            // Large text in the phone's settings: two in a row, so the words are not cut.
+            val perRow = if (LocalDensity.current.fontScale >= LARGE_TEXT) 2 else 4
+            actions.chunked(perRow).forEach { row ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    row.forEach { (icon, label, onClick) -> Tile(icon, label, tile, onClick) }
+                    repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
 
@@ -533,10 +546,11 @@ private fun RowScope.Tile(icon: ImageVector, label: Int, color: Color, onClick: 
         contentColor = LocalContentColor.current,
         modifier = Modifier
             .weight(1f)
-            .height(76.dp),
+            .fillMaxHeight()
+            .heightIn(min = 76.dp),
     ) {
         Column(
-            Modifier.padding(horizontal = 6.dp),
+            Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
         ) {
@@ -547,11 +561,13 @@ private fun RowScope.Tile(icon: ImageVector, label: Int, color: Color, onClick: 
                 lineHeight = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
             )
         }
     }
 }
+
+/** From this text size in the phone's settings (150 %) the card's buttons go two in a row. */
+private const val LARGE_TEXT = 1.5f
 
 /** "Valid until 3. 10. 2029. · 2 years left", opening the card's reminders (SPEC §11). */
 @Composable

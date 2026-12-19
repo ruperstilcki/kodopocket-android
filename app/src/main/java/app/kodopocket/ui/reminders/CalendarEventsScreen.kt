@@ -70,6 +70,7 @@ import app.kodopocket.ui.common.CardBadge
 import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.cardSubtitle
 import app.kodopocket.ui.common.formatDate
+import app.kodopocket.ui.common.readingSidePadding
 import app.kodopocket.ui.common.rememberUnlock
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -196,8 +197,8 @@ fun CalendarEventsScreen(onBack: () -> Unit) {
         if (all == null) return@Scaffold
         LazyColumn(
             contentPadding = PaddingValues(
-                start = 20.dp,
-                end = 20.dp,
+                start = readingSidePadding(),
+                end = readingSidePadding(),
                 top = padding.calculateTopPadding() + 4.dp,
                 bottom = padding.calculateBottomPadding() + 24.dp,
             ),

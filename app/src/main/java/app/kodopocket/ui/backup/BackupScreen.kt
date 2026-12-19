@@ -83,6 +83,7 @@ import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.authenticate
 import app.kodopocket.ui.common.formatMoment
 import app.kodopocket.ui.common.formatSize
+import app.kodopocket.ui.common.readingWidth
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.async
@@ -186,6 +187,7 @@ fun BackupScreen(onBack: () -> Unit, onImport: (Uri) -> Unit) {
                 .padding(padding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
+                .readingWidth()
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

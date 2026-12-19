@@ -55,6 +55,7 @@ import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.formatDate
 import app.kodopocket.ui.common.formatMoment
 import app.kodopocket.ui.common.formatTime
+import app.kodopocket.ui.common.readingWidth
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -145,6 +146,7 @@ private fun CardReminders(card: Card, onBack: () -> Unit) {
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .readingWidth()
                 .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -294,6 +296,7 @@ private fun DefaultRemindersScreen(onBack: () -> Unit) {
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .readingWidth()
                 .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {

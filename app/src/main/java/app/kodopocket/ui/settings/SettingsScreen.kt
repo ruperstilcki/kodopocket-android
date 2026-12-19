@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +20,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -53,6 +55,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kodopocket.AppLocale
 import app.kodopocket.BuildConfig
@@ -61,11 +64,19 @@ import app.kodopocket.R
 import app.kodopocket.backup.Backups
 import app.kodopocket.data.ThemeMode
 import app.kodopocket.ui.common.formatSize
+import app.kodopocket.ui.common.readingWidth
 
 /** Settings (SPEC §16). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onDefaultReminders: () -> Unit, onCalendarEvents: () -> Unit, onBackup: () -> Unit) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    onDefaultReminders: () -> Unit,
+    onCalendarEvents: () -> Unit,
+    onBackup: () -> Unit,
+    onHelp: () -> Unit,
+    onLicenses: () -> Unit,
+) {
     val context = LocalContext.current
     val settings = (context.applicationContext as KodoPocketApp).container.settings
     val theme by settings.theme.collectAsStateWithLifecycle()
@@ -91,6 +102,7 @@ fun SettingsScreen(onBack: () -> Unit, onDefaultReminders: () -> Unit, onCalenda
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .readingWidth()
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -145,6 +157,19 @@ fun SettingsScreen(onBack: () -> Unit, onDefaultReminders: () -> Unit, onCalenda
 
             SectionTitle(R.string.section_about)
             Group {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.help_title)) },
+                    supportingContent = { Text(stringResource(R.string.help_row_sub)) },
+                    trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.clickable(onClick = onHelp),
+                )
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.licenses_title)) },
+                    trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.clickable(onClick = onLicenses),
+                )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME)) },
                     supportingContent = { Text(stringResource(R.string.about_promise)) },
@@ -216,7 +241,7 @@ private fun ThemePicker(selected: ThemeMode, onPick: (ThemeMode) -> Unit) {
                 },
                 modifier = Modifier
                     .weight(1f)
-                    .height(104.dp)
+                    .heightIn(min = 104.dp)
                     .selectable(selected = isSelected, onClick = { onPick(mode) }, role = Role.RadioButton),
             ) {
                 Column(
@@ -233,7 +258,14 @@ private fun ThemePicker(selected: ThemeMode, onPick: (ThemeMode) -> Unit) {
                         Box(Modifier.weight(1f).fillMaxSize().background(colors.first))
                         Box(Modifier.weight(1f).fillMaxSize().background(colors.second))
                     }
-                    Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
+                    // One word, shrunk only as far as it must to fit with large text in the phone's settings.
+                    val style = MaterialTheme.typography.titleSmall
+                    Text(
+                        stringResource(label),
+                        style = style,
+                        maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize),
+                    )
                 }
             }
         }

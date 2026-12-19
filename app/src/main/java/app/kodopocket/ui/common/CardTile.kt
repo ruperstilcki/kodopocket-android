@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -25,18 +24,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.kodopocket.AppContainer
 import app.kodopocket.KodoPocketApp
 import app.kodopocket.R
 import app.kodopocket.domain.Card
 import app.kodopocket.domain.CardKind
 import app.kodopocket.domain.CardLook
+import kotlin.math.roundToInt
 
 /** The app's dependencies, from any screen. */
 @Composable
@@ -105,7 +108,7 @@ fun CardTile(
     val shape = RoundedCornerShape(if (large) 16.dp else 14.dp)
     Column(
         modifier
-            .aspectRatio(CARD_RATIO)
+            .cardProportions()
             .clip(shape)
             .background(colors.background)
             .then(if (colors.outline != null) Modifier.border(1.dp, colors.outline, shape) else Modifier)
@@ -123,13 +126,14 @@ fun CardTile(
                 Modifier
                     .size(if (large) 36.dp else 30.dp)
                     .clip(CircleShape)
-                    .background(colors.badge),
+                    .background(colors.badge)
+                    .clearAndSetSemantics { },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     CardLook.initials(card.title),
                     color = colors.content,
-                    fontSize = if (large) 13.sp else 12.sp,
+                    fontSize = fixedSp(if (large) 13.dp else 12.dp),
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -181,7 +185,25 @@ fun CardBadge(card: Card) {
                 .background(colors.badge),
             contentAlignment = Alignment.Center,
         ) {
-            Text(CardLook.initials(card.title), color = colors.content, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Text(CardLook.initials(card.title), color = colors.content, fontSize = fixedSp(9.dp), fontWeight = FontWeight.Bold)
         }
     }
 }
+
+/**
+ * The shape of a real card, or taller when its text needs it: with large text in the phone's
+ * settings the name and format no longer fit in a card's proportions, and are not cut off.
+ */
+private fun Modifier.cardProportions(): Modifier = layout { measurable, constraints ->
+    val width = if (constraints.hasBoundedWidth) constraints.maxWidth else measurable.maxIntrinsicWidth(constraints.maxHeight)
+    val card = (width / CARD_RATIO).roundToInt().coerceIn(constraints.minHeight, constraints.maxHeight)
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width, minHeight = card))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+}
+
+/**
+ * A font size that stays [size] whatever the text size in the phone's settings: for initials in a
+ * badge of fixed size, which only repeat the name next to them.
+ */
+@Composable
+private fun fixedSp(size: Dp) = with(LocalDensity.current) { size.toSp() }
