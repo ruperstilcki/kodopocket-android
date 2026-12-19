@@ -15,6 +15,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.compose.ui.geometry.Offset
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
 import androidx.exifinterface.media.ExifInterface
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.vision.barcode.BarcodeScanner
@@ -68,27 +69,29 @@ object PictureReader {
     }
 
     /**
-     * The codes in [picture], top to bottom, with their corners in its pixels. A code cut tight
-     * at the edge of a screenshot has no quiet zone around it, and a light code on a dark screen is
-     * the wrong way round for ML Kit; both are tried again when nothing else was found.
+     * The codes in [picture], top to bottom, with their corners in its pixels. Tried again when
+     * nothing was found: a big camera photo smaller ([PictureSize.READ_AGAIN_SIDE]), a code cut
+     * tight at the edge of a screenshot with a quiet zone around it, and a light code on a dark
+     * screen the right way round for ML Kit.
      */
     suspend fun codes(picture: Bitmap): List<FoundCode> = withContext(Dispatchers.Default) {
         val scanner = newBarcodeScanner()
         try {
-            val tries: List<() -> Pair<Bitmap, Float>> = listOf(
-                { picture to 0f },
+            val tries: List<() -> Attempt?> = listOf(
+                { Attempt(picture) },
+                { smaller(picture) },
                 { padded(picture) },
                 {
                     val inverted = inverted(picture)
                     padded(inverted).also { inverted.recycle() }
                 },
             )
-            for (attempt in tries) {
-                val (image, margin) = attempt()
+            for (next in tries) {
+                val attempt = next() ?: continue
                 val found = try {
-                    read(scanner, image, margin)
+                    read(scanner, attempt)
                 } finally {
-                    if (image !== picture) image.recycle()
+                    if (attempt.image !== picture) attempt.image.recycle()
                 }
                 if (found.isNotEmpty()) return@withContext found
             }
@@ -98,15 +101,42 @@ object PictureReader {
         }
     }
 
-    private suspend fun read(scanner: BarcodeScanner, image: Bitmap, margin: Float): List<FoundCode> =
-        scanner.process(InputImage.fromBitmap(image, 0)).await()
+    /** A picture for ML Kit: [picture]'s pixels are at ([image]'s pixels − [margin]) / [scale]. */
+    private class Attempt(val image: Bitmap, val margin: Float = 0f, val scale: Float = 1f)
+
+    private suspend fun read(scanner: BarcodeScanner, attempt: Attempt): List<FoundCode> =
+        scanner.process(InputImage.fromBitmap(attempt.image, 0)).await()
             .mapNotNull { barcode ->
                 val code = ScanFormats.code(barcode.format, barcode.rawValue) ?: return@mapNotNull null
                 val corners = barcode.cornerPoints?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
-                FoundCode(code, corners.map { Offset(it.x - margin, it.y - margin) })
+                FoundCode(
+                    code,
+                    corners.map { Offset((it.x - attempt.margin) / attempt.scale, (it.y - attempt.margin) / attempt.scale) },
+                )
             }
             .distinctBy { it.code }
             .sortedWith(compareBy({ it.bounds.top }, { it.bounds.left }))
+
+    /**
+     * [picture] within [PictureSize.READ_AGAIN_SIDE], or null when it already is. It shrinks by
+     * halves first: one big bilinear step skips pixels, and thin bars would break up.
+     */
+    private fun smaller(picture: Bitmap): Attempt? {
+        val (width, height) = PictureSize.fit(picture.width, picture.height, PictureSize.READ_AGAIN_SIDE)
+        if (width == picture.width && height == picture.height) return null
+        var image = picture
+        while (image.width / 2 >= width && image.height / 2 >= height) {
+            val half = image.scale(image.width / 2, image.height / 2)
+            if (image !== picture) image.recycle()
+            image = half
+        }
+        if (image.width != width || image.height != height) {
+            val exact = image.scale(width, height)
+            if (image !== picture && exact !== image) image.recycle()
+            image = exact
+        }
+        return Attempt(image, scale = width / picture.width.toFloat())
+    }
 
     private fun decode(resolver: ContentResolver, uri: Uri): Bitmap? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -176,15 +206,15 @@ object PictureReader {
         return flat
     }
 
-    /** A white margin around the picture, an eighth of its shorter side; returns it and the margin. */
-    private fun padded(picture: Bitmap): Pair<Bitmap, Float> {
+    /** A white margin around the picture, an eighth of its shorter side. */
+    private fun padded(picture: Bitmap): Attempt {
         val margin = max(24, minOf(picture.width, picture.height) / 8)
         val padded = createBitmap(picture.width + 2 * margin, picture.height + 2 * margin)
         Canvas(padded).apply {
             drawColor(Color.WHITE)
             drawBitmap(picture, margin.toFloat(), margin.toFloat(), null)
         }
-        return padded to margin.toFloat()
+        return Attempt(padded, margin = margin.toFloat())
     }
 
     private fun inverted(picture: Bitmap): Bitmap {

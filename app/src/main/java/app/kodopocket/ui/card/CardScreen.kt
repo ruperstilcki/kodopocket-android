@@ -98,6 +98,7 @@ import app.kodopocket.ui.common.cardColors
 import app.kodopocket.ui.common.expiryText
 import app.kodopocket.ui.common.formatDate
 import app.kodopocket.ui.common.rememberBarcode
+import app.kodopocket.ui.common.rememberPinCard
 import app.kodopocket.ui.document.DocumentScreen
 import app.kodopocket.ui.document.PictureViewer
 import java.time.Instant
@@ -212,8 +213,7 @@ private fun TillScreen(card: Card, usage: String?, onBack: () -> Unit, onEdit: (
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboard.current
     val copied = stringResource(R.string.copied)
-    val pinFailed = stringResource(R.string.pin_failed)
-    val shortcuts = container.shortcuts
+    val pinCard = rememberPinCard(snackbar)
 
     TillWindow(fullBrightness = fullBrightness, darkIcons = CardLook.usesDarkText(card.color))
     // The card's own pictures (front and back), when it has a code to show first.
@@ -250,9 +250,7 @@ private fun TillScreen(card: Card, usage: String?, onBack: () -> Unit, onEdit: (
                             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) snackbar.showSnackbar(copied)
                         }
                     }) else null,
-                    onPin = if (shortcuts.canPin) ({
-                        if (!shortcuts.pin(card)) scope.launch { snackbar.showSnackbar(pinFailed) }
-                    }) else null,
+                    onPin = pinCard?.let { pin -> { pin(card) } },
                     onPictures = if (pictures.isNotEmpty()) ({ zoomed = true }) else null,
                     onReminders = if (card.expiryDate != null) onReminders else null,
                 )

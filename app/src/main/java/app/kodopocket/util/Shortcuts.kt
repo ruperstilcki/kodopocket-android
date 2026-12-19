@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalConfiguration
@@ -48,6 +49,16 @@ class Shortcuts(private val context: Context) {
     /** Asks the launcher to put [card] on the home screen; it shows its own confirmation. */
     fun pin(card: Card): Boolean =
         canPin && ShortcutManagerCompat.requestPinShortcut(context, info(entry(card), rank = 0), null)
+
+    /**
+     * True on Xiaomi, Redmi and POCO phones: their launcher accepts the request and then drops it
+     * without a word while the app lacks its "Home screen shortcuts" permission (Android 16).
+     */
+    val launcherMayIgnore: Boolean get() = Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)
+
+    /** True when the card is on the home screen. */
+    fun isPinned(cardId: String): Boolean =
+        ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED).any { it.id == cardId }
 
     /**
      * Puts [favorites] on the app icon and brings every pinned shortcut up to date: renamed and

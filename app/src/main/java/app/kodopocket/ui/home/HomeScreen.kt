@@ -106,6 +106,7 @@ import app.kodopocket.ui.common.DeleteCardDialog
 import app.kodopocket.ui.common.appContainer
 import app.kodopocket.ui.common.cardSubtitle
 import app.kodopocket.ui.common.rememberPicturePicker
+import app.kodopocket.ui.common.rememberPinCard
 import java.text.Collator
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -150,7 +151,7 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     val pickPicture = rememberPicturePicker(onPicture)
     val pickBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(onImport) }
-    val pinFailed = stringResource(R.string.pin_failed)
+    val pinCard = rememberPinCard(snackbar)
 
     UndoDeletes(repository, snackbar)
 
@@ -279,10 +280,12 @@ fun HomeScreen(
                 actionsId = null
                 onEditCard(card.id)
             },
-            onPin = if (container.shortcuts.canPin) ({
-                actionsId = null
-                if (!container.shortcuts.pin(card)) scope.launch { snackbar.showSnackbar(pinFailed) }
-            }) else null,
+            onPin = pinCard?.let { pin ->
+                {
+                    actionsId = null
+                    pin(card)
+                }
+            },
             onDelete = {
                 actionsId = null
                 deleteId = card.id

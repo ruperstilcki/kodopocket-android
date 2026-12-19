@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.11 · 18. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–7 urađene
+> Verzija 0.12 · 19. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–7 urađene, provera na telefonu u toku
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -112,7 +112,7 @@ Sve je jedna „kartica“ (`Card`) sa vrstom. Vrsta određuje polja, zaključav
 | Broj kartice | ceo broj; provera Luhn kontrolnom cifrom; prikaz u grupama po 4 |
 | Mreža | prepoznaje se iz prvih cifara: Visa, Mastercard, Maestro, DinaCard, American Express |
 | Ime na kartici | velikim slovima, kao na kartici |
-| Važi do | MM/GG; kartica važi do poslednjeg dana tog meseca |
+| Važi do | MM/GG; kartica važi do poslednjeg dana tog meseca. Polje čuva samo cifre, a kosa crta se samo prikazuje: upisana u tekst, ostavljala je kursor ispred poslednje cifre, pa je „1230“ postajalo „12/03“ |
 | CVV / CVC | opciono, 3 ili 4 cifre |
 | Banka | slobodan tekst |
 | Beleška | npr. „limit za internet 50 000“ |
@@ -182,7 +182,7 @@ Dugme „+“ otvara izbor:
 - „Iz slike ili screenshota“ (meni „+“) i „Iz galerije“ u skeneru otvaraju sistemski Photo Picker: ne traži dozvolu za galeriju, a aplikacija vidi samo izabranu sliku.
 - „Podeli → KodoPocket“ iz galerije ili bilo koje aplikacije, npr. odmah posle screenshota. Prihvata se samo `content:` adresa, koja dolazi sa dozvolom za tu jednu sliku. Deljena slika se otvara preko onoga što je bilo otvoreno, pa se započeta forma ne gubi.
 - Slika se okreće uspravno po EXIF podatku, a providna pozadina postaje bela (kod sačuvan kao PNG bi inače nestao). Čita se do 12 MP, sa dužom stranom do 8192 px, da dugačak screenshot zadrži širinu.
-- Jedan kod → kratko „EAN-13 · otvaram formu…“, pa forma. Više kodova → uokvireni su na slici, a ispod su dugmad; biraš tapom. Ako ML Kit ne nađe ništa, pokuša još dva puta: sa belom ivicom oko slike (kod isečen uz samu ivicu) i sa obrnutim bojama (svetao kod na tamnom ekranu).
+- Jedan kod → kratko „EAN-13 · otvaram formu…“, pa forma. Više kodova → uokvireni su na slici, a ispod su dugmad; biraš tapom. Ako ML Kit ne nađe ništa, pokuša još tri puta: velika slika umanjena na 1280 px (ML Kit ne vidi kod na fotografiji kamere od 4000 px, a na 1280 px ga vidi), sa belom ivicom oko slike (kod isečen uz samu ivicu) i sa obrnutim bojama (svetao kod na tamnom ekranu).
 - Nijedan → „Kod nije pronađen“ i izbor: druga slika, ručni unos ili „Sačuvaj kao sliku“. Tada se slika iseče (uglovi se vuku, ceo okvir se pomera; uglovi uz ivicu ekrana ne pokreću sistemski „nazad“) i postaje kartica bez koda. Na kasi se taj deo slike prikazuje na beloj ploči, uz punu svetlinu, a u listi piše „Slika“. Kod može da se doda i kasnije, a forma ima „Ukloni sliku“.
 - Slika se ne čuva, osim ako to izabereš. Sačuvana slika je JPEG (duža strana do 2000 px, kvalitet 85), bez EXIF podataka, u `files/images/`, koji ulazi u Auto Backup. Dok forma nije sačuvana, isečak čeka u `files/tmp/`, van backup-a, i briše se čim odbaciš formu. Pri pokretanju aplikacija briše ostatke: isečke starije od jednog dana i slike kartica kojih više nema (starije od sat vremena).
 - Neke aplikacije prodavnica prikazuju kod koji se menja (vremenski ograničeni kuponi). Screenshot takvog koda ne radi na kasi; to piše u pomoći.
@@ -239,7 +239,7 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 
 - Bilo koja kartica ili dokument može biti omiljena (zvezdica u prikazu, u formi i na dugom držanju).
 - **Prečice na ikonici aplikacije:** dugo držanje ikonice KodoPocket na početnom ekranu telefona pokazuje do 4 omiljene, istim redom kao u listi. Tap otvara direktno kod ili dokument, a „Nazad“ vodi na listu. Ikonica prečice je boja kartice sa inicijalima.
-- **„Dodaj na početni ekran“:** zasebna ikonica za jednu karticu (npr. „Maxi“) na početnom ekranu telefona; iz prikaza koda i sa dugog držanja u listi. Prati promenu naziva i boje. Obrisana kartica gasi svoju ikonicu („Kartica je obrisana“), a „Poništi“ je vraća.
+- **„Dodaj na početni ekran“:** zasebna ikonica za jednu karticu (npr. „Maxi“) na početnom ekranu telefona; iz prikaza koda i sa dugog držanja u listi. Prati promenu naziva i boje. Obrisana kartica gasi svoju ikonicu („Kartica je obrisana“), a „Poništi“ je vraća. Xiaomi telefoni imaju svoju dozvolu „Prečice na početnom ekranu“, isključenu za novu aplikaciju, i bez nje zahtev tiho odbace; zato na Xiaomi telefonu, ako se kartica posle 2 sekunde ne nađe na početnom ekranu, poruka objašnjava gde se dozvola uključuje, sa dugmetom „Podešavanja“.
 - Otvaranje kartice se javlja launcher-u, da bi mogao da je predloži u pravo vreme.
 - Zaključana omiljena (npr. bankovna kartica) prvo traži otisak, pa se otvara.
 - Widget sa omiljenim karticama: kasnije (ROADMAP).
@@ -271,14 +271,14 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 - Kad alarm zazvoni, daje se sve što je dospelo od poslednje provere, najviše 24 sata unazad i samo najnovije po kartici. Isto se radi pri pokretanju aplikacije i pre svake izmene kartice (da izmena ne „pojede“ podsetnik koji je upravo dospeo).
 - Vreme poslednje provere pripada telefonu i ne ide u backup, pa vraćanje backup-a ne ponavlja stara obaveštenja.
 - Alarmi se ponovo zakazuju posle restarta telefona, promene vremena ili vremenske zone, ažuriranja aplikacije, uvoza i vraćanja backup-a.
-- Neki telefoni (Xiaomi, Huawei) zadržavaju alarme radi štednje baterije. Podešavanja imaju uputstvo kako to isključiti za KodoPocket.
+- Neki telefoni (Xiaomi, Huawei) zadržavaju alarme radi štednje baterije. Podešavanja imaju uputstvo kako to isključiti za KodoPocket. Na Xiaomi telefonima sa HyperOS-om ušteda baterije je pod „Napajanje“, a automatsko pokretanje u aplikaciji Bezbednost.
 
 ### 11.4 Kalendar
 
 - Prekidač **„Upiši u kalendar telefona“** na svakoj kartici i dokumentu sa datumom isteka (lična karta, pasoš, vozačka, bankovna kartica…), na ekranu dokumenta i na ekranu „Podsetnici“. Uključivanje upisuje događaje, isključivanje ih briše, uz „Poništi“. Ispod naziva piše kalendar u kome su događaji (ili koji je izabran). Stavka bez datuma isteka (npr. zdravstvena kartica ili kartica osiguranja bez datuma) nema prekidač, jer nema šta da se upiše; kad datumu isteka obrišeš datum, brišu se i njeni događaji.
 - Brisanje događaja traži dozvolu za kalendar kao i upis. Bez nje događaji ostaju, a i veza sa njima, da ih aplikacija kasnije nađe i obriše.
 - U podešavanjima: „Automatski dodaj u kalendar“ za nove stavke, i ekran **„Događaji u kalendaru“**: sve stavke sa datumom isteka, po datumu, svaka sa svojim prekidačem, uz „Dodaj sve“ i „Ukloni sve“ (uz potvrdu). Zaključana stavka tu ne pokazuje datum, a upis u kalendar traži otključavanje, jer bi se datum tada video u kalendaru. Pri otvaranju ekrana aplikacija proveri da li su događaji još u kalendaru (možda su obrisani u aplikaciji za kalendar).
-- Prvi put aplikacija traži dozvolu za kalendar i da izabereš kalendar (npr. onaj sa tvog Google naloga, pa ga vidiš i na računaru).
+- Prvi put aplikacija traži dozvolu za kalendar i da izabereš kalendar (npr. onaj sa tvog Google naloga, pa ga vidiš i na računaru). Xiaomi-jev kalendar na samom telefonu umesto imena daje nazive svojih tekstova („calendar_displayname_local“), pa se prikazuje kao „Na ovom telefonu“.
 - Aplikacija pravi događaj „Ističe: Pasoš“ na dan isteka, sa istim podsetnicima kao u aplikaciji.
 - Google kalendar ne dozvoljava podsetnik raniji od 4 nedelje. Zato podsetnik od 2 meseca postaje poseban događaj tog dana („Za 2 meseca ističe: Pasoš“).
 - Kad promeniš datum isteka ili podsetnike, aplikacija menja i događaje. Kad obrišeš karticu, pita da li da obriše i događaje.
@@ -558,3 +558,6 @@ Otvorenih pitanja nema.
 - 18. 12. 2026: Auto Backup test i kalendar po stavci.
   - Auto Backup proveren na emulatoru sa lokalnim transportom (uz `is_encrypted=true`, inače transport odbija prazan backup): backup od 697 KB, brisanje aplikacije, instalacija vraća bazu, slike i podešavanja (identični pre i posle), alarm se ponovo zakazuje, događaji u kalendaru su opet povezani. Agent je beležio i odbijen prazan backup; sada beleži samo šifrovan. Jezik se nije vraćao na Androidu 13+, pa ga agent vraća posle vraćanja.
   - Kalendar: dugme „Dodaj u kalendar“ na ekranu dokumenta postalo je prekidač (dodaj i ukloni na istom mestu), a podešavanja dobijaju ekran „Događaji u kalendaru“ za sve stavke odjednom. Merilo je datum isteka, ne vrsta: zdravstvena kartica sa datumom isteka (npr. evropska) ga ima, a bez datuma nema.
+- 19. 12. 2026: provera na telefonu (Xiaomi 13, HyperOS, Android 16), uz tvoje slike kartica iz galerije.
+  - Radi: jezici i teme, puna svetlina i ekran koji se ne gasi na kasi, 9 kartica lojalnosti sa fotografija (EAN-13, Code 128, QR), „Podeli → KodoPocket“ iz Galerije, prečica omiljene na ikonici i na početnom ekranu, MRZ prave lične karte i pasoša (polja tačna), crn screenshot forme bankovne kartice, upit za otisak (otkazivanje ostavlja karticu zaključanu), događaj u Google kalendaru (sinhronizovan) sa uklanjanjem i „Poništi“.
+  - Ispravljeno: kod sa fotografije kamere u punoj veličini nije bio pronađen (§7.2); datum bankovne kartice „1230“ je postajao „12/03“ (§5.1); „Na početni ekran“ na Xiaomi telefonu nije radio ništa bez Xiaomi dozvole, sada objašnjava gde je (§10); uputstvo za bateriju za HyperOS (§11.3); naziv Xiaomi kalendara na telefonu (§11.4).

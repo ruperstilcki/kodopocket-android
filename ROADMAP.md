@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** Faza 7 urađena i proverena na emulatoru, uz Auto Backup test; dodat kalendar po stavci (prekidač na dokumentu i ekran „Događaji u kalendaru“); sledi Faza 8. Ostaje provera faza 0–7 na telefonu: Faze 2 i 4 na kasi, Faze 3 sa tvojim pravim karticama, Faze 5 otključavanje otiskom (emulator nema zaključan ekran), Faze 6 obaveštenja na tvom telefonu i događaj u tvom Google kalendaru, a Faze 7 izvoz na tvoj Google Drive i uvoz nazad.
+> **Trenutno:** faze 0–7 urađene; provera na telefonu (Xiaomi 13, Android 16) 19. 12. 2026 našla i ispravila 5 grešaka (SPEC §20). Ostaje na telefonu: kasa (Faze 2 i 4), skeniranje kamerom sa pravim karticama (Faza 3), otključavanje otiskom (Faza 5), obaveštenje posle restarta (Faza 6) i izvoz na Google Drive pa uvoz (Faza 7). Sledi Faza 8.
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -32,7 +32,7 @@
 - [x] Navigacija: lista sa praznim stanjem, meni „Dodaj“ (opcije stižu u fazama 1–5), podešavanja (tema, jezik, verzija)
 - [x] Release build sa R8 prolazi i radi na emulatoru (17. 12. 2026)
 - [x] Git repozitorijum (`main`), prvi commit (17. 12. 2026)
-- [ ] Provera na telefonu (emulator: sva tri jezika i obe teme rade)
+- [x] Provera na telefonu (19. 12. 2026): sva tri jezika i obe teme
 
 **Gotovo kad:** prazna aplikacija se pokreće na telefonu u sva tri jezika.
 
@@ -45,7 +45,7 @@
 - [x] Lista: traka omiljenih, mreža kartica, filteri, pretraga, redosled (najčešće, po nazivu, ručno na ekranu „Raspored kartica“)
 - [x] Izmena; brisanje sa „Poništi“ (5 s), i iz liste (dugo držanje) i iz forme
 - [x] Release build sa R8 radi na emulatoru; 30 JVM testova
-- [ ] Provera na telefonu
+- [x] Provera na telefonu (19. 12. 2026): 9 tvojih kartica dodato sa fotografija, omiljena, izmena
 
 **Gotovo kad:** ručno dodaš Maxi, Lidl i dm karticu, označiš jednu kao omiljenu, menjaš ih i brišeš, a sve ostaje i posle ponovnog pokretanja.
 
@@ -56,7 +56,8 @@
 - [x] Brojač korišćenja i redosled „najčešće korišćene“ („Korišćeno N puta · poslednji put …“)
 - [x] Prečice omiljenih na ikonici aplikacije i „Dodaj na početni ekran“; obrisana kartica gasi svoju prečicu
 - [x] Podešavanje „Puna svetlina“; release build sa R8 proveren na emulatoru; 33 JVM testa
-- [ ] Provera na telefonu i na kasi
+- [x] Telefon (19. 12. 2026): puna svetlina (0,015 → 0,50, najviše što Xiaomi daje ručno), ekran se ne gasi, prečica omiljene na ikonici i na početnom ekranu; na Xiaomi telefonu „Na početni ekran“ traži Xiaomi dozvolu, pa poruka objašnjava gde je
+- [ ] Provera na kasi
 
 **Gotovo kad:** tvoje kartice (bar jedna EAN-13 i jedna QR) prolaze na kasi, otvorene preko prečice sa početnog ekrana.
 
@@ -77,6 +78,7 @@
 - [x] Više kodova → izbor na slici; nijedan → druga slika, ručni unos ili „sačuvaj kao sliku“
 - [x] Sečenje slike za „sačuvaj kao sliku“; slika na kasi, u listi („Slika“) i u formi („Ukloni sliku“)
 - [x] Teže slike: okrenuta fotografija (EXIF), providan PNG, svetao kod na tamnom, kod bez margine; release build proveren; 49 JVM testova
+- [x] Telefon (19. 12. 2026): „Podeli → KodoPocket“ iz Galerije; kod sa fotografije kamere u punoj veličini nije bio pronađen, ispravljeno (čita se ponovo na 1280 px)
 - [ ] Provera na telefonu: screenshot iz prave aplikacije prodavnice, pa na kasi
 
 **Gotovo kad:** screenshot koda iz aplikacije prodavnice postane kartica koja radi na kasi.
@@ -92,7 +94,8 @@
 - [x] Zaključavanje po kartici (BiometricPrompt), bankovne uvek; FLAG_SECURE na zaključanim i u formi bankovne kartice
 - [x] Opcione slike prednje i zadnje strane i za kartice lojalnosti (dugme „Slike“ na kasi)
 - [x] Čitanje sa slike (SPEC §7.5): MRZ (lična karta TD1, pasoš TD3) sa kontrolnim ciframa i ispravkom grešaka čitanja, broj i datum bankovne kartice (Luhn); 62 JVM testa sa izmišljenim primerima; release build proveren čitanjem MRZ-a
-- [ ] Provera na telefonu: otključavanje otiskom, „Poništi“ u promptu, ponovno zaključavanje posle 1 minuta van aplikacije, screenshot otključane bankovne kartice (mora biti crn), prava lična karta i pasoš
+- [x] Telefon (19. 12. 2026): MRZ prave lične karte i pasoša (polja tačna, sačuvano nije), forma bankovne kartice na screenshotu crna, upit za otisak i otkazivanje; datum „1230“ je postajao „12/03“, ispravljeno
+- [ ] Provera na telefonu: otključavanje otiskom, ponovno zaključavanje posle 1 minuta van aplikacije, screenshot otključane bankovne kartice
 
 **Gotovo kad:** lična karta (obe strane), pasoš i bankovna kartica su u aplikaciji, a polja im se popune sa slike; bankovna se otvara tek posle otiska i ne može da se uslika screenshotom.
 
@@ -105,7 +108,8 @@
 - [x] Kalendar: dozvola, izbor kalendara, događaj isteka sa podsetnicima, posebni događaji za podsetnike ranije od 4 nedelje, izmena i brisanje događaja (i pitanje pri brisanju kartice); rezerva bez dozvole
 - [x] Uputstvo za štednju baterije (Xiaomi, Samsung, Huawei)
 - [x] Emulator (18. 12. 2026): obaveštenje stiglo 2 minuta posle zadatog vremena, i posle restarta; tap otvara karticu; događaji u probnom lokalnom kalendaru se menjaju i brišu; release build sa R8 radi; 71 JVM test
-- [ ] Provera na telefonu: obaveštenja u zadato vreme (i posle restarta), događaj u tvom Google kalendaru, uputstvo za bateriju na tvom telefonu
+- [x] Telefon (19. 12. 2026): obaveštenje stiglo 38 s posle zadatog vremena dok je aplikacija otvorena, i 41 s posle dok je u pozadini; događaj u tvom Google kalendaru sinhronizovan, uklanjanje i „Poništi“ rade; baterija „Bez ograničenja“ i automatsko pokretanje uključeni (uputstvo ažurirano za HyperOS)
+- [ ] Provera na telefonu: obaveštenje posle restarta telefona (traži tvoje otključavanje)
 
 **Gotovo kad:** probni dokument sa istekom za 2 dana daje obaveštenja u zadato vreme, i posle restarta telefona, a događaj se vidi u tvom Google kalendaru.
 
@@ -119,6 +123,9 @@
 - [x] Test u krug: izvoz → brisanje aplikacije → instalacija → uvoz (isti fajl posle, isti događaji u kalendaru, bez duplikata)
 - [x] Test Auto Backup-a (emulator, lokalni transport): `bmgr backupnow`, brisanje, instalacija; baza, slike i podešavanja isti, alarm i kalendar vraćeni, jezik vraćen
 - [x] Kalendar po stavci: prekidač „Upiši u kalendar telefona“ na ekranu dokumenta (dodaj i ukloni, uz „Poništi“), ekran „Događaji u kalendaru“ u podešavanjima sa „Dodaj sve“ i „Ukloni sve“; samo stavke sa datumom isteka
+
+- [x] Telefon (19. 12. 2026): izvoz kartica na tvoj Google Drive (My Drive) i uvoz nazad sa Drive-a uz „Zameni sve“: 10 kartica, događaj u kalendaru ponovo povezan bez duplikata, alarm ponovo zakazan; alarm ostaje i posle ažuriranja aplikacije
+- [ ] Provera na telefonu: izvoz sa lozinkom, brisanje aplikacije i ponovna instalacija, pa uvoz
 
 **Gotovo kad:** izvoz na tvoj Google Drive, brisanje i ponovna instalacija, pa uvoz vraća sve, i dokumente i podsetnike; Auto Backup test vraća isto.
 

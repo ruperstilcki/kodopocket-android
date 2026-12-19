@@ -19,6 +19,13 @@ object PictureSize {
     const val READ_MAX_SIDE = 8192
     const val READ_MAX_PIXELS = 12_000_000L
 
+    /**
+     * ML Kit misses codes in big camera photos that it reads once they are this small: a 4000 px
+     * photo of a card gave nothing whole or at 2000 px, and its code at 1280 px (Xiaomi, Android
+     * 16). A big picture is read again at this size when nothing was found in it.
+     */
+    const val READ_AGAIN_SIDE = 1280
+
     /** A picture kept on a card: JPEG, the longer side at most 2000 px, quality 85. */
     const val KEEP_MAX_SIDE = 2000
     const val KEEP_QUALITY = 85

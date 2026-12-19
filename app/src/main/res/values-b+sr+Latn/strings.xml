@@ -146,6 +146,7 @@
     <string name="pin">Dodaj na početni ekran</string>
     <string name="pin_short">Na početni ekran</string>
     <string name="pin_failed">Početni ekran ne prima prečice</string>
+    <string name="pin_blocked">Ako se kartica ne pojavi na početnom ekranu, u podešavanjima telefona za ovu aplikaciju dozvoli „Prečice na početnom ekranu“ (Ostale dozvole).</string>
     <string name="shortcut_deleted">Kartica je obrisana</string>
     <plurals name="used_times">
         <item quantity="one">Korišćeno %d put</item>
@@ -393,6 +394,7 @@
     <string name="calendar_removed">Uklonjeno iz kalendara</string>
     <string name="calendar_remove_permission">Za brisanje događaja treba dozvola za kalendar</string>
     <string name="calendar_permission_denied">Aplikacija nema dozvolu za kalendar. Možeš da je daš u podešavanjima telefona.</string>
+    <string name="calendar_this_phone">Na ovom telefonu</string>
     <string name="calendar_events_title">Događaji u kalendaru</string>
     <string name="calendar_events_hint">Svaka stavka sa datumom isteka može imati događaj na dan isteka i podsetnike pre njega. Stavke bez datuma isteka, kao zdravstvena kartica, nisu na spisku.</string>
     <string name="calendar_events_target">Kalendar: %s</string>
@@ -441,7 +443,7 @@
     <string name="battery_title">Da podsetnici stižu na vreme</string>
     <string name="battery_text">Neki telefoni zaustavljaju aplikacije u pozadini da bi štedeli bateriju, pa podsetnik stigne kasnije ili ne stigne. Za KodoPocket isključi ograničenje baterije:</string>
     <string name="battery_general">Većina telefona: Podešavanja → Aplikacije → KodoPocket → Baterija → „Bez ograničenja“.</string>
-    <string name="battery_xiaomi">Xiaomi, Redmi, POCO: Podešavanja → Aplikacije → Upravljanje aplikacijama → KodoPocket → Ušteda baterije → „Bez ograničenja“, i uključi „Automatsko pokretanje“.</string>
+    <string name="battery_xiaomi">Xiaomi, Redmi, POCO: podešavanja aplikacije (dugme ispod) → Ušteda baterije (na novijim telefonima pod „Napajanje“) → „Bez ograničenja“. Zatim u aplikaciji Bezbednost → Automatsko pokretanje u pozadini (ili „Automatsko pokretanje“) uključi KodoPocket.</string>
     <string name="battery_samsung">Samsung: Podešavanja → Baterija → Ograničenja upotrebe u pozadini → proveri da KodoPocket nije među aplikacijama u mirovanju ili dubokom mirovanju.</string>
     <string name="battery_huawei">Huawei, Honor: Podešavanja → Baterija → Pokretanje aplikacija → KodoPocket → isključi „Upravljaj automatski“ i ostavi uključena sva tri prekidača.</string>
     <string name="battery_note">Nazivi menija se razlikuju po modelu i verziji sistema.</string>

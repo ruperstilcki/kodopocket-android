@@ -61,9 +61,25 @@ import kotlinx.coroutines.withContext
 /** "„Lični“ · name@example.com", or the name alone when it is the account (a Google account's main calendar). */
 @Composable
 fun calendarLabel(choice: PhoneCalendar.Choice): String {
-    val name = stringResource(R.string.quoted, choice.name.ifBlank { choice.account })
-    return if (choice.account.isBlank() || choice.account.equals(choice.name, ignoreCase = true)) name else "$name · ${choice.account}"
+    val name = stringResource(R.string.quoted, calendarName(choice, stringResource(R.string.calendar_this_phone)))
+    return calendarAccount(choice)?.let { "$name · $it" } ?: name
 }
+
+/**
+ * Xiaomi's own calendar on the phone gives the names of its text resources
+ * ("calendar_displayname_local", "account_name_local") instead of the texts.
+ */
+private val RESOURCE_NAME = Regex("[a-z]+(_[a-z]+)+")
+
+private fun readable(text: String): String = if (RESOURCE_NAME.matches(text)) "" else text
+
+/** The calendar's name, its account's when it has none, or [onPhone] for one with neither. */
+fun calendarName(choice: PhoneCalendar.Choice, onPhone: String): String =
+    readable(choice.name).ifBlank { readable(choice.account) }.ifBlank { onPhone }
+
+/** The account under the name, unless it is the name itself. */
+fun calendarAccount(choice: PhoneCalendar.Choice): String? =
+    readable(choice.account).takeIf { it.isNotBlank() && !it.equals(readable(choice.name), ignoreCase = true) }
 
 /**
  * Asks for the calendar permission and which calendar to use (SPEC §11.4). The returned function
@@ -169,7 +185,7 @@ fun rememberAddToCalendar(card: Card, snackbar: SnackbarHostState): () -> Unit {
         onChosen = { choice ->
             scope.launch {
                 val added = reminders.addToCalendar(current.id, choice.id)
-                val label = resources.getString(R.string.quoted, choice.name.ifBlank { choice.account })
+                val label = resources.getString(R.string.quoted, calendarName(choice, resources.getString(R.string.calendar_this_phone)))
                 snackbar.showSnackbar(if (added) resources.getString(R.string.calendar_added, label) else failed)
             }
         },
@@ -307,9 +323,9 @@ private fun CalendarPicker(
                                 .background(Color(choice.color or OPAQUE), CircleShape),
                         )
                         Column(Modifier.weight(1f)) {
-                            Text(choice.name.ifBlank { choice.account }, style = MaterialTheme.typography.bodyLarge)
-                            if (choice.account.isNotBlank() && !choice.account.equals(choice.name, ignoreCase = true)) {
-                                Text(choice.account, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(calendarName(choice, stringResource(R.string.calendar_this_phone)), style = MaterialTheme.typography.bodyLarge)
+                            calendarAccount(choice)?.let { account ->
+                                Text(account, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }

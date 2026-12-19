@@ -242,18 +242,46 @@ private fun CheckText(text: String, ok: Boolean) {
     }
 }
 
+/**
+ * The expiry date's slash after the month, while typing. The field itself keeps only the digits:
+ * a slash put into the text would leave the cursor before the last digit, and "1230" would become
+ * "12/03" (seen on a Xiaomi keyboard).
+ */
+internal object ExpirySlash : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val digits = text.text
+        val shown = BankCards.typedExpiry(digits)
+        val slash = shown.length > digits.length
+        return TransformedText(
+            AnnotatedString(shown),
+            object : OffsetMapping {
+                override fun originalToTransformed(offset: Int): Int {
+                    val at = offset.coerceIn(0, digits.length)
+                    return if (slash && at > 2) at + 1 else at
+                }
+
+                override fun transformedToOriginal(offset: Int): Int {
+                    val at = offset.coerceIn(0, shown.length)
+                    return (if (slash && at > 2) at - 1 else at).coerceAtMost(digits.length)
+                }
+            },
+        )
+    }
+}
+
 /** "MM/GG", the slash put in on its own; valid until the last day of that month. */
 @Composable
 internal fun CardExpiryField(text: String, onText: (String) -> Unit, showErrors: Boolean, read: Boolean, modifier: Modifier = Modifier) {
     val parsed = BankCards.parseExpiry(text)
     val wrong = text.isNotEmpty() && (text.length == 5 || showErrors) && parsed == null
     OutlinedTextField(
-        value = text,
+        value = BankCards.digits(text),
         onValueChange = { onText(BankCards.typedExpiry(it)) },
         label = { Text(stringResource(R.string.bank_expiry)) },
         placeholder = { Text(stringResource(R.string.bank_expiry_placeholder)) },
         singleLine = true,
         isError = wrong,
+        visualTransformation = ExpirySlash,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
         supportingText = when {
             wrong -> ({ CheckText(stringResource(R.string.bank_expiry_wrong), ok = false) })
