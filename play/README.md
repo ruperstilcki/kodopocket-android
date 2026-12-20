@@ -39,8 +39,8 @@ Developer nalog već postoji (isti kao za DokuPal i RCH).
   - Kategorija (u Store settings): **Productivity** (može i *Tools*)
 - Main store listing → **Manage translations** → Add your own translations → Serbian – sr; tekstovi i slike iz `listing/sr/`.
 - **Play App Signing** ostaje uključen (podrazumevano). Google čuva ključ kojim se aplikacija potpisuje za korisnike,
-  a ti potpisuješ samo „upload“ ključem. Upload ključ i potpisivanje u Gradle-u dolaze u poslednjem koraku Faze 8
-  (ROADMAP), kao kod RCH (`play/make-upload-key.sh`).
+  a ti potpisuješ samo „upload“ ključem (odeljak 4). Gradle ga čita iz `keystore.properties` ili, na GitHub-u, iz
+  tajni `SIGNING_*`; bez njih je release build nepotpisan.
 
 ## 2. Store listing (Main store listing)
 
@@ -53,7 +53,7 @@ Developer nalog već postoji (isti kao za DokuPal i RCH).
 
 **Privacy policy**: https://ruperstilcki.github.io/kodopocket-android/play/privacy-policy.html
 (GitHub Pages iz javnog repoa `kodopocket-android`, grana `main`, folder `/` (root); `.nojekyll` u korenu da GitHub
-fajlove servira kakvi jesu). Adresa radi tek kad repo bude na GitHub-u i Pages uključen. Kontakt u politici je isti mejl
+fajlove servira kakvi jesu). Kontakt u politici je isti mejl
 kao u Play Console-u. Kad se politika menja, promeni i „Effective date“.
 
 **Ads**: No, my app does not contain ads.
@@ -103,14 +103,49 @@ Google Play services i šalju Google-u dijagnostiku, pa to prijavljujemo kao Dok
 `WRITE_CALENDAR`, `USE_BIOMETRIC` i `RECEIVE_BOOT_COMPLETED` su obične dozvole. Nema `INTERNET`, galerije, pristupa
 svim fajlovima ni tačnih alarma.
 
-## 4. Prvo izdanje i GitHub (sledeći koraci Faze 8)
+## 4. GitHub, upload ključ i prvo izdanje
 
-Još nije napravljeno; radi se kao kod DokuPal-a (`../DokuPal/play/README.md`, odeljci 2–4):
-- Javni repo `ruperstilcki/kodopocket-android` i `.github/workflows/play.yml` (testovi → potpisan AAB → Play).
-  `versionCode` = broj commit-a, `versionName` = `appVersion` iz `gradle.properties`.
-- Upload ključ (`upload-keystore.jks` + `keystore.properties`, nikad u git-u; rezervna kopija na dva mesta) i tajne
-  `SIGNING_*` u GitHub-u.
-- Prvi AAB ide ručno (`./gradlew bundleRelease`) u Closed testing; posle toga ga šalje GitHub.
-- Service account je isti kao za ostale aplikacije
-  (`github-play-upload@familytreeatlas-play.iam.gserviceaccount.com`): u Play Console-u mu se doda KodoPocket, a JSON
-  ključ ide u tajnu `PLAY_SERVICE_ACCOUNT_JSON`.
+Kod je na GitHub-u: `ruperstilcki/kodopocket-android` (javni repo, grana `main`; GitHub Pages služi politiku
+privatnosti). Dva workflow-a:
+- **`ci.yml` (Build and test)**: svaki pull request i svaka grana osim `main`: unit testovi, lint i release build
+  (R8, provera da `INTERNET` nije u manifestu, ćirilica, licence).
+- **`play.yml` (Release to Google Play)**: svaki push na `main` koji menja aplikaciju (`app/`, Gradle fajlovi,
+  `play/whatsnew/`): testovi → AAB potpisan upload ključem → Play. Dok tajne ne postoje, radi samo deo koji može i
+  ostavi žuto upozorenje u Actions:
+  - bez `SIGNING_*`: samo testovi;
+  - bez `PLAY_SERVICE_ACCOUNT_JSON`: testovi i potpisan AAB (artifact 7 dana), bez slanja na Play.
+- `versionCode` je broj commit-a na `main`, pa raste sam. `versionName` je `appVersion` u `gradle.properties`; menjaš
+  ga ručno kad hoćeš novu oznaku. Lokalni build ima `versionCode` 1, za prvo, ručno izdanje.
+
+Koraci (poslednja stavka Faze 8):
+1. **Upload ključ**: `upload-keystore.jks` + `keystore.properties` u korenu projekta (nisu u git-u). Lozinku kucaš
+   samo ti. **Napravi rezervnu kopiju oba fajla** na dva mesta (npr. USB i password manager); izgubljen upload ključ
+   se resetuje preko Play podrške, a to traje danima.
+2. **Tajne u GitHub-u** (vrednosti iz `keystore.properties`):
+   ```bash
+   base64 -w0 upload-keystore.jks | gh secret set SIGNING_KEYSTORE_BASE64 --repo ruperstilcki/kodopocket-android
+   gh secret set SIGNING_STORE_PASSWORD --repo ruperstilcki/kodopocket-android
+   gh secret set SIGNING_KEY_ALIAS --repo ruperstilcki/kodopocket-android --body upload
+   gh secret set SIGNING_KEY_PASSWORD --repo ruperstilcki/kodopocket-android
+   ```
+3. **Prvi AAB ručno** (Google ne prima prvi build preko API-ja):
+   ```bash
+   export JAVA_HOME=/snap/android-studio/current/jbr
+   ./gradlew bundleRelease
+   # rezultat: app/build/outputs/bundle/release/app-release.aab
+   ```
+   Play Console → Test and release → Testing → **Internal testing** (ili Closed testing za 12 testera) →
+   Create new release → otpremi AAB → Save → Publishing overview → **Send changes for review**. „Create new release“ je
+   sivo dok zadaci sa Dashboard-a (odeljci 2 i 3 ovde) nisu gotovi.
+4. **Slanje sa GitHub-a**: service account je isti kao za ostale aplikacije
+   (`github-play-upload@familytreeatlas-play.iam.gserviceaccount.com`):
+   - Play Console → **Users and permissions** → service account → App permissions → **Add app** → KodoPocket →
+     **Release apps to testing tracks** → Apply → Save changes.
+   - JSON ključ: `gh secret set PLAY_SERVICE_ACCOUNT_JSON --repo ruperstilcki/kodopocket-android < kljuc.json`
+   - Traka: `gh variable set PLAY_TRACK --body alpha --repo ruperstilcki/kodopocket-android` za zatvoreno testiranje
+     (podrazumevano je `internal`).
+   - Dok aplikacija nije prošla prvi Google-ov pregled, Play prima samo nacrte:
+     `gh variable set PLAY_RELEASE_STATUS --body draft --repo ruperstilcki/kodopocket-android`, a posle odobrenja
+     `gh variable delete PLAY_RELEASE_STATUS --repo ruperstilcki/kodopocket-android`.
+   - Provera: GitHub › Actions › Release to Google Play › **Run workflow**.
+5. Publishing overview → **Managed publishing** treba da bude isključen; inače odobrena verzija čeka da je ručno objaviš.

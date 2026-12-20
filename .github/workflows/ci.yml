@@ -1,0 +1,43 @@
+# Checks every pull request and every branch other than main (main has play.yml): unit tests,
+# lint, and an unsigned release build, which also runs R8, the no-INTERNET check of the merged
+# manifest, the Cyrillic strings and the licenses list.
+name: Build and test
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Unit tests, lint and release build
+        run: ./gradlew testDebugUnitTest lintDebug assembleRelease
+
+      - name: Keep test and lint reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          retention-days: 7
