@@ -1,0 +1,48 @@
+KodoPocket keeps your loyalty cards and your documents on your phone, ready in one tap. It has no ads, no account and no internet permission: your cards and documents stay with you.
+
+ONE TAP AT THE TILL
+• The barcode or QR code fills the screen at full brightness, and the screen stays on
+• The number is shown large, grouped so the cashier can type it in
+• Turn a long barcode sideways, even when screen rotation is locked
+• Copy the number, or put a card on your home screen
+• Favorites at the top of the list and in the app icon's shortcuts
+
+ADD A CARD IN SECONDS
+• Scan the barcode with the camera
+• Pick a picture or a screenshot, or share it to KodoPocket right after you take it
+• Or type the number: the code is drawn as you type, and the check digit is verified
+• EAN-13, EAN-8, UPC, Code 128, Code 39, Code 93, ITF, Codabar, QR, PDF417, Aztec and Data Matrix
+• No barcode? Keep a picture of the card instead
+
+DOCUMENTS AT HAND
+• ID card, passport, driving licence, health card, bank card and more
+• The document scanner finds the edges and straightens the picture
+• Reads the machine-readable zone of passports and ID cards and fills in the name, number and expiry date for you to check
+• Reads the number and expiry date from a bank card, never the security code (CVV)
+• Pictures are kept inside the app, never in your gallery
+
+LOCK WHAT YOU WANT
+• Lock any card with your fingerprint, face or phone PIN
+• Bank cards are always locked
+• Locked cards can't be captured in screenshots and don't show in recent apps
+
+KNOW BEFORE IT EXPIRES
+• Reminders before a document expires, at the times you choose
+• Optionally add the expiry date to your phone's calendar, such as your Google Calendar
+
+YOUR DATA IS YOURS
+• On a new phone, Android's encrypted backup brings everything back
+• Export everything to a file, with an optional password (AES-256), and keep it wherever you like
+• Import it back: merge with what you have, or replace everything
+
+MADE FOR EVERYONE
+• Light and dark themes, colors and your own order of cards
+• Works with TalkBack and very large text, on phones and tablets, upright or sideways
+• English and Serbian (Latin and Cyrillic)
+
+PRIVATE BY DESIGN
+• No internet permission: the app can't send your cards or documents anywhere
+• No ads, no account, no tracking
+• Permissions only when you need them: the camera when you scan, notifications for your first reminder, the calendar when you add an event
+
+KodoPocket does not make payments. It keeps your bank card's details for when you need them, for example to shop online.

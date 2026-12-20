@@ -1,0 +1,48 @@
+KodoPocket čuva tvoje kartice lojalnosti i dokumente na telefonu, na jedan dodir. Nema reklama, naloga ni dozvole za internet: kartice i dokumenti ostaju kod tebe.
+
+JEDAN DODIR NA KASI
+• Bar ili QR kod preko celog ekrana, na punoj svetlini, i ekran se ne gasi
+• Broj krupnim slovima, grupisan da kasir lako može da ga ukuca
+• Dugačak bar kod okreneš popreko, i kad je rotacija ekrana zaključana
+• Kopiraj broj ili stavi karticu na početni ekran
+• Omiljene su na vrhu liste i u prečicama na ikonici aplikacije
+
+DODAJ KARTICU ZA PAR SEKUNDI
+• Skeniraj bar kod kamerom
+• Izaberi sliku ili screenshot, ili ga podeli sa KodoPocket-om odmah posle snimanja
+• Ili ukucaj broj: kod se crta dok kucaš, a kontrolna cifra se proverava
+• EAN-13, EAN-8, UPC, Code 128, Code 39, Code 93, ITF, Codabar, QR, PDF417, Aztec i Data Matrix
+• Kartica nema bar kod? Sačuvaj njenu sliku
+
+DOKUMENTI UVEK PRI RUCI
+• Lična karta, pasoš, vozačka dozvola, zdravstvena kartica, bankovna kartica i druge
+• Skener dokumenata nađe ivice i ispravi sliku
+• Čita mašinski čitljivu zonu pasoša i lične karte i sam popuni ime, broj i datum isteka, a ti samo proveriš
+• Sa bankovne kartice čita broj i datum isteka, a sigurnosni kod (CVV) nikad
+• Slike se čuvaju u aplikaciji, nikad u galeriji
+
+ZAKLJUČAJ ŠTA HOĆEŠ
+• Bilo koju karticu zaključaš otiskom prsta, licem ili PIN-om telefona
+• Bankovne kartice su uvek zaključane
+• Zaključane kartice ne mogu da se snime screenshotom i ne vide se u skorašnjim aplikacijama
+
+ZNAŠ PRE NEGO ŠTO ISTEKNE
+• Podsetnici pre isteka dokumenta, kad ti izabereš
+• Po želji upiše datum isteka u kalendar telefona, na primer u Google kalendar
+
+PODACI SU TVOJI
+• Na novom telefonu Androidov šifrovani backup sve vrati
+• Izvezi sve u fajl, po želji sa lozinkom (AES-256), i čuvaj ga gde hoćeš
+• Uvezi ga nazad: spoji sa onim što imaš ili zameni sve
+
+ZA SVAKOGA
+• Svetla i tamna tema, boje i tvoj raspored kartica
+• Radi sa TalkBack-om i vrlo krupnim tekstom, na telefonu i tabletu, uspravno i položeno
+• Srpski (latinica i ćirilica) i engleski
+
+PRIVATNOST PRE SVEGA
+• Bez dozvole za internet: aplikacija ne može nigde da pošalje tvoje kartice i dokumente
+• Bez reklama, naloga i praćenja
+• Dozvole tek kad zatrebaju: kamera kad skeniraš, obaveštenja za prvi podsetnik, kalendar kad dodaš događaj
+
+KodoPocket ne služi za plaćanje. Čuva podatke bankovne kartice za kad ti zatrebaju, na primer za kupovinu preko interneta.

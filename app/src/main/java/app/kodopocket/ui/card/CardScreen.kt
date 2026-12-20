@@ -394,7 +394,8 @@ private fun Upright(
             )
             // Large text in the phone's settings: two in a row, so the words are not cut.
             val perRow = if (LocalDensity.current.fontScale >= LARGE_TEXT) 2 else 4
-            actions.chunked(perRow).forEach { row ->
+            val rows = actions.chunked(perRow)
+            rows.forEach { row ->
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -402,7 +403,8 @@ private fun Upright(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     row.forEach { (icon, label, onClick) -> Tile(icon, label, tile, onClick) }
-                    repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+                    // A short last row keeps the columns of the rows above; a single row fills the width.
+                    if (rows.size > 1) repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
 

@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.13 · 20. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–7 urađene i proverene na telefonu, Faza 8 u toku
+> Verzija 0.14 · 20. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–7 urađene i proverene na telefonu, Faza 8 u toku
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -438,7 +438,7 @@ Id događaja važi samo na jednom telefonu: posle Auto Backup-a na drugom telefo
 - Pri svakom pokretanju veze ka događajima koji ne postoje ili nisu njeni se brišu. Takva kartica, i svaka koja je u uvezenom fajlu bila u kalendaru, traži svoje događaje: isti naslov (na engleskom, srpskom latinicom ili ćirilicom), početak do 36 sati od očekivanog, bez oznake ili sa oznakom te kartice. Nađene označi kao svoje i poveže.
 - Google kalendar na novom telefonu može da stigne kasnije, pa se traženje ponavlja pri svakom pokretanju 7 dana. Bez dozvole za kalendar kartice čekaju na nju; posle dozvole traženje ide odmah.
 - „Dodaj u kalendar“ prvo preuzme takve događaje, pa ih zameni novim u izabranom kalendaru, da ne budu dva puta.
-- Izabrani kalendar se posle vraćanja nalazi po nalogu i imenu, ako mu se id promenio.
+- Izabrani kalendar se posle vraćanja nalazi po nalogu i imenu, ako mu se id promenio. Kalendar koji je preimenovan na istom telefonu (isti id i nalog) ostaje izabran, pod novim imenom.
 - Događaji iz Faze 6 nemaju oznaku: pri prvom pokretanju nove verzije nađu se po naslovu i vremenu i dobiju je.
 
 ## 15. Model podataka (Room)
@@ -507,10 +507,14 @@ Kartica lojalnosti sačuvana kao slika (§7.2) ima jednu sliku, `FRONT`. Lista i
 
 ## 17. Privatnost i Play pravila
 
-- Data safety: aplikacija ne prikuplja i ne deli podatke.
-- Dozvole: `CAMERA` (skeniranje kartica), `USE_BIOMETRIC`, `POST_NOTIFICATIONS` i `RECEIVE_BOOT_COMPLETED` (podsetnici), `READ_CALENDAR` i `WRITE_CALENDAR` (samo uz „Dodaj u kalendar“). Bez `INTERNET`, bez dozvole za galeriju, bez dozvole za tačne alarme.
-- ML Kit inače šalje anonimnu statistiku korišćenja; bez dozvole za internet ništa ne odlazi. Ovo se proverava u spojenom manifestu svakog builda.
-- Politika privatnosti: kratka stranica „ništa ne prikupljamo“ (poslednja faza).
+- Sve za Play (tekstovi na engleskom i srpskom, grafike, politika privatnosti i odgovori za formulare u Play Console-u) je u `play/`; uputstvo je `play/README.md`.
+- Dozvole: `CAMERA` (skeniranje kartica), `USE_BIOMETRIC`, `POST_NOTIFICATIONS` i `RECEIVE_BOOT_COMPLETED` (podsetnici), `READ_CALENDAR` i `WRITE_CALENDAR` (samo uz „Dodaj u kalendar“). Bez `INTERNET`, bez dozvole za galeriju, bez dozvole za tačne alarme. Nijedna ne traži posebnu deklaraciju na Play-u.
+- **Data safety:** aplikacija sama ništa ne šalje. Ali ML Kit Document Scanner i Text Recognition rade u Google Play uslugama, koje imaju svoj internet, i šalju Google-u dijagnostiku: model uređaja, verziju Androida i aplikacije, merenja brzine, kodove grešaka i identifikator instalacije, nikad slike ni tekst. Zato prijavljujemo, kao DokuPal: *Diagnostics*, *Other app performance data* i *Device or other IDs*: prikuplja se, ne deli se, obavezno je, svrha *Analytics*, šifrovano u prenosu; nema zahteva za brisanje.
+- Čitanje bar kodova je ML Kit u samoj aplikaciji: bez dozvole za internet njegova statistika ne napušta telefon. Zato se `INTERNET` uklanja iz manifesta i kad ga doda neka biblioteka, i to se proverava u spojenom manifestu svakog builda.
+- Ne računa se kao prikupljanje: Auto Backup (ide samo šifrovan s kraja na kraj, §14.1, pa ga ni Google ne može pročitati), kalendar i izvoz u fajl (pokreće ih korisnik, za sebe).
+- Politika privatnosti: `play/privacy-policy.html`, javno na GitHub Pages repoa `kodopocket-android` (adresa u `play/README.md`). Kontakt je isti mejl kao u Play Console-u.
+- Snimci ekrana u prodavnici imaju samo izmišljene prodavnice, ime i brojeve (`play/screenshots/make_demo.py`), nijedan pravi brend ni dokument. Bankovne kartice nema, jer je zaključana (FLAG_SECURE).
+- U opisu piše da KodoPocket ne plaća: čuva podatke kartice, a nije novčanik za plaćanje. Zato je odgovor na „Financial features“: nema ih.
 
 ## 18. Rizici
 
@@ -570,3 +574,4 @@ Otvorenih pitanja nema.
   - Tekst od 200 %: kartice u listi postaju više, inicijali ostaju iste veličine, dugmad ispod koda idu po dva u red, nazivi tema se smanjuju koliko treba da stanu u jedan red.
   - Horizontalno i tablet: vidi §9; krugovi boja ne rastu preko 52 dp.
 - 20. 12. 2026: pomoć i licence (Faza 8), §16. Licence se ne pišu ručno, jer aplikacija preko ML Kit-a i CameraX-a ima oko 140 biblioteka. Tekst licence se na ekranu prelama po pasusima, jer su fajlovi licenci prelomljeni na 80 znakova. Ćirilica: malo „backup“ je postajalo „бацкуп“ (sada „бекап“), a „Wi-Fi“, „Downloads“ i „ML Kit“ su bili napola preslovljeni; sada ostaju latinicom.
+- 20. 12. 2026: Play listing, politika privatnosti i Data safety (Faza 8), §17. Raniji tekst §17 je tvrdio da aplikacija ništa ne prikuplja; to važi za aplikaciju, ali ne i za ML Kit u Google Play uslugama, pa se dijagnostika sada prijavljuje kao kod DokuPal-a. Snimci ekrana su sa emulatora, sa izmišljenim podacima uvezenim kroz „Uvezi iz fajla“. Usput ispravljeno: dugmad ispod koda na kasi ostavljala su prazno mesto desno kad ih je manje od 4 (sada popune red); kalendar preimenovan u aplikaciji za kalendar prestajao je da bude izabran (§14.4).

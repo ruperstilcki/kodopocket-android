@@ -142,14 +142,17 @@ class ExpiryReminders(
     /**
      * The chosen calendar, if it is still on this phone and the app may write to it. Its id belongs
      * to one phone: after a backup came back on another, the same account and name find it again.
+     * The same id in the same account is still that calendar after it was renamed.
      */
     fun chosenCalendar(): PhoneCalendar.Choice? {
         val id = settings.calendarId.value ?: return null
         val all = calendar.calendars()
         val byId = all.firstOrNull { it.id == id }
         val account = settings.calendarAccount ?: return byId
-        if (byId != null && byId.account == account && byId.name == settings.calendarName) return byId
-        return all.firstOrNull { it.account == account && it.name == settings.calendarName }?.also { settings.setCalendar(it.id, it.account, it.name) }
+        val name = settings.calendarName
+        if (byId != null && byId.account == account && byId.name == name) return byId
+        val found = all.firstOrNull { it.account == account && it.name == name } ?: byId?.takeIf { it.account == account }
+        return found?.also { settings.setCalendar(it.id, it.account, it.name) }
     }
 
     /** The calendar the card's events are in; the chosen one when it has none. */
