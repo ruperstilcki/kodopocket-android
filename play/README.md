@@ -10,6 +10,7 @@ a uputstvo je na srpskom.
 | „Šta je novo“ za sledeće izdanje | `whatsnew/whatsnew-en-US`, `whatsnew/whatsnew-sr` (najviše 500 znakova) |
 | Politika privatnosti | `privacy-policy.html` (mora da bude javno dostupna na nekoj adresi) |
 | Sirovi snimci sa emulatora, izmišljeni podaci i skripta za grafike | `screenshots/raw/`, `screenshots/make_demo.py`, `graphics/render.py` |
+| Upload ključ i GitHub tajne (jednom) | `make-upload-key.sh`, `set-github-secrets.sh` |
 
 Grafike se prave ponovo jednom komandom, a ime aplikacije čitaju iz `strings.xml`:
 `python3 play/graphics/render.py`
@@ -118,16 +119,12 @@ privatnosti). Dva workflow-a:
   ga ručno kad hoćeš novu oznaku. Lokalni build ima `versionCode` 1, za prvo, ručno izdanje.
 
 Koraci (poslednja stavka Faze 8):
-1. **Upload ključ**: `upload-keystore.jks` + `keystore.properties` u korenu projekta (nisu u git-u). Lozinku kucaš
-   samo ti. **Napravi rezervnu kopiju oba fajla** na dva mesta (npr. USB i password manager); izgubljen upload ključ
-   se resetuje preko Play podrške, a to traje danima.
-2. **Tajne u GitHub-u** (vrednosti iz `keystore.properties`):
-   ```bash
-   base64 -w0 upload-keystore.jks | gh secret set SIGNING_KEYSTORE_BASE64 --repo ruperstilcki/kodopocket-android
-   gh secret set SIGNING_STORE_PASSWORD --repo ruperstilcki/kodopocket-android
-   gh secret set SIGNING_KEY_ALIAS --repo ruperstilcki/kodopocket-android --body upload
-   gh secret set SIGNING_KEY_PASSWORD --repo ruperstilcki/kodopocket-android
-   ```
+1. **Upload ključ**: `play/make-upload-key.sh` napravi `upload-keystore.jks` i `keystore.properties` u korenu
+   projekta (nisu u git-u) i ispiše SHA-1 i SHA-256 otisak. Lozinku kucaš samo ti. **Napravi rezervnu kopiju oba
+   fajla** na dva mesta (npr. USB i password manager); izgubljen upload ključ se resetuje preko Play podrške, a to traje
+   danima.
+2. **Tajne u GitHub-u**: `play/set-github-secrets.sh` prenese ključ i lozinku iz ta dva fajla u tajne `SIGNING_*`
+   repoa, bez ispisivanja. Od tada svaki push na `main` pravi potpisan AAB.
 3. **Prvi AAB ručno** (Google ne prima prvi build preko API-ja):
    ```bash
    export JAVA_HOME=/snap/android-studio/current/jbr
