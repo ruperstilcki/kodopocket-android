@@ -123,16 +123,23 @@ class Backups(
 
     // Import
 
-    /** The picked file's name and size, as the place it comes from says. */
+    /** The picked file's name and size. */
     data class FileInfo(val name: String?, val size: Long?)
 
+    /**
+     * The name as the place the file comes from says. The size is the file's own when it can be
+     * opened: the place's own number can be stale (Downloads said under 1 KB for a 5 KB export
+     * saved there through the file picker, which was empty when it was made).
+     */
     suspend fun fileInfo(uri: Uri): FileInfo = withContext(Dispatchers.IO) {
-        runCatching {
+        val listed = runCatching {
             resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->
                 if (!cursor.moveToFirst()) return@use null
                 FileInfo(cursor.getString(0), if (cursor.isNull(1)) null else cursor.getLong(1))
             }
         }.getOrNull() ?: FileInfo(uri.lastPathSegment, null)
+        val actual = runCatching { resolver.openFileDescriptor(uri, "r")?.use { it.statSize } }.getOrNull()?.takeIf { it > 0 }
+        listed.copy(size = actual ?: listed.size)
     }
 
     /** Reads the start of the file: whether it is a backup, and whether it needs a password. */

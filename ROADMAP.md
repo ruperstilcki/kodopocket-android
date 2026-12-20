@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** faze 0–7 urađene; provera na telefonu (Xiaomi 13, Android 16) 19. 12. 2026 našla i ispravila 5 grešaka (SPEC §20). Ostaje na telefonu: kasa (Faze 2 i 4), skeniranje kamerom sa pravim karticama (Faza 3), otključavanje otiskom (Faza 5), obaveštenje posle restarta (Faza 6) i brisanje aplikacije pa uvoz (Faza 7). Faza 8 u toku: pristupačnost, veliki ekrani, pomoć, licence i Play listing urađeni, kod je na GitHub-u (`ruperstilcki/kodopocket-android`) sa CI-jem; sledi upload ključ i prvo izdanje na Play.
+> **Trenutno:** faze 0–7 urađene; provera na telefonu (Xiaomi 13, Android 16) 19. 12. 2026 našla i ispravila 5 grešaka (SPEC §20). Druga provera na telefonu 20. 12. 2026: otisak, skeniranje pravih kartica, podsetnik posle restarta i brisanje aplikacije pa uvoz su prošli; ostaje kasa u prodavnici (Faze 2 i 4). Faza 8 u toku: pristupačnost, veliki ekrani, pomoć, licence i Play listing urađeni, kod je na GitHub-u (`ruperstilcki/kodopocket-android`) sa CI-jem; upload ključ je napravljen i GitHub pravi potpisan AAB; sledi Play Console i prvo izdanje.
 
 | Faza | Cilj | Status |
 |---|---|---|
