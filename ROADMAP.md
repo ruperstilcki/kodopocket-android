@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** faze 0–8 urađene. Od 20. 12. 2026 aplikacija je na Play internom testu, a Google je odobrio zatvoreni test (Alpha; odobrenje viđeno 22. 12. 2026). Od tada GitHub sam šalje nove verzije u zatvoreni test, prva je 0.2.0 (Faza 10). Faza 9 traje: 12 testera 14 dana, pa produkcija. Na telefonu (Xiaomi 13, Android 16) ostaje: kasa u prodavnici (Faze 2 i 4), slabo svetlo i zum (Faza 3), screenshot otključane bankovne kartice (Faza 5) i izvoz sa lozinkom (Faza 7).
+> **Trenutno:** faze 0–8 urađene. Od 20. 12. 2026 aplikacija je na Play internom testu, a Google je odobrio zatvoreni test (Alpha; odobrenje viđeno 22. 12. 2026). Od tada GitHub sam šalje nove verzije u zatvoreni test; prva je 0.2.0 (19, Faza 10), poslata 22. 12. 2026 i u Google-ovom pregledu. Faza 9 traje: 12 testera 14 dana, pa produkcija. Na telefonu (Xiaomi 13, Android 16) ostaje: kasa u prodavnici (Faze 2 i 4), slabo svetlo i zum (Faza 3), screenshot otključane bankovne kartice (Faza 5) i izvoz sa lozinkom (Faza 7).
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -16,7 +16,7 @@
 | 7 | Backup (Auto Backup, izvoz, uvoz) | ✅ (ostaje izvoz sa lozinkom na telefonu) |
 | 8 | Doterivanje i objava | ✅ (interni test 20. 12. 2026) |
 | 9 | Zatvoreni test i produkcija | ⏳ |
-| 10 | Vidžet, pločica u brzim podešavanjima, deljenje preko QR koda | ✅ (u `main` 22. 12. 2026; ostaje vidžet na telefonu) |
+| 10 | Vidžet, pločica u brzim podešavanjima, deljenje preko QR koda | ✅ (u `main` 22. 12. 2026; ostaje kamera telefona) |
 
 ---
 
@@ -152,7 +152,7 @@
 - [x] Google odobrio aplikaciju (pregled poslat 20. 12. 2026, odobrenje viđeno 22. 12. 2026: „Publish a closed testing release“ štiklirano na Dashboard-u)
 - [ ] Lista „Testeri“ ima bar 12 adresa (sada 10), bolje 14–15
 - [ ] Testeri uključeni preko https://play.google.com/apps/testing/app.kodopocket, aplikacija instalirana sa Play-a
-- [ ] Prva verzija sa GitHub-a: 0.2.0, poslata spajanjem Faze 10 u `main` 22. 12. 2026
+- [x] Prva verzija sa GitHub-a: 0.2.0 (19), poslata spajanjem Faze 10 u `main` 22. 12. 2026; stigla u Play Console i čeka pregled
 - [ ] 14 dana sa najmanje 12 uključenih testera, pa „Apply for production“ na Dashboard-u
 
 **Gotovo kad:** KodoPocket je javno na Google Play-u.
@@ -168,7 +168,8 @@ Rađeno na grani `faza-10-widget-qr`, spojeno u `main` 22. 12. 2026 posle Google
 - [x] Podešavanja „Brz pristup“, pomoć, stringovi (ćirilica proverena), politika privatnosti, „Šta je novo“, verzija 0.2.0
 - [x] Release build sa R8 proveren na emulatoru
 - [x] Telefon (22. 12. 2026, debug 0.2.0 preko 0.1.0, kartice ostale): `kodopocket://` popunjava formu; pločica dodata iz podešavanja (sistemski dijalog, poruka „Pločica je u brzim podešavanjima“) i otvara jedinu omiljenu (HyperOS u kontrolnom centru pokazuje samo ikonicu); QR sa „Podeli“ na telefonu pročitan na drugom uređaju (emulator, iz slike) daje istu karticu; zahtev za vidžet HyperOS dočekuje svojom dozvolom „Add shortcuts to Home screen“, a kad je odbijena, pojavi se uputstvo za ručno dodavanje
-- [ ] Ostaje na telefonu: vidžet na početnom ekranu HyperOS-a, kamera telefona otvara `kodopocket://`, dodir pločice na zaključanom telefonu traži otključavanje
+- [x] Telefon, nastavak (22. 12. 2026): vidžet dodat iz launchera (Widgets → KodoPocket, pregled 4×1 sa primerima), dodir otvara karticu, dve omiljene daju dve pločice, posle brisanja jednu, pa prazno stanje; pločica sa dve omiljene otvara listu. Zaključan telefon: opis pločice je samo „1 favorite“ (otključan: naziv kartice), a dodir prstom traži otključavanje i otvara karticu. HyperOS: adb dodiri na zaključanom kontrolnom centru ne stižu do pločice, a zahtev za otključavanje propada ako se ekran ugasi pre otključavanja
+- [ ] Ostaje: kamera telefona otvara `kodopocket://`
 
 **Gotovo kad:** kartica se sa widgeta ili pločice otvara jednim dodirom, a skenirana na drugom telefonu postaje ista kartica.
 
