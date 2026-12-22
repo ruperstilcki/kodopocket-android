@@ -42,6 +42,9 @@ Developer nalog već postoji (isti kao za DokuPal i RCH).
 - **Play App Signing** ostaje uključen (podrazumevano). Google čuva ključ kojim se aplikacija potpisuje za korisnike,
   a ti potpisuješ samo „upload“ ključem (odeljak 4). Gradle ga čita iz `keystore.properties` ili, na GitHub-u, iz
   tajni `SIGNING_*`; bez njih je release build nepotpisan.
+- **Automatic protection**: isključena (Turn off). Google bi posle otpremanja dodao proveru u kod i tražio instalaciju
+  sa Play-a; za besplatnu aplikaciju otvorenog koda bez interneta to ništa ne štiti, a Play bi objavio drugačiju
+  aplikaciju od one iz builda.
 
 ## 2. Store listing (Main store listing)
 
@@ -49,6 +52,11 @@ Developer nalog već postoji (isti kao za DokuPal i RCH).
 - App icon: `images/icon.png` · Feature graphic: `images/featureGraphic.png`
 - Phone screenshots: `images/phoneScreenshots/1_en-US.png` … `7_en-US.png` (tim redom), za srpski `1_sr.png` … `7_sr.png`.
 - Contact details: email je obavezan (vidljiv je u prodavnici); website nije obavezan.
+- Kratak opis bez reči koje Play smatra reklamom („No ads“, „free“, „best“…): sa njima listing dobija grešku.
+- Na koraku Review: **AI asset declaration → Don't label assets**. Ikonica i baner su nacrtani kodom (`render.py`),
+  snimci su pravi ekrani.
+- Srpski prevod ima svoje slike: posle otpremanja u biblioteku (Open asset library) treba ih dodeliti srpskoj verziji
+  (Attach to listing), inače prevod koristi engleske.
 
 ## 3. App content (odgovori za formulare)
 
@@ -146,3 +154,29 @@ Koraci (poslednja stavka Faze 8):
      `gh variable delete PLAY_RELEASE_STATUS --repo ruperstilcki/kodopocket-android`.
    - Provera: GitHub › Actions › Release to Google Play › **Run workflow**.
 5. Publishing overview → **Managed publishing** treba da bude isključen; inače odobrena verzija čeka da je ručno objaviš.
+
+Urađeno 20. 12. 2026: koraci 1–5. Izdanje 0.1.0 (1) je na internom testu, servisni nalog ima KodoPocket sa iste tri
+dozvole kao ostale aplikacije (View app information, View app quality information, Release apps to testing tracks),
+a `PLAY_TRACK` je `alpha`. `PLAY_RELEASE_STATUS` je obrisan pre prvog odobrenja, pa **do odobrenja na `main` ne
+idu izmene aplikacije**: GitHub bi poslao gotovo izdanje i Google-ov pregled bi krenuo ispočetka. Ako zatreba ranije,
+vrati `PLAY_RELEASE_STATUS` na `draft`.
+
+Upozorenje „This App Bundle contains native code, and you've not uploaded debug symbols“ ostaje i ne smeta: sve native
+biblioteke (ML Kit, CameraX, androidx.graphics) stižu već očišćene od simbola, pa nema šta da se otpremi (SPEC §20).
+
+## 5. Zatvoreni test i produkcija
+
+Lični nalog mora da ima zatvoreni test sa **najmanje 12 testera koji su uključeni 14 dana zaredom** pre produkcije.
+
+- Traka **Closed testing - Alpha**: isto izdanje kao interni test (Promote release → Closed testing), sve zemlje
+  (test vide samo testeri sa liste), lista „Testeri“, povratne informacije na kontakt mejl.
+- Testeri: Play Console → Closed testing → Testers → strelica pored liste „Testeri“ → dodaj adrese → Save. Planiraj
+  14–15 adresa, jer neko uvek ispadne.
+- Kad Google odobri aplikaciju, testeri otvaraju https://play.google.com/apps/testing/app.kodopocket na telefonu (sa
+  nalogom sa liste), biraju „Become a tester“ i instaliraju aplikaciju sa Play-a. Izlazak iz testa prekida njihovih
+  14 dana.
+- Nove verzije tokom testa šalje GitHub (push na `main` koji menja aplikaciju); ažuriranja i povratne informacije
+  pomažu pri prijavi za produkciju.
+- Posle 14 dana: Dashboard → **Apply for production** i odgovori o testu (koliko je testera bilo aktivno, šta je
+  ispravljeno). Posle odobrenja: `gh variable set PLAY_TRACK --body production --repo ruperstilcki/kodopocket-android`
+  i servisnom nalogu dozvola „Release to production…“, ili izdanje ručno unapredi iz zatvorenog testa.

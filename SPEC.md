@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.14 · 20. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–7 urađene i proverene na telefonu, Faza 8 u toku
+> Verzija 0.15 · 22. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–8 urađene, aplikacija je na Play internom testu, zatvoreni test čeka Google-ov pregled
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -582,3 +582,9 @@ Otvorenih pitanja nema.
   - Restart: HyperOS šalje obaveštenje o pokretanju telefona oko minut posle otključavanja, bez posebne dozvole za automatsko pokretanje; podsetnik je ponovo zakazan i stigao je u svom prozoru od 10 minuta (§11.3).
   - Brisanje pa uvoz: izvoz u Downloads, brisanje aplikacije, instalacija, uvoz sa praznog ekrana vraća svih 10 kartica bez razlike (naziv, broj, format, boja, zaključavanje, omiljene, redosled, broj korišćenja). Jezik se ne vraća, jer nije u fajlu (§14.3, tačka 7); vraća ga Auto Backup.
   - Ispravljeno: ekran uvoza je za fajl od 5 KB sačuvan u Downloads pisao „1 KB“, jer Downloads pamti veličinu iz trenutka kad je fajl napravljen prazan; sada se veličina čita iz samog fajla.
+- 20. 12. 2026: Play Console i prvo izdanje (Faza 8); postupak je u `play/README.md`.
+  - Kratak opis je imao „No ads“, a Play to smatra reklamnom rečju. Sada glasi „Loyalty cards and documents in one offline wallet. No account needed.“, odnosno „Kartice lojalnosti i dokumenti u novčaniku bez interneta i bez naloga.“ Da reklama nema, i dalje piše u punom opisu.
+  - Automatska zaštita Play-a je isključena: Google bi posle otpremanja dodao proveru u kod i tražio instalaciju sa Play-a. Aplikacija je besplatna, kod je javan i radi bez interneta, pa ta provera ništa ne štiti, a Play bi objavio drugačiju aplikaciju od one iz builda.
+  - Oznaka za slike napravljene veštačkom inteligencijom: ne. Ikonica i baner su nacrtani kodom (`play/graphics/render.py`), snimci su pravi ekrani sa izmišljenim podacima.
+  - Upozorenje da nema simbola za native kod ostaje: sve native biblioteke (ML Kit za bar kodove, CameraX, androidx.graphics) stižu već očišćene od simbola, pa `ndk.debugSymbolLevel` nema šta da izvuče (probano i vraćeno). Upozorenje ne utiče na pregled.
+  - Zatvoreni test je u svim zemljama, jer ga vide samo testeri sa liste.

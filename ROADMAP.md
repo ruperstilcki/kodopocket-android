@@ -2,19 +2,20 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** faze 0–7 urađene; provera na telefonu (Xiaomi 13, Android 16) 19. 12. 2026 našla i ispravila 5 grešaka (SPEC §20). Druga provera na telefonu 20. 12. 2026: otisak, skeniranje pravih kartica, podsetnik posle restarta i brisanje aplikacije pa uvoz su prošli; ostaje kasa u prodavnici (Faze 2 i 4). Faza 8 u toku: pristupačnost, veliki ekrani, pomoć, licence i Play listing urađeni, kod je na GitHub-u (`ruperstilcki/kodopocket-android`) sa CI-jem; upload ključ je napravljen i GitHub pravi potpisan AAB; sledi Play Console i prvo izdanje.
+> **Trenutno:** faze 0–8 urađene. Od 20. 12. 2026 aplikacija je na Play internom testu, a zatvoreni test (Alpha) je poslat Google-u na pregled; posle odobrenja GitHub sam šalje nove verzije u zatvoreni test. Sledi Faza 9: 12 testera 14 dana, pa produkcija. Na telefonu (Xiaomi 13, Android 16) ostaje: kasa u prodavnici (Faze 2 i 4), slabo svetlo i zum (Faza 3), screenshot otključane bankovne kartice (Faza 5) i izvoz sa lozinkom (Faza 7).
 
 | Faza | Cilj | Status |
 |---|---|---|
-| 0 | Osnova projekta | ⏳ |
-| 1 | Kartice lojalnosti: ručni unos, lista, omiljene, izmena, brisanje | ✅ (emulator) |
-| 2 | Prikaz koda na kasi i prečice omiljenih | ✅ (emulator) |
-| 3 | Skeniranje kamerom | ✅ (emulator) |
-| 4 | Iz slike i screenshota | ✅ (emulator) |
-| 5 | Dokumenti, bankovne kartice i zaključavanje | ✅ (emulator, bez otiska) |
-| 6 | Podsetnici za istek i kalendar | ✅ (emulator) |
-| 7 | Backup (Auto Backup, izvoz, uvoz) | ✅ (emulator) |
-| 8 | Doterivanje i objava | ⏳ |
+| 0 | Osnova projekta | ✅ |
+| 1 | Kartice lojalnosti: ručni unos, lista, omiljene, izmena, brisanje | ✅ |
+| 2 | Prikaz koda na kasi i prečice omiljenih | ✅ (ostaje kasa) |
+| 3 | Skeniranje kamerom | ✅ (ostaje slabo svetlo i zum) |
+| 4 | Iz slike i screenshota | ✅ (ostaje kasa) |
+| 5 | Dokumenti, bankovne kartice i zaključavanje | ✅ (ostaje screenshot otključane bankovne) |
+| 6 | Podsetnici za istek i kalendar | ✅ |
+| 7 | Backup (Auto Backup, izvoz, uvoz) | ✅ (ostaje izvoz sa lozinkom na telefonu) |
+| 8 | Doterivanje i objava | ✅ (interni test 20. 12. 2026) |
+| 9 | Zatvoreni test i produkcija | ⏳ |
 
 ---
 
@@ -67,7 +68,8 @@
 - [x] CameraX pregled i ML Kit analiza (ugrađeni model), lampa, zum
 - [x] Više kodova u kadru → izbor tapom; vibracija; prelaz u formu
 - [x] Horizontalni položaj; release build sa R8 proveren skeniranjem; 40 JVM testova
-- [ ] Provera na telefonu: tvoje kartice, slabo svetlo uz lampu, zum prstima
+- [x] Telefon (20. 12. 2026): prave kartice Laguna (EAN-13) i Vulkan (Code 128) skenirane, broj isti kao sa fotografija
+- [ ] Provera na telefonu: slabo svetlo uz lampu, zum prstima
 
 **Gotovo kad:** tvoje prave kartice se skeniraju za par sekundi, i pri slabom svetlu uz lampu.
 
@@ -95,7 +97,8 @@
 - [x] Opcione slike prednje i zadnje strane i za kartice lojalnosti (dugme „Slike“ na kasi)
 - [x] Čitanje sa slike (SPEC §7.5): MRZ (lična karta TD1, pasoš TD3) sa kontrolnim ciframa i ispravkom grešaka čitanja, broj i datum bankovne kartice (Luhn); 62 JVM testa sa izmišljenim primerima; release build proveren čitanjem MRZ-a
 - [x] Telefon (19. 12. 2026): MRZ prave lične karte i pasoša (polja tačna, sačuvano nije), forma bankovne kartice na screenshotu crna, upit za otisak i otkazivanje; datum „1230“ je postajao „12/03“, ispravljeno
-- [ ] Provera na telefonu: otključavanje otiskom, ponovno zaključavanje posle 1 minuta van aplikacije, screenshot otključane bankovne kartice
+- [x] Telefon (20. 12. 2026): otključavanje otiskom; posle 15 s van aplikacije kartica ostaje otvorena, posle 70 s ponovo traži otisak
+- [ ] Provera na telefonu: screenshot otključane bankovne kartice
 
 **Gotovo kad:** lična karta (obe strane), pasoš i bankovna kartica su u aplikaciji, a polja im se popune sa slike; bankovna se otvara tek posle otiska i ne može da se uslika screenshotom.
 
@@ -109,7 +112,7 @@
 - [x] Uputstvo za štednju baterije (Xiaomi, Samsung, Huawei)
 - [x] Emulator (18. 12. 2026): obaveštenje stiglo 2 minuta posle zadatog vremena, i posle restarta; tap otvara karticu; događaji u probnom lokalnom kalendaru se menjaju i brišu; release build sa R8 radi; 71 JVM test
 - [x] Telefon (19. 12. 2026): obaveštenje stiglo 38 s posle zadatog vremena dok je aplikacija otvorena, i 41 s posle dok je u pozadini; događaj u tvom Google kalendaru sinhronizovan, uklanjanje i „Poništi“ rade; baterija „Bez ograničenja“ i automatsko pokretanje uključeni (uputstvo ažurirano za HyperOS)
-- [ ] Provera na telefonu: obaveštenje posle restarta telefona (traži tvoje otključavanje)
+- [x] Telefon (20. 12. 2026): posle restarta HyperOS javlja pokretanje oko minut posle otključavanja; podsetnik je ponovo zakazan i stigao u svom prozoru od 10 minuta, bez dozvole za automatsko pokretanje
 
 **Gotovo kad:** probni dokument sa istekom za 2 dana daje obaveštenja u zadato vreme, i posle restarta telefona, a događaj se vidi u tvom Google kalendaru.
 
@@ -125,7 +128,8 @@
 - [x] Kalendar po stavci: prekidač „Upiši u kalendar telefona“ na ekranu dokumenta (dodaj i ukloni, uz „Poništi“), ekran „Događaji u kalendaru“ u podešavanjima sa „Dodaj sve“ i „Ukloni sve“; samo stavke sa datumom isteka
 
 - [x] Telefon (19. 12. 2026): izvoz kartica na tvoj Google Drive (My Drive) i uvoz nazad sa Drive-a uz „Zameni sve“: 10 kartica, događaj u kalendaru ponovo povezan bez duplikata, alarm ponovo zakazan; alarm ostaje i posle ažuriranja aplikacije
-- [ ] Provera na telefonu: izvoz sa lozinkom, brisanje aplikacije i ponovna instalacija, pa uvoz
+- [x] Telefon (20. 12. 2026): izvoz bez lozinke u Downloads, brisanje aplikacije, instalacija, uvoz sa praznog ekrana: svih 10 kartica bez razlike; ekran uvoza sada pokazuje pravu veličinu fajla
+- [ ] Provera na telefonu: isto, ali izvoz sa lozinkom
 
 **Gotovo kad:** izvoz na tvoj Google Drive, brisanje i ponovna instalacija, pa uvoz vraća sve, i dokumente i podsetnike; Auto Backup test vraća isto.
 
@@ -135,9 +139,22 @@
 - [x] Pomoć: kratki saveti, npr. da screenshot koda koji se menja ne radi na kasi (SPEC §7.2); licence biblioteka (SPEC §16)
 - [x] Play listing, politika privatnosti, Data safety (SPEC §17)
 - [x] GitHub repozitorijum `kodopocket-android` (javni, kao ostali), CI
-- [ ] Upload ključ, release na Play (interni test)
+- [x] Upload ključ (`play/make-upload-key.sh`); GitHub pravi AAB potpisan njime (20. 12. 2026)
+- [x] Play Console (20. 12. 2026): App content, ocena sadržaja, listing na engleskom i srpskom; izdanje 0.1.0 (1) na internom testu, za listu „Testeri“
+- [x] Zatvoreni test (Alpha) sa istim izdanjem, sve zemlje, lista „Testeri“; poslat Google-u na pregled zajedno sa listingom (20. 12. 2026)
+- [x] Slanje sa GitHub-a: servisni nalog ima KodoPocket, tajna `PLAY_SERVICE_ACCOUNT_JSON`, promenljiva `PLAY_TRACK = alpha`
 
 **Gotovo kad:** aplikacija je na Play internom testu.
+
+## Faza 9: Zatvoreni test i produkcija
+
+- [ ] Google odobrio aplikaciju (pregled poslat 20. 12. 2026). Do tada na `main` ne idu izmene aplikacije: GitHub bi poslao izdanje i pregled bi krenuo ispočetka
+- [ ] Lista „Testeri“ ima bar 12 adresa (sada 10), bolje 14–15
+- [ ] Testeri uključeni preko https://play.google.com/apps/testing/app.kodopocket, aplikacija instalirana sa Play-a
+- [ ] Prva verzija sa GitHub-a: Actions → Release to Google Play → Run workflow
+- [ ] 14 dana sa najmanje 12 uključenih testera, pa „Apply for production“ na Dashboard-u
+
+**Gotovo kad:** KodoPocket je javno na Google Play-u.
 
 ## Kasnije (TODO)
 
