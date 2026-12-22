@@ -87,6 +87,7 @@ app/src/main/res/xml/  data_extraction_rules.xml (Android 12+), backup_rules.xml
 app/src/test/          provera kodova, Luhn, računanje podsetnika, format backup-a, spajanje
 app/src/androidTest/   Room migracije, izvoz → uvoz u krug
 play/                  Play listing i politika privatnosti (poslednja faza)
+k/index.html           stranica za link kartice na telefonu bez KodoPocket-a (§7.6, GitHub Pages)
 ```
 
 ## 5. Vrste stavki
@@ -220,7 +221,7 @@ Slike se čuvaju kao JPEG, duža strana najviše 2000 px, kvalitet 85: oko 300�
 - Kartica je u delu adrese posle `#`, koji pregledač nikad ne šalje serveru. Aplikacija i dalje nema dozvolu za internet: link samo otvara aplikaciju.
 - Verzija 0.2.0 je pisala `kodopocket://card?…`; aplikacija i taj oblik i dalje čita.
 - Ne dele se: beleška, slike, datum isteka, zaključavanje, omiljena i broj korišćenja. Dokumenti i bankovne kartice se ne dele nikako, ni kad neko sam napravi takav QR: vrsta je uvek kartica lojalnosti ili „Ostalo“.
-- Kad isti QR skenira obična kamera telefona, ona nudi „Otvori link“ (kamere nude to samo za web adrese, a `kodopocket://` prikazuju kao tekst). Android link otvara direktno u KodoPocket-u, sa istom formom: veza je potvrđena preko `https://ruperstilcki.github.io/.well-known/assetlinks.json` (Android App Links; repo `ruperstilcki.github.io`, otisak Play ključa za potpisivanje i debug ključa).
+- Kad isti QR skenira obična kamera telefona, ona nudi otvaranje linka (Xiaomi: „Open in Browser“; kamere to nude samo za web adrese, a `kodopocket://` prikazuju kao tekst). Android link otvara direktno u KodoPocket-u, sa istom formom: veza je potvrđena preko `https://ruperstilcki.github.io/.well-known/assetlinks.json` (Android App Links; repo `ruperstilcki.github.io`, otisak Play ključa za potpisivanje i debug ključa).
 - Na telefonu bez KodoPocket-a link otvara stranicu `k/index.html` iz ovog repoa (GitHub Pages): naziv i boja kartice, dugme „Otvori u KodoPocket-u“ (`kodopocket://card?…`) i link ka Google Play-u. Stranica čita karticu samo u pregledaču, ništa ne učitava i ništa ne šalje.
 - QR kome fale naziv, format ili kod je običan QR kod: forma ga nudi kao kod nove kartice. Kartica sačuvana kao slika (bez koda) nema „Podeli“, jer slika ne staje u QR. Zaključana kartica se deli tek posle otključavanja, kao što se i prikazuje.
 

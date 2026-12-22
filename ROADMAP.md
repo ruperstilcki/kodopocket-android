@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** faze 0–8 urađene. Od 20. 12. 2026 aplikacija je na Play internom testu, a Google je odobrio zatvoreni test (Alpha; odobrenje viđeno 22. 12. 2026). Od tada GitHub sam šalje nove verzije u zatvoreni test: 0.2.0 (19, Faza 10) je objavljena testerima 22. 12. 2026, a 0.2.1 (21, QR kao https link) je poslata isti dan i čeka pregled. Faza 9 traje: 12 testera 14 dana, pa produkcija. Na telefonu (Xiaomi 13, Android 16) ostaje: kasa u prodavnici (Faze 2 i 4), slabo svetlo i zum (Faza 3), screenshot otključane bankovne kartice (Faza 5) i izvoz sa lozinkom (Faza 7).
+> **Trenutno:** faze 0–8 i 10 urađene. Od 20. 12. 2026 aplikacija je na Play internom testu, a Google je odobrio zatvoreni test (Alpha; odobrenje viđeno 22. 12. 2026). Od tada GitHub sam šalje nove verzije u zatvoreni test: 0.2.0 (19, Faza 10) je objavljena testerima 22. 12. 2026, a 0.2.1 (21, QR kao https link) je poslata isti dan i čeka pregled. Faza 9 traje: 12 testera 14 dana, pa produkcija. Na telefonu (Xiaomi 13, Android 16) ostaje: kasa u prodavnici (Faze 2 i 4), slabo svetlo i zum (Faza 3), screenshot otključane bankovne kartice (Faza 5) i izvoz sa lozinkom (Faza 7).
 
 | Faza | Cilj | Status |
 |---|---|---|
