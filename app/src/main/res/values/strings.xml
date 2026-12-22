@@ -587,4 +587,36 @@
     <string name="licenses_terms">Terms</string>
     <string name="licenses_notices">Parts inside Google libraries</string>
     <string name="licenses_notices_sub">ML Kit and Google Play services also contain these libraries</string>
+    <!-- Sharing a card through a QR code (SPEC §7.6) -->
+    <string name="share_card">Share</string>
+    <string name="share_title">Share card</string>
+    <string name="share_hint">On the other phone, open KodoPocket, tap Add → Scan with camera and point it at this code.</string>
+    <string name="share_private">The code holds only the name, the number and the color. Notes and pictures stay on this phone.</string>
+
+    <!-- Widget and quick settings tile (SPEC §10) -->
+    <string name="widget_name">Favorite cards</string>
+    <string name="widget_description">Your favorite cards, one tap from the code</string>
+    <string name="widget_empty">Star a card in KodoPocket and it appears here.</string>
+    <string name="widget_preview_1">Bakery</string>
+    <string name="widget_preview_2">Pharmacy</string>
+    <plurals name="widget_more">
+        <item quantity="one">%d more favorite</item>
+        <item quantity="other">%d more favorites</item>
+    </plurals>
+    <string name="tile_none">No favorites</string>
+    <plurals name="tile_favorites">
+        <item quantity="one">%d favorite</item>
+        <item quantity="other">%d favorites</item>
+    </plurals>
+    <string name="section_quick">Quick access</string>
+    <string name="quick_widget">Home screen widget</string>
+    <string name="quick_widget_sub">Favorite cards on the phone’s home screen</string>
+    <string name="quick_tile">Quick settings tile</string>
+    <string name="quick_tile_sub">Opens a favorite from the panel at the top of the screen</string>
+    <string name="quick_widget_manual">Touch and hold an empty spot on the home screen, choose Widgets and find KodoPocket. On Xiaomi phones, also allow “Home screen shortcuts” in the phone’s settings for this app (Other permissions).</string>
+    <string name="quick_tile_manual">Swipe down from the top of the screen to open quick settings, tap the pencil (Edit) and drag the KodoPocket tile in.</string>
+    <string name="quick_tile_added">The tile is in quick settings</string>
+    <string name="quick_tile_there">The tile is already in quick settings</string>
+    <string name="help_till_4">Favorites also open from a home screen widget and from a quick settings tile: Settings → Quick access.</string>
+    <string name="help_add_4">A card from another phone: there, open the card in KodoPocket and tap Share; here, tap Add → Scan with camera.</string>
 </resources>

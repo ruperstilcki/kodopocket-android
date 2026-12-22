@@ -25,10 +25,16 @@ import kotlinx.coroutines.flow.Flow
 /**
  * The screens. [cardRequests] are cards to open from shortcuts, with the list under them,
  * [pictureRequests] pictures shared with the app ("Share → KodoPocket"), and [importRequests]
- * exported files opened with the app ("Open with → KodoPocket").
+ * exported files opened with the app ("Open with → KodoPocket"), and [shareRequests] share QR
+ * texts that the phone's own camera opened as `kodopocket://` addresses (SPEC §7.6).
  */
 @Composable
-fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>, importRequests: Flow<String>) {
+fun AppNavHost(
+    cardRequests: Flow<String>,
+    pictureRequests: Flow<String>,
+    importRequests: Flow<String>,
+    shareRequests: Flow<String>,
+) {
     val nav = rememberNavController()
 
     LaunchedEffect(nav) {
@@ -45,6 +51,9 @@ fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>, import
     }
     LaunchedEffect(nav) {
         importRequests.collect { uri -> nav.navigate(ImportRoute(uri)) }
+    }
+    LaunchedEffect(nav) {
+        shareRequests.collect { text -> nav.navigate(EditCardRoute(shared = text)) }
     }
 
     NavHost(navController = nav, startDestination = HomeRoute) {
@@ -107,6 +116,7 @@ fun AppNavHost(cardRequests: Flow<String>, pictureRequests: Flow<String>, import
                 picture = route.picture,
                 newKind = route.newKind,
                 scanFirst = route.scan,
+                shared = route.sharedCard,
                 onDone = { nav.popBackStack() },
                 // Its code screen is gone too; the list shows "Undo".
                 onDeleted = { nav.popBackStack<HomeRoute>(inclusive = false) },

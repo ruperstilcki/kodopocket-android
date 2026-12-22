@@ -1,8 +1,10 @@
 package app.kodopocket.ui.navigation
 
 import app.kodopocket.domain.CardKind
+import app.kodopocket.domain.CardShare
 import app.kodopocket.domain.Code
 import app.kodopocket.domain.CodeFormat
+import app.kodopocket.domain.SharedCard
 import kotlinx.serialization.Serializable
 
 @Serializable data object HomeRoute
@@ -15,7 +17,8 @@ import kotlinx.serialization.Serializable
  * The card form (SPEC §8): a new card when [id] is null, with a scanned code in [format] (a
  * [CodeFormat] name) and [value] when it comes from the camera or a picture, or with a [picture]
  * waiting in the ImageStore when the picture itself is kept as the card. A new document has its
- * [kind] (a [CardKind] name) and, with [scan], opens the document scanner first.
+ * [kind] (a [CardKind] name) and, with [scan], opens the document scanner first. A card from
+ * another phone comes as the text of its share QR in [shared] (SPEC §7.6).
  */
 @Serializable data class EditCardRoute(
     val id: String? = null,
@@ -24,8 +27,16 @@ import kotlinx.serialization.Serializable
     val picture: String? = null,
     val kind: String? = null,
     val scan: Boolean = false,
+    val shared: String? = null,
 ) {
-    constructor(scanned: Code) : this(format = scanned.format.name, value = scanned.value)
+    /** A code from the camera or a picture; a share QR fills the whole form instead. */
+    constructor(scanned: Code) : this(
+        format = scanned.format.name.takeUnless { CardShare.decode(scanned.value) != null },
+        value = scanned.value.takeUnless { CardShare.decode(it) != null },
+        shared = scanned.value.takeIf { CardShare.decode(it) != null },
+    )
+
+    val sharedCard: SharedCard? get() = shared?.let(CardShare::decode)
 
     val scanned: Code?
         get() {

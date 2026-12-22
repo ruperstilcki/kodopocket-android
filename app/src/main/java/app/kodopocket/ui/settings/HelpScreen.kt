@@ -42,8 +42,8 @@ import app.kodopocket.ui.common.readingWidth
 private class Topic(val icon: ImageVector, val title: Int, val tips: List<Int>)
 
 private val topics = listOf(
-    Topic(Icons.Rounded.PointOfSale, R.string.help_till_title, listOf(R.string.help_till_1, R.string.help_till_2, R.string.help_till_3)),
-    Topic(Icons.Rounded.AddCard, R.string.help_add_title, listOf(R.string.help_add_1, R.string.help_add_2, R.string.help_add_3)),
+    Topic(Icons.Rounded.PointOfSale, R.string.help_till_title, listOf(R.string.help_till_1, R.string.help_till_2, R.string.help_till_3, R.string.help_till_4)),
+    Topic(Icons.Rounded.AddCard, R.string.help_add_title, listOf(R.string.help_add_1, R.string.help_add_2, R.string.help_add_3, R.string.help_add_4)),
     Topic(Icons.Rounded.Lock, R.string.help_documents_title, listOf(R.string.help_documents_1, R.string.help_documents_2, R.string.help_documents_3)),
     Topic(Icons.Rounded.NotificationsActive, R.string.help_reminders_title, listOf(R.string.help_reminders_1, R.string.help_reminders_2)),
     Topic(Icons.Rounded.Backup, R.string.help_backup_title, listOf(R.string.help_backup_1, R.string.help_backup_2, R.string.help_backup_3)),

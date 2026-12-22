@@ -3,4 +3,8 @@
     <color name="window_background">#FFF4F5F7</color>
     <color name="accent">#FF0A6B5C</color>
     <color name="launcher_background">#FF0A6B5C</color>
+    <!-- The favorites widget follows the phone's theme (values-night), not the app's. -->
+    <color name="widget_background">#FFF4F5F7</color>
+    <color name="widget_text">#FF5B6270</color>
+    <color name="widget_tile_outline">#26000000</color>
 </resources>

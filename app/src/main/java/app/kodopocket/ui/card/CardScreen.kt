@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -90,6 +91,7 @@ import app.kodopocket.data.CardPicture
 import app.kodopocket.domain.Card
 import app.kodopocket.domain.CardList
 import app.kodopocket.domain.CardLook
+import app.kodopocket.domain.CardShare
 import app.kodopocket.ui.common.BarcodeImage
 import app.kodopocket.ui.common.KeepScreenOn
 import app.kodopocket.ui.common.LockGate
@@ -223,6 +225,9 @@ private fun TillScreen(card: Card, usage: String?, onBack: () -> Unit, onEdit: (
         value = if (card.pictures > 0 && code != null) repository.pictures(card.id) else emptyList()
     }
     var zoomed by rememberSaveable { mutableStateOf(false) }
+    // The share QR (SPEC §7.6): only loyalty and other cards with a code.
+    val shareText = remember(card) { CardShare.encode(card) }
+    var sharing by rememberSaveable { mutableStateOf(false) }
 
     Box(
         Modifier
@@ -254,6 +259,7 @@ private fun TillScreen(card: Card, usage: String?, onBack: () -> Unit, onEdit: (
                     }) else null,
                     onPin = pinCard?.let { pin -> { pin(card) } },
                     onPictures = if (pictures.isNotEmpty()) ({ zoomed = true }) else null,
+                    onShare = if (shareText != null) ({ sharing = true }) else null,
                     onReminders = if (card.expiryDate != null) onReminders else null,
                 )
             }
@@ -265,6 +271,7 @@ private fun TillScreen(card: Card, usage: String?, onBack: () -> Unit, onEdit: (
                 .systemBarsPadding(),
         )
         if (zoomed && pictures.isNotEmpty()) PictureViewer(pictures, 0, onClose = { zoomed = false })
+        if (sharing && shareText != null) ShareCode(card.title, shareText, onClose = { sharing = false })
     }
 }
 
@@ -309,6 +316,7 @@ private fun Upright(
     onCopy: (() -> Unit)?,
     onPin: (() -> Unit)?,
     onPictures: (() -> Unit)?,
+    onShare: (() -> Unit)?,
     onReminders: (() -> Unit)?,
 ) {
     val tile = tileColor(card.color)
@@ -391,6 +399,7 @@ private fun Upright(
                 onCopy?.let { Triple(Icons.Rounded.ContentCopy, R.string.copy_number, it) },
                 onPictures?.let { Triple(Icons.Outlined.Image, R.string.card_pictures, it) },
                 onPin?.let { Triple(Icons.AutoMirrored.Rounded.AddToHomeScreen, R.string.pin_short, it) },
+                onShare?.let { Triple(Icons.Rounded.QrCode2, R.string.share_card, it) },
             )
             // Large text in the phone's settings: two in a row, so the words are not cut.
             val perRow = if (LocalDensity.current.fontScale >= LARGE_TEXT) 2 else 4

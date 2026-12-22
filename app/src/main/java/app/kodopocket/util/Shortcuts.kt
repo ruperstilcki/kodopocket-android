@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
@@ -19,6 +20,7 @@ import app.kodopocket.R
 import app.kodopocket.domain.Card
 import app.kodopocket.domain.CardList
 import app.kodopocket.domain.CardLook
+import app.kodopocket.quick.QuickAccess
 import app.kodopocket.ui.common.appContainer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
@@ -131,12 +133,13 @@ class Shortcuts(private val context: Context) {
 }
 
 /**
- * Keeps the shortcuts in step with the cards while the app is open, which is the only time cards
- * change. Favorites are ordered as the list is, with the app language's alphabet.
+ * Keeps the shortcuts, the widget and the quick settings tile in step with the cards while the app
+ * is open, which is the only time cards change. Favorites are ordered as the list is, with the app language's alphabet.
  */
 @Composable
 fun SyncShortcuts() {
     val container = appContainer()
+    val context = LocalContext.current.applicationContext
     val locale = LocalConfiguration.current.locales[0]
     val deletedMessage = stringResource(R.string.shortcut_deleted)
     LaunchedEffect(locale, deletedMessage) {
@@ -144,11 +147,15 @@ fun SyncShortcuts() {
         val names = Collator.getInstance(locale)
         val max = shortcuts.maxFavorites
         combine(container.cards.cards, container.settings.cardOrder) { cards, order ->
-            cards.map(Shortcuts::entry) to CardList.shortcuts(cards, order, names, max).map(Shortcuts::entry)
+            cards.map(Shortcuts::entry) to CardList.shortcuts(cards, order, names, Int.MAX_VALUE).map(Shortcuts::entry)
         }
             .distinctUntilChanged()
             .collect { (all, favorites) ->
-                withContext(Dispatchers.Default) { shortcuts.sync(all, favorites, deletedMessage) }
+                withContext(Dispatchers.Default) {
+                    shortcuts.sync(all, favorites.take(max), deletedMessage)
+                    // The widget and the tile show every favorite (SPEC §10).
+                    QuickAccess.changed(context, favorites)
+                }
             }
     }
 }

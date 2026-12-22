@@ -34,6 +34,8 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -83,8 +85,10 @@ fun SettingsScreen(
     val fullBrightness by settings.fullBrightness.collectAsStateWithLifecycle()
     val language = remember { AppLocale.current(context) }
     var languageOpen by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.settings)) },
@@ -133,6 +137,9 @@ fun SettingsScreen(
                     ),
                 )
             }
+
+            SectionTitle(R.string.section_quick)
+            QuickAccessSettings(snackbar)
 
             SectionTitle(R.string.section_reminders)
             ReminderSettings(onDefaultReminders, onCalendarEvents)

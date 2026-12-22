@@ -606,4 +606,38 @@
     <string name="licenses_terms">Uslovi</string>
     <string name="licenses_notices">Delovi unutar Google biblioteka</string>
     <string name="licenses_notices_sub">ML Kit i Google Play usluge sadrže i ove biblioteke</string>
+    <!-- Deljenje kartice preko QR koda (SPEC §7.6) -->
+    <string name="share_card">Podeli</string>
+    <string name="share_title">Podeli karticu</string>
+    <string name="share_hint">Na drugom telefonu otvori KodoPocket, dodirni Dodaj → Skeniraj kamerom i usmeri kameru na ovaj kod.</string>
+    <string name="share_private">Kod nosi samo naziv, broj i boju. Beleška i slike ostaju na ovom telefonu.</string>
+
+    <!-- Vidžet i pločica u brzim podešavanjima (SPEC §10) -->
+    <string name="widget_name">Omiljene kartice</string>
+    <string name="widget_description">Omiljene kartice, jedan dodir do koda</string>
+    <string name="widget_empty">Označi karticu zvezdicom u KodoPocket-u i pojaviće se ovde.</string>
+    <string name="widget_preview_1">Pekara</string>
+    <string name="widget_preview_2">Apoteka</string>
+    <plurals name="widget_more">
+        <item quantity="one">Još %d omiljena</item>
+        <item quantity="few">Još %d omiljene</item>
+        <item quantity="other">Još %d omiljenih</item>
+    </plurals>
+    <string name="tile_none">Nema omiljenih</string>
+    <plurals name="tile_favorites">
+        <item quantity="one">%d omiljena</item>
+        <item quantity="few">%d omiljene</item>
+        <item quantity="other">%d omiljenih</item>
+    </plurals>
+    <string name="section_quick">Brz pristup</string>
+    <string name="quick_widget">Vidžet na početnom ekranu</string>
+    <string name="quick_widget_sub">Omiljene kartice na početnom ekranu telefona</string>
+    <string name="quick_tile">Pločica u brzim podešavanjima</string>
+    <string name="quick_tile_sub">Otvara omiljenu iz panela na vrhu ekrana</string>
+    <string name="quick_widget_manual">Dugo drži prazno mesto na početnom ekranu, izaberi „Vidžeti“ i pronađi KodoPocket. Na Xiaomi telefonima u podešavanjima telefona za ovu aplikaciju dozvoli i „Prečice na početnom ekranu“ (Ostale dozvole).</string>
+    <string name="quick_tile_manual">Povuci nadole sa vrha ekrana da otvoriš brza podešavanja, dodirni olovku (Izmeni) i prevuci pločicu KodoPocket.</string>
+    <string name="quick_tile_added">Pločica je u brzim podešavanjima</string>
+    <string name="quick_tile_there">Pločica je već u brzim podešavanjima</string>
+    <string name="help_till_4">Omiljene se otvaraju i sa vidžeta na početnom ekranu i sa pločice u brzim podešavanjima: Podešavanja → Brz pristup.</string>
+    <string name="help_add_4">Kartica sa drugog telefona: tamo otvori karticu u KodoPocket-u i dodirni Podeli, a ovde Dodaj → Skeniraj kamerom.</string>
 </resources>

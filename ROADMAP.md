@@ -16,6 +16,7 @@
 | 7 | Backup (Auto Backup, izvoz, uvoz) | ✅ (ostaje izvoz sa lozinkom na telefonu) |
 | 8 | Doterivanje i objava | ✅ (interni test 20. 12. 2026) |
 | 9 | Zatvoreni test i produkcija | ⏳ |
+| 10 | Vidžet, pločica u brzim podešavanjima, deljenje preko QR koda | ⏳ |
 
 ---
 
@@ -156,10 +157,22 @@
 
 **Gotovo kad:** KodoPocket je javno na Google Play-u.
 
+## Faza 10: Vidžet, pločica i deljenje preko QR koda
+
+Radi se na grani `faza-10-widget-qr`; u `main` ide tek kad Google odobri aplikaciju (Faza 9), pa testeri dobiju ažuriranje.
+
+- [x] Plan u SPEC-u (§7.6, §10, §16)
+- [x] Deljenje: QR tekst i čitanje (JVM testovi), „Podeli“ na kasi, popunjena forma posle kamere, slike i `kodopocket://` iz kamere telefona
+- [x] Vidžet sa omiljenim karticama: pločice, tap otvara karticu, prazno stanje, „+3“ kad sve ne staju, svetla i tamna tema, osvežavanje
+- [x] Pločica u brzim podešavanjima: jedna omiljena, više njih, nijedna; na zaključanom telefonu bez naziva kartice
+- [x] Podešavanja „Brz pristup“, pomoć, stringovi (ćirilica proverena), politika privatnosti, „Šta je novo“, verzija 0.2.0
+- [x] Release build sa R8 proveren na emulatoru
+- [ ] Provera na telefonu: vidžet i pločica na HyperOS-u (i dodavanje iz podešavanja), QR sa jednog telefona na drugi, kamera telefona otvara `kodopocket://`, pločica na zaključanom telefonu ne pokazuje naziv kartice
+
+**Gotovo kad:** kartica se sa widgeta ili pločice otvara jednim dodirom, a skenirana na drugom telefonu postaje ista kartica.
+
 ## Kasnije (TODO)
 
-- Widget sa omiljenim karticama i pločica u brzim podešavanjima
-- Deljenje kartice lojalnosti na drugi telefon preko QR koda
 - Zatamnjivanje dela slike (npr. CVV na zadnjoj strani kartice)
 - Uvoz iz drugih aplikacija za kartice (npr. Catima izvoz)
 - Wear OS

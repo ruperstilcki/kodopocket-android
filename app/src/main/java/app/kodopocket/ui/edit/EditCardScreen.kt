@@ -79,6 +79,7 @@ import app.kodopocket.domain.CodeFormat
 import app.kodopocket.domain.CodeRules
 import app.kodopocket.domain.PictureSide
 import app.kodopocket.domain.RemindersMode
+import app.kodopocket.domain.SharedCard
 import app.kodopocket.domain.Stores
 import app.kodopocket.scan.CropBox
 import app.kodopocket.scan.DocumentRead
@@ -123,6 +124,8 @@ private val SlotsSaver = listSaver<List<PictureSlot>, String>(
  * format fixed, and the name field waits for typing. A [picture] waiting in the ImageStore is a
  * card kept as a picture (SPEC §7.2): its code is then optional. A new document ([newKind]) opens
  * the document scanner first when [scanFirst], and what the pictures say fills its fields (§7.5).
+ * A card [shared] from another phone (§7.6) fills name, kind, color, code and number; the user
+ * checks them and saves.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -134,6 +137,7 @@ fun EditCardScreen(
     picture: String? = null,
     newKind: CardKind? = null,
     scanFirst: Boolean = false,
+    shared: SharedCard? = null,
 ) {
     val container = appContainer()
     val repository = container.cards
@@ -145,13 +149,13 @@ fun EditCardScreen(
     var original by remember { mutableStateOf<Card?>(null) }
     var originalSlots by remember { mutableStateOf<List<PictureSlot>?>(null) }
     var loaded by rememberSaveable { mutableStateOf(cardId == null) }
-    var kind by rememberSaveable { mutableStateOf(newKind ?: CardKind.LOYALTY) }
+    var kind by rememberSaveable { mutableStateOf(newKind ?: shared?.kind ?: CardKind.LOYALTY) }
     // Null until typed: a new document is named after its kind (a bank card after its network).
-    var typedTitle by rememberSaveable { mutableStateOf<String?>(null) }
-    var pickedColor by rememberSaveable { mutableStateOf<Int?>(null) }
-    var pickedFormat by rememberSaveable { mutableStateOf(scanned?.format) }
-    var value by rememberSaveable { mutableStateOf(scanned?.value.orEmpty()) }
-    var displayNumber by rememberSaveable { mutableStateOf("") }
+    var typedTitle by rememberSaveable { mutableStateOf(shared?.title) }
+    var pickedColor by rememberSaveable { mutableStateOf(shared?.color) }
+    var pickedFormat by rememberSaveable { mutableStateOf(shared?.code?.format ?: scanned?.format) }
+    var value by rememberSaveable { mutableStateOf(shared?.code?.value ?: scanned?.value.orEmpty()) }
+    var displayNumber by rememberSaveable { mutableStateOf(shared?.displayNumber.orEmpty()) }
     var holder by rememberSaveable { mutableStateOf("") }
     // A document's number; a bank card's digits.
     var number by rememberSaveable { mutableStateOf("") }

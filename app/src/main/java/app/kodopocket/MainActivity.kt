@@ -16,6 +16,7 @@ import androidx.core.content.IntentCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kodopocket.data.ThemeMode
+import app.kodopocket.domain.CardShare
 import app.kodopocket.ui.navigation.AppNavHost
 import app.kodopocket.ui.theme.KodoPocketTheme
 import app.kodopocket.util.Shortcuts
@@ -34,6 +35,9 @@ class MainActivity : FragmentActivity() {
 
     /** Exported files opened with the app ("Open with → KodoPocket", SPEC §14.3). */
     private val importRequests = Channel<String>(Channel.CONFLATED)
+
+    /** Share QR texts the phone's camera opened as `kodopocket://card?…` (SPEC §7.6). */
+    private val shareRequests = Channel<String>(Channel.CONFLATED)
 
     // Android 12 and older get the in-app language here; 13+ uses the per-app locale (AppLocale).
     override fun attachBaseContext(newBase: Context) {
@@ -68,6 +72,7 @@ class MainActivity : FragmentActivity() {
                     cardRequests = cardRequests.receiveAsFlow(),
                     pictureRequests = pictureRequests.receiveAsFlow(),
                     importRequests = importRequests.receiveAsFlow(),
+                    shareRequests = shareRequests.receiveAsFlow(),
                 )
             }
         }
@@ -92,6 +97,17 @@ class MainActivity : FragmentActivity() {
         intent.getStringExtra(Shortcuts.EXTRA_CARD)?.let { cardRequests.trySend(it) }
         sharedPicture(intent)?.let { pictureRequests.trySend(it.toString()) }
         openedFile(intent)?.let { importRequests.trySend(it.toString()) }
+        sharedCard(intent)?.let { shareRequests.trySend(it) }
+    }
+
+    /**
+     * A share QR opened by another app (the camera, a QR reader, a link): only the text, and only
+     * when it is a card. Nothing is saved before the user taps Save in the form.
+     */
+    private fun sharedCard(intent: Intent): String? {
+        if (intent.action != Intent.ACTION_VIEW) return null
+        val text = intent.dataString?.takeIf { intent.data?.scheme == CardShare.SCHEME } ?: return null
+        return text.takeIf { CardShare.decode(it) != null }
     }
 
     /** A file opened with the app; only `content:`, for the same reason as [sharedPicture]. */

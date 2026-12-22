@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.15 · 22. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–8 urađene, aplikacija je na Play internom testu, zatvoreni test čeka Google-ov pregled
+> Verzija 0.16 · 22. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–8 urađene, aplikacija je na Play internom testu, zatvoreni test čeka Google-ov pregled; Faza 10 (vidžet, pločica, deljenje preko QR koda) je na grani `faza-10-widget-qr`
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -82,6 +82,7 @@ app/src/main/java/app/kodopocket/
   security/  zaključavanje (BiometricPrompt), FLAG_SECURE, osetljiv clipboard
   ui/        navigation, theme, home, card, edit, scan, document, reminders, settings, backup
   util/      svetlina ekrana, formatiranje, prečice
+  quick/     vidžet sa omiljenim karticama, pločica u brzim podešavanjima
 app/src/main/res/xml/  data_extraction_rules.xml (Android 12+), backup_rules.xml (Android 8–11)
 app/src/test/          provera kodova, Luhn, računanje podsetnika, format backup-a, spajanje
 app/src/androidTest/   Room migracije, izvoz → uvoz u krug
@@ -212,6 +213,14 @@ Forma iz §8.
 
 Slike se čuvaju kao JPEG, duža strana najviše 2000 px, kvalitet 85: oko 300–500 KB po strani. Privremeni fajlovi skenera se brišu odmah posle čuvanja.
 
+### 7.6 Kartica sa drugog telefona (QR)
+
+- Kartica lojalnosti ili „Ostalo“ sa kodom se deli preko QR koda: na kasi „Podeli“ prikazuje QR preko celog ekrana. Drugi telefon ga skenira u KodoPocket-u (Dodaj → kamera ili slika) i dobija popunjenu formu: naziv, vrstu, boju, kod sa formatom i broj za kasu. Kartica se čuva tek kad korisnik potvrdi.
+- QR nosi tekst `kodopocket://card?v=1&k=…&t=…&f=…&c=…&n=…&col=…`: vrsta, naziv, format, kod, broj za kasu (ako se razlikuje od koda) i boja. Vrednosti su UTF-8, procentno kodirane, pa je QR samo ASCII i čita ga svaki čitač. Novije verzije mogu da dodaju polja; nepoznata se preskaču.
+- Ne dele se: beleška, slike, datum isteka, zaključavanje, omiljena i broj korišćenja. Dokumenti i bankovne kartice se ne dele nikako, ni kad neko sam napravi takav QR: vrsta je uvek kartica lojalnosti ili „Ostalo“.
+- Kad isti QR skenira kamera telefona, adresa `kodopocket://` otvara KodoPocket sa istom formom.
+- QR kome fale naziv, format ili kod je običan QR kod: forma ga nudi kao kod nove kartice. Kartica sačuvana kao slika (bez koda) nema „Podeli“, jer slika ne staje u QR. Zaključana kartica se deli tek posle otključavanja, kao što se i prikazuje.
+
 ## 8. Forma (nova kartica i izmena)
 
 - Naziv, sa predlozima iz liste prodavnica (Maxi, Lidl, dm, Idea, Roda, Univerexport, Lilly, BENU, NIS, OMV, IKEA…). Izbor predloga postavi i boju.
@@ -243,7 +252,9 @@ Logotipi prodavnica se ne ugrađuju (zaštićeni znakovi): kartica ima boju i in
 - **„Dodaj na početni ekran“:** zasebna ikonica za jednu karticu (npr. „Maxi“) na početnom ekranu telefona; iz prikaza koda i sa dugog držanja u listi. Prati promenu naziva i boje. Obrisana kartica gasi svoju ikonicu („Kartica je obrisana“), a „Poništi“ je vraća. Xiaomi telefoni imaju svoju dozvolu „Prečice na početnom ekranu“, isključenu za novu aplikaciju, i bez nje zahtev tiho odbace; zato na Xiaomi telefonu, ako se kartica posle 2 sekunde ne nađe na početnom ekranu, poruka objašnjava gde se dozvola uključuje, sa dugmetom „Podešavanja“.
 - Otvaranje kartice se javlja launcher-u, da bi mogao da je predloži u pravo vreme.
 - Zaključana omiljena (npr. bankovna kartica) prvo traži otisak, pa se otvara.
-- Widget sa omiljenim karticama: kasnije (ROADMAP).
+- **Vidžet „Omiljene kartice“:** na početnom ekranu telefona su sve omiljene, istim redom kao u listi, kao pločice u boji kartice sa nazivom (i inicijalima, kad je pločica dovoljno široka). Jedna ili dve omiljene dobijaju široke pločice; kad sve ne staju, poslednja pločica pokazuje „+3“ i otvara listu. Tap otvara karticu kao prečica (zaključana traži otisak). Bez omiljenih vidžet objašnjava kako se dodaju, a tap otvara aplikaciju. Veličina se menja; svetla i tamna tema prate telefon, ne aplikaciju. Vidžet se osvežava kad se kartice promene, a to je samo dok je aplikacija otvorena, i posle promene jezika. Pokazuje samo nazive, kao i prečice: nijedan broj. Napravljen je sa `RemoteViews`, bez nove biblioteke.
+- **Pločica u brzim podešavanjima:** „KodoPocket“ u panelu brzih podešavanja. Sa jednom omiljenom otvara nju, sa više otvara listu (omiljene su na vrhu), a bez omiljenih otvara aplikaciju. Na zaključanom telefonu prvo traži otključavanje. Ispod naziva piše ta jedna omiljena ili broj omiljenih; na zaključanom telefonu samo broj, jer se panel vidi i bez otključavanja.
+- U podešavanjima (§16) „Vidžet na početnom ekranu“ i „Pločica u brzim podešavanjima“ traže od telefona da ih postavi (pločica: Android 13+). Kad telefon to ne podržava ili zahtev ne uspe, uputstvo kaže kako se dodaju ručno; na Xiaomi telefonu i kad se vidžet posle 4 sekunde ne pojavi, jer tamo zahtev tiho propada kao kod prečica.
 
 ## 11. Podsetnici za istek
 
@@ -500,6 +511,7 @@ Kartica lojalnosti sačuvana kao slika (§7.2) ima jednu sliku, `FRONT`. Lista i
 - Puna svetlina pri prikazu koda (uključeno).
 - **Podsetnici:** podrazumevana lista (dodaj ili ukloni interval), vreme isteka (9:00), stanje obaveštenja (dodir uključuje), uputstvo za štednju baterije (Xiaomi, Samsung, Huawei).
 - **Kalendar:** izabrani kalendar, „Automatski dodaj u kalendar“, „Događaji u kalendaru“ sa brojem stavki u kalendaru („U kalendaru: 2 od 4 stavke“) (§11.4).
+- **Brz pristup:** „Vidžet na početnom ekranu“ i „Pločica u brzim podešavanjima“ (§10).
 - **Podaci:** „Backup, izvoz i uvoz“ sa zauzećem Auto Backup-a; vodi na ekran „Backup“ (§14).
 - **O aplikaciji:** „Pomoć i saveti“, „Licence otvorenog koda“ i verzija, uz „Bez reklama, bez naloga, bez interneta“.
   - Pomoć: kratki saveti u pet celina (na kasi, dodavanje, dokumenti i zaključavanje, podsetnici, backup i nov telefon). Među njima je i da screenshot koda koji se menja ne radi na kasi (§7.2) i da neki čitači na kasi čitaju samo papir, pa kasir kuca broj.
@@ -588,3 +600,9 @@ Otvorenih pitanja nema.
   - Oznaka za slike napravljene veštačkom inteligencijom: ne. Ikonica i baner su nacrtani kodom (`play/graphics/render.py`), snimci su pravi ekrani sa izmišljenim podacima.
   - Upozorenje da nema simbola za native kod ostaje: sve native biblioteke (ML Kit za bar kodove, CameraX, androidx.graphics) stižu već očišćene od simbola, pa `ndk.debugSymbolLevel` nema šta da izvuče (probano i vraćeno). Upozorenje ne utiče na pregled.
   - Zatvoreni test je u svim zemljama, jer ga vide samo testeri sa liste.
+- 22. 12. 2026: vidžet, pločica u brzim podešavanjima i deljenje kartice preko QR koda (Faza 10), na grani `faza-10-widget-qr` dok Google ne odobri aplikaciju.
+  - Vidžet je pravljen sa `RemoteViews` umesto Glance-a: nema nove biblioteke ni licence, a pločice su obične. Raspored pločica računa `WidgetGrid` (JVM testovi) iz veličine koju launcher javi; Android 12+ dobija raspored za svaku veličinu.
+  - Vidžet i pločica pokazuju sve omiljene, ne samo prve 4 kao prečice. Osvežava ih isto mesto koje usklađuje prečice, pa se menjaju samo dok je aplikacija otvorena, kao i kartice.
+  - Pločica sa više omiljenih otvara listu, a ne listu sa filterom „Omiljene“: omiljene su ionako na vrhu, a filter bi tražio novu putanju kroz navigaciju.
+  - QR za deljenje nosi tekst `kodopocket://card?…` umesto JSON-a: ASCII ga čita svaki čitač, a kamera telefona ga otvara direktno u KodoPocket-u. Dokument i bankovna kartica se ne dele ni kad neko sam napravi takav QR: vrsta postaje kartica lojalnosti. Naziv, kod i broj imaju gornju granicu, a nepoznata polja se preskaču, da bi novija verzija mogla da doda polja.
+  - Provereno na emulatoru (Android 17), i u release verziji sa R8: QR sa ekrana „Podeli“ pročitan sa slike popunjava formu, `kodopocket://` adresa otvara formu, vidžet i pločica sa 0, 1, 2 i 5 omiljenih.

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The favorites widget (SPEC §10); Android 12+ takes the launcher's own corners (values-v31). -->
+    <dimen name="widget_radius">20dp</dimen>
+    <dimen name="widget_tile_radius">12dp</dimen>
+    <dimen name="widget_padding">5dp</dimen>
+    <dimen name="widget_tile_margin">3dp</dimen>
+</resources>

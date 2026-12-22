@@ -2,4 +2,7 @@
 <resources>
     <color name="window_background">#FF0F1114</color>
     <color name="accent">#FF3FB59A</color>
+    <color name="widget_background">#FF1A1D22</color>
+    <color name="widget_text">#FFA9B0BB</color>
+    <color name="widget_tile_outline">#40FFFFFF</color>
 </resources>
