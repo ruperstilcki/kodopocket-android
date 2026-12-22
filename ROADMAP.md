@@ -16,7 +16,7 @@
 | 7 | Backup (Auto Backup, izvoz, uvoz) | ✅ (ostaje izvoz sa lozinkom na telefonu) |
 | 8 | Doterivanje i objava | ✅ (interni test 20. 12. 2026) |
 | 9 | Zatvoreni test i produkcija | ⏳ |
-| 10 | Vidžet, pločica u brzim podešavanjima, deljenje preko QR koda | ✅ (u `main` 22. 12. 2026; ostaje kamera telefona) |
+| 10 | Vidžet, pločica u brzim podešavanjima, deljenje preko QR koda | ✅ (u `main` 22. 12. 2026; QR kao https link od 0.2.1) |
 
 ---
 
@@ -169,7 +169,9 @@ Rađeno na grani `faza-10-widget-qr`, spojeno u `main` 22. 12. 2026 posle Google
 - [x] Release build sa R8 proveren na emulatoru
 - [x] Telefon (22. 12. 2026, debug 0.2.0 preko 0.1.0, kartice ostale): `kodopocket://` popunjava formu; pločica dodata iz podešavanja (sistemski dijalog, poruka „Pločica je u brzim podešavanjima“) i otvara jedinu omiljenu (HyperOS u kontrolnom centru pokazuje samo ikonicu); QR sa „Podeli“ na telefonu pročitan na drugom uređaju (emulator, iz slike) daje istu karticu; zahtev za vidžet HyperOS dočekuje svojom dozvolom „Add shortcuts to Home screen“, a kad je odbijena, pojavi se uputstvo za ručno dodavanje
 - [x] Telefon, nastavak (22. 12. 2026): vidžet dodat iz launchera (Widgets → KodoPocket, pregled 4×1 sa primerima), dodir otvara karticu, dve omiljene daju dve pločice, posle brisanja jednu, pa prazno stanje; pločica sa dve omiljene otvara listu. Zaključan telefon: opis pločice je samo „1 favorite“ (otključan: naziv kartice), a dodir prstom traži otključavanje i otvara karticu. HyperOS: adb dodiri na zaključanom kontrolnom centru ne stižu do pločice, a zahtev za otključavanje propada ako se ekran ugasi pre otključavanja
-- [ ] Ostaje: kamera telefona otvara `kodopocket://`
+- [x] Kamera telefona (22. 12. 2026): Xiaomi-jev Skener `kodopocket://` prikazuje kao običan tekst („Search“, „Copy text“), pa je QR od verzije 0.2.1 `https://ruperstilcki.github.io/kodopocket-android/k/#…`, sa karticom posle `#` (SPEC §7.6). `assetlinks.json` je u novom repou `ruperstilcki.github.io`. Na telefonu: `pm get-app-links` → verified, Skener nudi „Open in Browser“, a Android link otvara pravo u KodoPocket-u sa popunjenom formom
+- [x] Stranica `k/index.html` za telefone bez KodoPocket-a (naziv i boja kartice, dugme „Otvori u KodoPocket-u“, Google Play), provereno u pregledaču
+- [ ] Verzija 0.2.1 u zatvorenom testu
 
 **Gotovo kad:** kartica se sa widgeta ili pločice otvara jednim dodirom, a skenirana na drugom telefonu postaje ista kartica.
 

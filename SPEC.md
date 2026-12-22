@@ -1,6 +1,6 @@
 # KodoPocket: specifikacija
 
-> Verzija 0.16 · 22. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–8 urađene, aplikacija je na Play internom testu, zatvoreni test čeka Google-ov pregled; Faza 10 (vidžet, pločica, deljenje preko QR koda) je na grani `faza-10-widget-qr`
+> Verzija 0.17 · 22. 12. 2026 · status: sve odluke donete (§19), izgled odobren; Faze 1–8 i 10 urađene, aplikacija je na Play internom testu, a Google je odobrio zatvoreni test; QR za deljenje je od verzije 0.2.1 web link (§7.6)
 > Redosled rada je u [ROADMAP.md](ROADMAP.md). Izgled: [KodoPocket: predlog izgleda](https://claude.ai/artifact/99XF9yjbVrnX8JkNHzFBmN).
 
 ---
@@ -215,10 +215,13 @@ Slike se čuvaju kao JPEG, duža strana najviše 2000 px, kvalitet 85: oko 300�
 
 ### 7.6 Kartica sa drugog telefona (QR)
 
-- Kartica lojalnosti ili „Ostalo“ sa kodom se deli preko QR koda: na kasi „Podeli“ prikazuje QR preko celog ekrana. Drugi telefon ga skenira u KodoPocket-u (Dodaj → kamera ili slika) i dobija popunjenu formu: naziv, vrstu, boju, kod sa formatom i broj za kasu. Kartica se čuva tek kad korisnik potvrdi.
-- QR nosi tekst `kodopocket://card?v=1&k=…&t=…&f=…&c=…&n=…&col=…`: vrsta, naziv, format, kod, broj za kasu (ako se razlikuje od koda) i boja. Vrednosti su UTF-8, procentno kodirane, pa je QR samo ASCII i čita ga svaki čitač. Novije verzije mogu da dodaju polja; nepoznata se preskaču.
+- Kartica lojalnosti ili „Ostalo“ sa kodom se deli preko QR koda: na kasi „Podeli“ prikazuje QR preko celog ekrana. Drugi telefon ga skenira običnom kamerom ili u KodoPocket-u (Dodaj → kamera ili slika) i dobija popunjenu formu: naziv, vrstu, boju, kod sa formatom i broj za kasu. Kartica se čuva tek kad korisnik potvrdi.
+- QR nosi link `https://ruperstilcki.github.io/kodopocket-android/k/#v=1&k=…&t=…&f=…&c=…&n=…&col=…`: vrsta, naziv, format, kod, broj za kasu (ako se razlikuje od koda) i boja. Vrednosti su UTF-8, procentno kodirane, pa je QR samo ASCII i čita ga svaki čitač. Novije verzije mogu da dodaju polja; nepoznata se preskaču.
+- Kartica je u delu adrese posle `#`, koji pregledač nikad ne šalje serveru. Aplikacija i dalje nema dozvolu za internet: link samo otvara aplikaciju.
+- Verzija 0.2.0 je pisala `kodopocket://card?…`; aplikacija i taj oblik i dalje čita.
 - Ne dele se: beleška, slike, datum isteka, zaključavanje, omiljena i broj korišćenja. Dokumenti i bankovne kartice se ne dele nikako, ni kad neko sam napravi takav QR: vrsta je uvek kartica lojalnosti ili „Ostalo“.
-- Kad isti QR skenira kamera telefona, adresa `kodopocket://` otvara KodoPocket sa istom formom.
+- Kad isti QR skenira obična kamera telefona, ona nudi „Otvori link“ (kamere nude to samo za web adrese, a `kodopocket://` prikazuju kao tekst). Android link otvara direktno u KodoPocket-u, sa istom formom: veza je potvrđena preko `https://ruperstilcki.github.io/.well-known/assetlinks.json` (Android App Links; repo `ruperstilcki.github.io`, otisak Play ključa za potpisivanje i debug ključa).
+- Na telefonu bez KodoPocket-a link otvara stranicu `k/index.html` iz ovog repoa (GitHub Pages): naziv i boja kartice, dugme „Otvori u KodoPocket-u“ (`kodopocket://card?…`) i link ka Google Play-u. Stranica čita karticu samo u pregledaču, ništa ne učitava i ništa ne šalje.
 - QR kome fale naziv, format ili kod je običan QR kod: forma ga nudi kao kod nove kartice. Kartica sačuvana kao slika (bez koda) nema „Podeli“, jer slika ne staje u QR. Zaključana kartica se deli tek posle otključavanja, kao što se i prikazuje.
 
 ## 8. Forma (nova kartica i izmena)
@@ -606,3 +609,6 @@ Otvorenih pitanja nema.
   - Pločica sa više omiljenih otvara listu, a ne listu sa filterom „Omiljene“: omiljene su ionako na vrhu, a filter bi tražio novu putanju kroz navigaciju.
   - QR za deljenje nosi tekst `kodopocket://card?…` umesto JSON-a: ASCII ga čita svaki čitač, a kamera telefona ga otvara direktno u KodoPocket-u. Dokument i bankovna kartica se ne dele ni kad neko sam napravi takav QR: vrsta postaje kartica lojalnosti. Naziv, kod i broj imaju gornju granicu, a nepoznata polja se preskaču, da bi novija verzija mogla da doda polja.
   - Provereno na emulatoru (Android 17), i u release verziji sa R8: QR sa ekrana „Podeli“ pročitan sa slike popunjava formu, `kodopocket://` adresa otvara formu, vidžet i pločica sa 0, 1, 2 i 5 omiljenih.
+- 22. 12. 2026 (v0.17): Google je odobrio zatvoreni test, Faza 10 je spojena u `main`, a GitHub je poslao 0.2.0 (19) u zatvoreni test.
+  - Provera na telefonu (Xiaomi 13, HyperOS) pokazala je da Xiaomi-jev Skener (kamera) `kodopocket://` prikazuje kao običan tekst, samo sa „Search“ i „Copy text“, iako telefon zna da tu adresu otvara KodoPocket. Kamere nude otvaranje samo za web adrese. Zato je QR od verzije 0.2.1 `https://` link (izbor korisnika), a kartica je u delu posle `#`, da ne bi stigla do servera čak ni kad se link otvori u pregledaču.
+  - `assetlinks.json` mora da bude u korenu domena, pa je za njega napravljen javni repo `ruperstilcki.github.io`; stranica za telefone bez aplikacije je u ovom repou (`k/index.html`). Pored otiska Play ključa za potpisivanje, tu je i otisak debug ključa, da bi se veza proverila i na debug buildu.

@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.Flow
  * The screens. [cardRequests] are cards to open from shortcuts, with the list under them,
  * [pictureRequests] pictures shared with the app ("Share → KodoPocket"), and [importRequests]
  * exported files opened with the app ("Open with → KodoPocket"), and [shareRequests] share QR
- * texts that the phone's own camera opened as `kodopocket://` addresses (SPEC §7.6).
+ * links that the phone's own camera opened (SPEC §7.6).
  */
 @Composable
 fun AppNavHost(

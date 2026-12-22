@@ -40,9 +40,12 @@ class CardShareTest {
     }
 
     @Test
-    fun textIsAsciiOnlyAndStartsWithTheScheme() {
+    fun textIsAsciiOnlyAndTheCardIsAfterTheHash() {
         val text = CardShare.encode(card(title = "Ćevapi & „Ž“ 🍖", value = "AB-12/č?x=1&y", format = CodeFormat.CODE_128))!!
-        assertTrue(text.startsWith("kodopocket://card?v=1&"))
+        assertTrue(text.startsWith("https://ruperstilcki.github.io/kodopocket-android/k/#v=1&"))
+        // Everything of the card is in the fragment, which a browser never sends to the server.
+        assertEquals(1, text.count { it == '#' })
+        assertFalse(text.substringBefore('#').contains('?'))
         assertTrue(text.all { it.code in 33..126 })
         val shared = CardShare.decode(text)!!
         assertEquals("Ćevapi & „Ž“ 🍖", shared.title)
@@ -88,6 +91,23 @@ class CardShareTest {
         assertNull(CardShare.decode("2900000123458"))
         assertFalse(CardShare.looksShared("kodopocket:/card"))
         assertTrue(CardShare.looksShared("KODOPOCKET://card?x"))
+        val fields = "t=A&f=QR_CODE&c=abc"
+        assertNull("other site", CardShare.decode("https://example.com/kodopocket-android/k/#$fields"))
+        assertNull("other page", CardShare.decode("https://ruperstilcki.github.io/kodopocket-android/play/#$fields"))
+        assertNull("not https", CardShare.decode("http://ruperstilcki.github.io/kodopocket-android/k/#$fields"))
+        assertNull("in the query", CardShare.decode("https://ruperstilcki.github.io/kodopocket-android/k/?$fields"))
+    }
+
+    @Test
+    fun theOldAddressAndTheLinkWithoutTheSlashAreRead() {
+        val fields = "v=1&t=A&f=QR_CODE&c=abc"
+        for (text in listOf(
+            "kodopocket://card?$fields",
+            "https://ruperstilcki.github.io/kodopocket-android/k#$fields",
+            "HTTPS://RUPERSTILCKI.GITHUB.IO/kodopocket-android/k/#$fields",
+        )) {
+            assertEquals(text, Code(CodeFormat.QR_CODE, "abc"), CardShare.decode(text)?.code)
+        }
     }
 
     @Test

@@ -609,7 +609,7 @@
     <!-- Deljenje kartice preko QR koda (SPEC §7.6) -->
     <string name="share_card">Podeli</string>
     <string name="share_title">Podeli karticu</string>
-    <string name="share_hint">Na drugom telefonu otvori KodoPocket, dodirni Dodaj → Skeniraj kamerom i usmeri kameru na ovaj kod.</string>
+    <string name="share_hint">Na drugom telefonu usmeri kameru na ovaj kod i otvori link, ili u KodoPocket-u dodirni Dodaj → Skeniraj kamerom.</string>
     <string name="share_private">Kod nosi samo naziv, broj i boju. Beleška i slike ostaju na ovom telefonu.</string>
 
     <!-- Vidžet i pločica u brzim podešavanjima (SPEC §10) -->
@@ -639,5 +639,5 @@
     <string name="quick_tile_added">Pločica je u brzim podešavanjima</string>
     <string name="quick_tile_there">Pločica je već u brzim podešavanjima</string>
     <string name="help_till_4">Omiljene se otvaraju i sa vidžeta na početnom ekranu i sa pločice u brzim podešavanjima: Podešavanja → Brz pristup.</string>
-    <string name="help_add_4">Kartica sa drugog telefona: tamo otvori karticu u KodoPocket-u i dodirni Podeli, a ovde Dodaj → Skeniraj kamerom.</string>
+    <string name="help_add_4">Kartica sa drugog telefona: tamo otvori karticu u KodoPocket-u i dodirni Podeli, a ovde skeniraj kod kamerom telefona ili sa Dodaj → Skeniraj kamerom.</string>
 </resources>

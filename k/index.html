@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>KodoPocket card</title>
+<!--
+  A share QR of KodoPocket (SPEC §7.6) opens this page only when the phone has no KodoPocket, or has
+  not linked this address to it. The card is in the address after "#", which the browser never sends
+  to the server; this page reads it in the browser, loads nothing else and sends nothing anywhere.
+-->
+<style>
+  :root { color-scheme: light dark; --text: #1a1c1e; --muted: #5a5f66; --bg: #ffffff; --card: #f1f4f3; --accent: #0a6b5c; --on-accent: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --text: #e2e3e6; --muted: #a8adb4; --bg: #111318; --card: #1d2124; --accent: #7fd6c2; --on-accent: #00382f; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 16px; }
+  .card { display: none; align-items: center; gap: 14px; background: var(--card); border-radius: 16px; padding: 16px; margin: 0 0 20px; }
+  .swatch { width: 44px; height: 44px; border-radius: 12px; flex: none; background: var(--accent); }
+  .name { font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+  .open { display: none; text-align: center; text-decoration: none; background: var(--accent); color: var(--on-accent); font-weight: 600; border-radius: 999px; padding: 14px 20px; margin: 0 0 24px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); font-size: 15px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">A loyalty card for KodoPocket</h1>
+  <div class="card" id="card"><div class="swatch" id="swatch"></div><div class="name" id="name"></div></div>
+  <a class="open" id="open" href="#">Open in KodoPocket</a>
+  <p id="about">Someone shared this card from KodoPocket, a wallet for loyalty cards and documents that keeps everything on the phone.</p>
+  <p id="install"><a href="https://play.google.com/store/apps/details?id=app.kodopocket">KodoPocket on Google Play</a></p>
+  <p class="muted" id="private">The card is in the part of this address after the # sign. Browsers do not send that part to the server, and this page sends it nowhere.</p>
+</main>
+<script>
+(function () {
+  var sr = (navigator.languages || [navigator.language || ""]).some(function (l) { return /^sr/i.test(l); });
+  var text = sr ? {
+    title: "Kartica lojalnosti za KodoPocket",
+    open: "Otvori u KodoPocket-u",
+    about: "Ovu karticu je neko podelio iz KodoPocket-a, novčanika za kartice lojalnosti i dokumente koji sve čuva na telefonu. Dodirni dugme i dobićeš popunjenu formu; ništa se ne čuva dok ne dodirneš Sačuvaj.",
+    none: "Ovde se otvaraju kartice podeljene iz KodoPocket-a. U ovoj adresi nema kartice.",
+    install: "KodoPocket na Google Play-u",
+    private: "Kartica je u delu ove adrese posle znaka #. Pregledač taj deo ne šalje serveru, a ova stranica ga nikome ne šalje."
+  } : {
+    title: "A loyalty card for KodoPocket",
+    open: "Open in KodoPocket",
+    about: "Someone shared this card from KodoPocket, a wallet for loyalty cards and documents that keeps everything on the phone. Tap the button to get the filled-in form; nothing is saved until you tap Save.",
+    none: "Cards shared from KodoPocket open here. This address holds no card.",
+    install: "KodoPocket on Google Play",
+    private: "The card is in the part of this address after the # sign. Browsers do not send that part to the server, and this page sends it nowhere."
+  };
+  if (sr) document.documentElement.lang = "sr-Latn";
+  document.getElementById("title").textContent = text.title;
+  document.getElementById("open").textContent = text.open;
+  document.getElementById("install").firstChild.textContent = text.install;
+  document.getElementById("private").textContent = text.private;
+
+  var fields = location.hash.slice(1);
+  var values = {};
+  fields.split("&").forEach(function (pair) {
+    var at = pair.indexOf("=");
+    if (at <= 0) return;
+    var key = pair.slice(0, at);
+    if (key in values) return;
+    try { values[key] = decodeURIComponent(pair.slice(at + 1).replace(/\+/g, " ")); } catch (e) { values[key] = null; }
+  });
+  var name = values.t && values.t.trim();
+  if (!name || !values.f || !values.c) {
+    document.getElementById("about").textContent = text.none;
+    return;
+  }
+  document.getElementById("about").textContent = text.about;
+  document.getElementById("name").textContent = name;
+  if (/^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(values.col || "")) {
+    document.getElementById("swatch").style.background = "#" + values.col.slice(-6);
+  }
+  document.getElementById("card").style.display = "flex";
+  var open = document.getElementById("open");
+  open.href = "kodopocket://card?" + fields;
+  open.style.display = "block";
+})();
+</script>
+</body>
+</html>

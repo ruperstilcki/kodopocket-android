@@ -590,7 +590,7 @@
     <!-- Sharing a card through a QR code (SPEC §7.6) -->
     <string name="share_card">Share</string>
     <string name="share_title">Share card</string>
-    <string name="share_hint">On the other phone, open KodoPocket, tap Add → Scan with camera and point it at this code.</string>
+    <string name="share_hint">On the other phone, point the camera at this code and open the link, or in KodoPocket tap Add → Scan with camera.</string>
     <string name="share_private">The code holds only the name, the number and the color. Notes and pictures stay on this phone.</string>
 
     <!-- Widget and quick settings tile (SPEC §10) -->
@@ -618,5 +618,5 @@
     <string name="quick_tile_added">The tile is in quick settings</string>
     <string name="quick_tile_there">The tile is already in quick settings</string>
     <string name="help_till_4">Favorites also open from a home screen widget and from a quick settings tile: Settings → Quick access.</string>
-    <string name="help_add_4">A card from another phone: there, open the card in KodoPocket and tap Share; here, tap Add → Scan with camera.</string>
+    <string name="help_add_4">A card from another phone: there, open the card in KodoPocket and tap Share; here, scan the code with the phone\'s camera or with Add → Scan with camera.</string>
 </resources>

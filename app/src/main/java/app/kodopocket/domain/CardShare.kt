@@ -14,13 +14,23 @@ data class SharedCard(
 )
 
 /**
- * The text of a share QR (SPEC §7.6): `kodopocket://card?v=1&k=…&t=…&f=…&c=…&n=…&col=…`. Values are
- * UTF-8 and percent-encoded, so the QR holds only ASCII and any reader takes it. Pure, so it is
- * tested on the JVM.
+ * The text of a share QR (SPEC §7.6): `https://ruperstilcki.github.io/kodopocket-android/k/#v=1&k=…&t=…&f=…&c=…&n=…&col=…`.
+ * A web address, because phone cameras offer to open only those; Android hands it straight to the
+ * app (App Links), and without the app the page explains it. The card is after `#`, which a browser
+ * never sends to the server. Values are UTF-8 and percent-encoded, so the QR holds only ASCII and
+ * any reader takes it. Version 0.2.0 wrote `kodopocket://card?…`, still read. Pure, so it is tested
+ * on the JVM.
  */
 object CardShare {
-    const val SCHEME = "kodopocket"
-    const val PREFIX = "$SCHEME://card?"
+    const val HOST = "ruperstilcki.github.io"
+    const val PAGE = "/kodopocket-android/k/"
+    const val LINK = "https://$HOST$PAGE#"
+
+    /** What 0.2.0 wrote. */
+    const val OLD_PREFIX = "kodopocket://card?"
+
+    /** Where the fields start: the link, the link without the last slash, and the old address. */
+    private val PREFIXES = listOf(LINK, "https://$HOST${PAGE.dropLast(1)}#", OLD_PREFIX)
     private const val VERSION = "1"
 
     /** Longest name, code and number taken from a QR; anything longer is not a card. */
@@ -44,11 +54,15 @@ object CardShare {
             card.displayNumber?.takeIf { it.isNotEmpty() && it != code.value }?.let { add("n" to it) }
             add("col" to "%08X".format(card.color))
         }
-        return PREFIX + fields.joinToString("&") { (key, value) -> "$key=${percentEncode(value)}" }
+        return LINK + fields.joinToString("&") { (key, value) -> "$key=${percentEncode(value)}" }
     }
 
     /** True for text that starts like a share QR, whether or not the rest is right. */
-    fun looksShared(text: String): Boolean = text.startsWith(PREFIX, ignoreCase = true)
+    fun looksShared(text: String): Boolean = fieldsOf(text) != null
+
+    /** The `k=v&…` part of a share QR; null for any other text. */
+    private fun fieldsOf(text: String): String? =
+        PREFIXES.firstOrNull { text.startsWith(it, ignoreCase = true) }?.let { text.substring(it.length) }
 
     /**
      * The card in a share QR, or null when [text] is not one: another QR, or one without a name, a
@@ -56,9 +70,9 @@ object CardShare {
      * loyalty card: nothing private is ever taken from a QR.
      */
     fun decode(text: String): SharedCard? {
-        if (!looksShared(text)) return null
+        val query = fieldsOf(text) ?: return null
         val fields = HashMap<String, String>()
-        for (pair in text.substring(PREFIX.length).split('&')) {
+        for (pair in query.split('&')) {
             if (pair.isEmpty()) continue
             val at = pair.indexOf('=')
             if (at <= 0) continue

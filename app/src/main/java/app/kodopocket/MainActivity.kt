@@ -36,7 +36,7 @@ class MainActivity : FragmentActivity() {
     /** Exported files opened with the app ("Open with → KodoPocket", SPEC §14.3). */
     private val importRequests = Channel<String>(Channel.CONFLATED)
 
-    /** Share QR texts the phone's camera opened as `kodopocket://card?…` (SPEC §7.6). */
+    /** Share QR links the phone's camera opened (SPEC §7.6). */
     private val shareRequests = Channel<String>(Channel.CONFLATED)
 
     // Android 12 and older get the in-app language here; 13+ uses the per-app locale (AppLocale).
@@ -106,8 +106,7 @@ class MainActivity : FragmentActivity() {
      */
     private fun sharedCard(intent: Intent): String? {
         if (intent.action != Intent.ACTION_VIEW) return null
-        val text = intent.dataString?.takeIf { intent.data?.scheme == CardShare.SCHEME } ?: return null
-        return text.takeIf { CardShare.decode(it) != null }
+        return intent.dataString?.takeIf { CardShare.decode(it) != null }
     }
 
     /** A file opened with the app; only `content:`, for the same reason as [sharedPicture]. */
