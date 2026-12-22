@@ -2,7 +2,7 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutno:** faze 0–8 urađene. Od 20. 12. 2026 aplikacija je na Play internom testu, a Google je odobrio zatvoreni test (Alpha; odobrenje viđeno 22. 12. 2026). Od tada GitHub sam šalje nove verzije u zatvoreni test; prva je 0.2.0 (19, Faza 10), poslata 22. 12. 2026 i u Google-ovom pregledu. Faza 9 traje: 12 testera 14 dana, pa produkcija. Na telefonu (Xiaomi 13, Android 16) ostaje: kasa u prodavnici (Faze 2 i 4), slabo svetlo i zum (Faza 3), screenshot otključane bankovne kartice (Faza 5) i izvoz sa lozinkom (Faza 7).
+> **Trenutno:** faze 0–8 urađene. Od 20. 12. 2026 aplikacija je na Play internom testu, a Google je odobrio zatvoreni test (Alpha; odobrenje viđeno 22. 12. 2026). Od tada GitHub sam šalje nove verzije u zatvoreni test: 0.2.0 (19, Faza 10) je objavljena testerima 22. 12. 2026, a 0.2.1 (21, QR kao https link) je poslata isti dan i čeka pregled. Faza 9 traje: 12 testera 14 dana, pa produkcija. Na telefonu (Xiaomi 13, Android 16) ostaje: kasa u prodavnici (Faze 2 i 4), slabo svetlo i zum (Faza 3), screenshot otključane bankovne kartice (Faza 5) i izvoz sa lozinkom (Faza 7).
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -152,7 +152,7 @@
 - [x] Google odobrio aplikaciju (pregled poslat 20. 12. 2026, odobrenje viđeno 22. 12. 2026: „Publish a closed testing release“ štiklirano na Dashboard-u)
 - [ ] Lista „Testeri“ ima bar 12 adresa (sada 10), bolje 14–15
 - [ ] Testeri uključeni preko https://play.google.com/apps/testing/app.kodopocket, aplikacija instalirana sa Play-a
-- [x] Prva verzija sa GitHub-a: 0.2.0 (19), poslata spajanjem Faze 10 u `main` 22. 12. 2026; stigla u Play Console i čeka pregled
+- [x] Prva verzija sa GitHub-a: 0.2.0 (19), poslata spajanjem Faze 10 u `main` i objavljena testerima 22. 12. 2026
 - [ ] 14 dana sa najmanje 12 uključenih testera, pa „Apply for production“ na Dashboard-u
 
 **Gotovo kad:** KodoPocket je javno na Google Play-u.
@@ -171,7 +171,7 @@ Rađeno na grani `faza-10-widget-qr`, spojeno u `main` 22. 12. 2026 posle Google
 - [x] Telefon, nastavak (22. 12. 2026): vidžet dodat iz launchera (Widgets → KodoPocket, pregled 4×1 sa primerima), dodir otvara karticu, dve omiljene daju dve pločice, posle brisanja jednu, pa prazno stanje; pločica sa dve omiljene otvara listu. Zaključan telefon: opis pločice je samo „1 favorite“ (otključan: naziv kartice), a dodir prstom traži otključavanje i otvara karticu. HyperOS: adb dodiri na zaključanom kontrolnom centru ne stižu do pločice, a zahtev za otključavanje propada ako se ekran ugasi pre otključavanja
 - [x] Kamera telefona (22. 12. 2026): Xiaomi-jev Skener `kodopocket://` prikazuje kao običan tekst („Search“, „Copy text“), pa je QR od verzije 0.2.1 `https://ruperstilcki.github.io/kodopocket-android/k/#…`, sa karticom posle `#` (SPEC §7.6). `assetlinks.json` je u novom repou `ruperstilcki.github.io`. Na telefonu: `pm get-app-links` → verified, Skener nudi „Open in Browser“, a Android link otvara pravo u KodoPocket-u sa popunjenom formom
 - [x] Stranica `k/index.html` za telefone bez KodoPocket-a (naziv i boja kartice, dugme „Otvori u KodoPocket-u“, Google Play), provereno u pregledaču
-- [ ] Verzija 0.2.1 u zatvorenom testu
+- [ ] Verzija 0.2.1 (21) u zatvorenom testu: poslata 22. 12. 2026, čeka pregled
 
 **Gotovo kad:** kartica se sa widgeta ili pločice otvara jednim dodirom, a skenirana na drugom telefonu postaje ista kartica.
 
