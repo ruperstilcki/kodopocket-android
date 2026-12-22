@@ -157,9 +157,8 @@ Koraci (poslednja stavka Faze 8):
 
 Urađeno 20. 12. 2026: koraci 1–5. Izdanje 0.1.0 (1) je na internom testu, servisni nalog ima KodoPocket sa iste tri
 dozvole kao ostale aplikacije (View app information, View app quality information, Release apps to testing tracks),
-a `PLAY_TRACK` je `alpha`. `PLAY_RELEASE_STATUS` je obrisan pre prvog odobrenja, pa **do odobrenja na `main` ne
-idu izmene aplikacije**: GitHub bi poslao gotovo izdanje i Google-ov pregled bi krenuo ispočetka. Ako zatreba ranije,
-vrati `PLAY_RELEASE_STATUS` na `draft`.
+a `PLAY_TRACK` je `alpha`. `PLAY_RELEASE_STATUS` je obrisan (gotova izdanja). Google je odobrio zatvoreni test
+(viđeno 22. 12. 2026), pa svaki push na `main` koji menja aplikaciju šalje novu verziju testerima; prva takva je 0.2.0.
 
 Upozorenje „This App Bundle contains native code, and you've not uploaded debug symbols“ ostaje i ne smeta: sve native
 biblioteke (ML Kit, CameraX, androidx.graphics) stižu već očišćene od simbola, pa nema šta da se otpremi (SPEC §20).
