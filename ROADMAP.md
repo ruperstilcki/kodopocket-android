@@ -15,7 +15,7 @@
 | 6 | Podsetnici za istek i kalendar | ✅ |
 | 7 | Backup (Auto Backup, izvoz, uvoz) | ✅ (ostaje izvoz sa lozinkom na telefonu) |
 | 8 | Doterivanje i objava | ✅ (interni test 20. 12. 2026) |
-| 9 | Zatvoreni test i produkcija | ⏳ |
+| 9 | Zatvoreni test i produkcija | 🔄 odobren; fale testeri (12 × 14 dana) |
 | 10 | Vidžet, pločica u brzim podešavanjima, deljenje preko QR koda | ✅ (u `main` 22. 12. 2026; QR kao https link od 0.2.1) |
 
 ---

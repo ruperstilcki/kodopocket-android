@@ -72,7 +72,7 @@ Android (Compose, Room, CameraX + ML Kit, ZXing)
 
 ```
 app/src/main/java/app/kodopocket/
-  data/      Room (entiteti, DAO, migracije), CardRepository, ImageStore, SettingsStore
+  data/      Room (entiteti, DAO; baza je verzija 1, migracija još nema), CardRepository, ImageStore, Settings
   domain/    model (Card, CardKind, CodeFormat), provera kodova (kontrolne cifre, dozvoljeni znakovi),
              provera broja kartice (Luhn, mreža), predlozi prodavnica, računanje podsetnika
   scan/      CameraX + ML Kit analizator, čitanje koda sa slike, omotač za Document Scanner
@@ -80,12 +80,13 @@ app/src/main/java/app/kodopocket/
   reminders/ zakazivanje alarma, obaveštenja, ponovno zakazivanje posle restarta, kalendar
   backup/    format fajla, izvoz, uvoz (provera i plan spajanja), šifrovanje lozinkom
   security/  zaključavanje (BiometricPrompt), FLAG_SECURE, osetljiv clipboard
-  ui/        navigation, theme, home, card, edit, scan, document, reminders, settings, backup
+  ui/        navigation, theme, home, card, edit, reorder, scan, document, reminders, settings, backup, common
   util/      svetlina ekrana, formatiranje, prečice
   quick/     vidžet sa omiljenim karticama, pločica u brzim podešavanjima
+  about/     licence biblioteka otvorenog koda
 app/src/main/res/xml/  data_extraction_rules.xml (Android 12+), backup_rules.xml (Android 8–11)
 app/src/test/          provera kodova, Luhn, računanje podsetnika, format backup-a, spajanje
-app/src/androidTest/   Room migracije, izvoz → uvoz u krug
+(app/src/androidTest/ ne postoji: izvoz → uvoz u krug je proveren ručno na emulatoru i telefonu, ROADMAP Faza 7)
 play/                  Play listing i politika privatnosti (poslednja faza)
 k/index.html           stranica za link kartice na telefonu bez KodoPocket-a (§7.6, GitHub Pages)
 ```
